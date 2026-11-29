@@ -303,3 +303,19 @@ By the distance to the Supertrend line after the spike (call / put): 3% or less 
 Entering one day later changes nothing (put 12% tail 21.5%). To match the ordinary 12% risk the short put needs to sit about 15% below the price after a spike flip (14.5% at 14% out, 9.5% at 16%), a short call about 18 to 20% above.
 
 **Rules taken (CLAUDE.md, 2026-11-27):** 5-day and 6%-from-the-line cool-off for the stopped direction; a spike-flip strike buffer. Limits: 2021 to 2026 was mostly a rising market (hurts call sellers), episodes cluster around market-wide shocks, and the richer premium after a spike is not tested.
+
+## ND at Rs50L start: position-size choice (2026-11-29, user request)
+`swing_backtest.py --strategy dhan --live-universe --capital 5000000 --cash-rate 0.06`, 2016-11-07 to 2026-11-27, 0.1% slippage, live doubling milestone NOT modelled. Files: `results/nd_50L_*`. Chosen: Rs5k + Rs2.5k per 100 closed trades (live: stored base Rs2,500 + Rs1,250, doubled by the milestone).
+
+| Sizing | CAGR | Max DD | PF | Return / DD | Final |
+|---|---|---|---|---|---|
+| Ladder Rs1k + Rs1k | 22.7% | -11.7% | 2.13 | 1.95 | Rs3.9 Cr |
+| **Ladder Rs5k + Rs2.5k** | **28.0%** | **-15.6%** | **2.00** | **1.80** | **Rs6.0 Cr** |
+| Ladder Rs10k + Rs5k | 31.8% | -22.1% | 1.94 | 1.44 | Rs8.0 Cr |
+| Flat 0.25% | 20.1% | -11.5% | 2.07 | 1.76 | Rs3.2 Cr |
+| Flat 0.4% | 24.2% | -16.7% | 1.91 | 1.45 | Rs4.4 Cr |
+| Flat 0.5% | 26.3% | -19.4% | 1.84 | 1.35 | Rs5.2 Cr |
+| Flat 0.75% | 28.9% | -20.2% | 1.82 | 1.43 | Rs6.4 Cr |
+| Flat 1.0% | 32.0% | -21.9% | 1.84 | 1.46 | Rs8.1 Cr |
+
+Reading: the Rs5k ladder sits on the same return-per-drawdown frontier (1.8) as the Rs20L live ladder, at 2.5x the money; the Rs1k ladder under-deploys at Rs50L; higher rungs buy CAGR with drawdown (Rs10k: +3.8 CAGR points for -6.5 points of drawdown). Survivorship bias, no tax.

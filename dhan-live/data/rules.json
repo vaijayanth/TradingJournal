@@ -1,8 +1,8 @@
 {
- "_note": "ND (dh252) trading rules: the ONE place these numbers are set. Read by compute_dh252_live_signals.py and guardrails.py; scripts/check_rules_consistency.py fails if docs, skills or the page disagree. Change here only on the user's word.",
- "starting_capital": 2000000,
- "base_position_rs": 1000,
- "position_increment_rs": 1000,
+ "_note": "ND (dh252) trading rules: the ONE place these numbers are set. Read by compute_dh252_live_signals.py and guardrails.py; scripts/check_rules_consistency.py fails if docs, skills or the page disagree. Change here only on the user's word. 2026-11-30 (user, 2026-11-29): ND capital base Rs50,00,000; EFFECTIVE size Rs5,000 + Rs2,500 per 100 closed trades while the doubling milestone holds (stored base Rs2,500 + Rs1,250 because the live doubling milestone, 100 positions opened and combined P&L >= 0, doubles it; it halves if P&L turns negative). Backtest at Rs50L (no doubling modelled): Rs5k + Rs2.5k ladder 28.0% CAGR / -15.6% DD / PF 2.00.",
+ "starting_capital": 5000000,
+ "base_position_rs": 2500,
+ "position_increment_rs": 1250,
  "position_increment_trades": 100,
  "size_double_positions_threshold": 100,
  "add_on_off_from": "2026-11-30",

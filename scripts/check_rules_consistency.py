@@ -105,7 +105,8 @@ def doc_checks(nd, az):
             if not m or float(m.group(1)) != who["add_trigger_pct"]:
                 bad(f"CLAUDE.md strategy table {tag} add-on cell does not show the rules.json trigger {who['add_trigger_pct']}%")
     row = next((l for l in md.splitlines() if l.startswith("| Sizing |")), "")
-    for needle, who in (("Rs1,000 + Rs1,000", nd), ("Rs20,000 + Rs5,000", az)):
+    nd_mult = 2 if nd.get("size_double_positions_threshold") else 1      # ND's doubling milestone doubles base and step: the table shows the EFFECTIVE size (2026-11-29)
+    for needle, who in ((f"Rs{nd['base_position_rs'] * nd_mult:,} + Rs{nd['position_increment_rs'] * nd_mult:,}", nd), (f"Rs{az['base_position_rs']:,} + Rs{az['position_increment_rs']:,}", az)):
         if needle not in row:
             bad(f"CLAUDE.md strategy table sizing row lacks '{needle}'")
     skill = (ROOT / ".claude" / "skills" / "zerodha-order" / "SKILL.md").read_text()

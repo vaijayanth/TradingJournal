@@ -93,7 +93,7 @@ Read left to right: connectors and public data feed the refresh skills; each ref
 | Entry | Close above the 252-session **closing** high and Supertrend(10,3) green; **today's signal only** | Supertrend flipped to green within the **last 3 trading days**, still green, not held | Close at a new 252-session closing low; Rs20,000, once a week per stock |
 | Exit | Supertrend red, whole position, any P&L | Same (grandfathered positions only after a post-cutoff red flip) | None |
 | Add-on | Green and P&L <= -6%: 1/10 quantity (min 1), once per 7 days | Same | n/a |
-| Sizing | Rs1,000 + Rs1,000 per 100 closed trades, base Rs20L | Rs20,000 + Rs5,000 per 100 trades (open + closed), base Rs30L | Rs20,000 |
+| Sizing | Rs5,000 + Rs2,500 per 100 closed trades (from 2026-11-30; stored base Rs2,500 + Rs1,250 doubled by the live milestone while P&L >= 0), base Rs50L | Rs20,000 + Rs5,000 per 100 trades (open + closed), base Rs30L | Rs20,000 |
 | Option rule | Supertrend colour only: red = sell call, green = bull put spread | RSI > 70 sell call, RSI < 30 bull put, else colour | ND rules on the 23 stocks with options |
 | Scope | dh252 stocks; the 10 covered-call investment stocks are a separate book; hedge portfolio excluded | Stocks moved from the old sheet plus positions opened through the new dashboard | 29-stock universe |
 | Order skills | `/dhan-order` (six stages), `/dhan-superorder` | `/zerodha-order` (three stages), `/zerodha-gtt-order` | None; `/icici-gtt-order` only lists stop and target levels |
@@ -210,7 +210,7 @@ Hard separation: never import across `dhan-live`, `zerodha-live` and `icici-live
 
 | Strategy | CAGR | Max DD | PF | Win % | Note |
 |---|---|---|---|---|---|
-| ND live (Rs20L, Rs1k + Rs1k) | 28.0% | -15.4% | 2.01 | 41 | 35.8% before 2022 and about 20 to 23% after; 2020 and 2021 carried the headline |
+| ND live (Rs50L, Rs5k + Rs2.5k) | 28.0% | -15.6% | 2.00 | 41 | 35.8% before 2022 and about 20 to 23% after; 2020 and 2021 carried the headline |
 | AZ live (flip-today, Rs30L) | 20.2% | -21.3% | 1.75 | 41 | The 3-day window and flip-today are the same within noise |
 | Dhan entry on the F&O universe | 15.6% | -12.8% | 2.22 | 43 | Fewer trades, lower return, shallower drawdown |
 | ND + Trend Template | 24.7% | -11.5% | 2.10 | 42 | Rejected: the drawdown benefit does not survive a restart on 2022-01-01 |
