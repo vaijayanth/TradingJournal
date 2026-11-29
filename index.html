@@ -1258,6 +1258,11 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk { font-weight:700; }
     </section>
   </div>
 
+  <section class="d2-panel" id="p2-bystock-panel" style="margin-top:13px;display:none">
+    <div class="d2-panel-head"><div><div class="d2-title">Closed trades by stock</div><div class="d2-hint" id="p2-bystock-hint">Every closed round trip, grouped by stock</div></div></div>
+    <div class="p2-body"><div class="d2-note" id="p2-bystock-sum" style="margin-bottom:8px">—</div><table class="p2-table" id="p2-bystock"></table></div>
+  </section>
+
   <div class="d2-layout" style="margin-top:13px">
     <section class="d2-panel">
       <div class="d2-panel-head">
@@ -11363,6 +11368,34 @@ function p2CalNav(dir) {
   p2RenderCal(d);
 }
 
+// ── Closed trades by stock (user, 2026-11-29): this workspace's own closed round trips grouped by stock. Information only. ──
+function p2ByStock(d) {
+  const panel = document.getElementById('p2-bystock-panel'); if (!panel) return;
+  const closed = (d.closed || []).filter(c => c && c.symbol);
+  if (!closed.length) { panel.style.display = 'none'; return; }
+  panel.style.display = '';
+  const g = {};
+  closed.forEach(c => { (g[c.symbol] = g[c.symbol] || []).push(c); });
+  const gw = closed.filter(c => c.plRs > 0).reduce((s, c) => s + c.plRs, 0), gl = Math.abs(closed.filter(c => c.plRs < 0).reduce((s, c) => s + c.plRs, 0));
+  const tot = closed.reduce((s, c) => s + (c.plRs || 0), 0), wins = closed.filter(c => c.plRs > 0).length;
+  const holds = closed.map(c => c.holdDays).filter(x => x != null);
+  const repeat = Object.keys(g).filter(k => g[k].length > 1);
+  document.getElementById('p2-bystock-sum').innerHTML = `${closed.length} closed trade${closed.length === 1 ? '' : 's'} across ${Object.keys(g).length} stock${Object.keys(g).length === 1 ? '' : 's'} · win rate ${(wins / closed.length * 100).toFixed(0)}% · profit factor ${gl ? (gw / gl).toFixed(2) : '—'} · net ${d2Signed(tot)}`
+    + (repeat.length ? ` · traded more than once: ${repeat.map(dhEsc).join(', ')}` : ' · every stock traded once so far');
+  const rows = Object.keys(g).map(k => {
+    const t = g[k], pl = t.reduce((s, c) => s + (c.plRs || 0), 0), pcts = t.map(c => c.plPct).filter(x => x != null), hd = t.map(c => c.holdDays).filter(x => x != null);
+    const last = t.map(c => c.exitDate).filter(Boolean).sort().slice(-1)[0];
+    return { k, n: t.length, w: t.filter(c => c.plRs > 0).length, pl, avg: pcts.length ? pcts.reduce((a, b) => a + b, 0) / pcts.length : null,
+             best: pcts.length ? Math.max(...pcts) : null, worst: pcts.length ? Math.min(...pcts) : null, hold: hd.length ? hd.reduce((a, b) => a + b, 0) / hd.length : null, last };
+  }).sort((a, b) => b.pl - a.pl);
+  const nt = v => '<td style="text-align:right;font-family:var(--font-mono)">' + v + '</td>';
+  document.getElementById('p2-bystock').innerHTML =
+    '<thead><tr><th>Stock</th><th>Trades</th><th>Wins</th><th>Net P&amp;L</th><th>Avg %</th><th>Best %</th><th>Worst %</th><th>Avg hold (d)</th><th>Last exit</th></tr></thead><tbody>'
+    + rows.map(r => `<tr><td>${dhEsc(r.k)}</td>${nt(r.n)}${nt(r.w)}<td class="${d2Cls(r.pl)}" style="text-align:right;font-family:var(--font-mono)">${d2Signed(r.pl)}</td>`
+      + `${nt(dhFmtPct(r.avg))}${nt(dhFmtPct(r.best))}${nt(dhFmtPct(r.worst))}${nt(r.hold == null ? '—' : Math.round(r.hold))}<td>${r.last ? dhFmtDate(r.last) : '—'}</td></tr>`).join('')
+    + `<tr class="p2-total"><td>All stocks</td>${nt(closed.length)}${nt(wins)}<td class="${d2Cls(tot)}" style="text-align:right;font-family:var(--font-mono)">${d2Signed(tot)}</td>${nt('')}${nt('')}${nt('')}${nt(holds.length ? Math.round(holds.reduce((a, b) => a + b, 0) / holds.length) : '—')}<td></td></tr></tbody>`;
+  document.getElementById('p2-bystock-hint').textContent = 'Every closed round trip since tracking began (' + (WORKSPACES[WS.id].label) + '), grouped by stock; click a heading to sort';
+}
 function p2Render(d) {
   const set = (id, v, cls) => { const el = document.getElementById(id); if (!el) return; el.innerHTML = v; if (cls !== undefined) el.className = el.className.replace(/\b(pos|neg)\b/g, '').trim() + (cls ? ' ' + cls : ''); };
   const ws = WORKSPACES[WS.id], P = d.positions, closed = d.closed || [], base = d.capital.initial || 0;
@@ -11429,6 +11462,7 @@ function p2Render(d) {
     + '<tr class="p2-total p2-muted"><td>All workspaces</td><td>—</td><td>—</td></tr></tbody>';
   document.querySelectorAll('#p2-compare td:nth-child(2), #p2-compare td:nth-child(3)').forEach(td => { td.style.textAlign = 'right'; td.style.fontFamily = 'var(--font-mono)'; });
 
+  p2ByStock(d);
   // Top contributors / detractors
   const byPl = P.slice().sort((a, b) => b.plRs - a.plRs);
   const top = byPl.filter(p => p.plRs > 0).slice(0, 4), bot = byPl.slice().reverse().filter(p => p.plRs < 0).slice(0, 4);
