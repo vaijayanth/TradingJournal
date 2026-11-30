@@ -714,6 +714,7 @@ def main():
                            "symbol": f["symbol"], "expiry": f.get("expiry"), "strike": f.get("strike"), "opt_type": f.get("opt_type"),
                            "concern": f"{f['name'].title()}: {f['concern']}", "action": f["action"] + (f" (order {f['order_id']})" if f.get("order_id") and f["order_id"] not in f["action"] else ""),
                            "text": f"{f['symbol']}: {f['concern']}"})
+    _ha_pre = _ha_state(sorted(set(uni)), DATA)   # Heikin-Ashi state of every stock, for the hedge-call exemption below (user, 2026-11-30)
     for sym, u in uni.items():
         e = st_by.get(sym)
         if not e:
@@ -779,6 +780,9 @@ def main():
         col_rule = "PUT_SPREAD" if colour == "green" else "CALL"   # the Supertrend colour alone (the RSI override never triggers an Exit)
         opp_legs = [l for l in shorts if l["type"] == ("PE" if col_rule == "CALL" else "CE")]   # open legs of the structure the colour no longer wants
         opposite = bool(opp_legs)
+        # Hedge call (user, 2026-11-30): Supertrend GREEN + Heikin-Ashi RED + a short call open = the deliberate pullback hedge, not a wrong structure. HOLD while HA stays red; the
+        # `HA green on call` prompt (and this exemption ending, so the normal Exit returns) tells the user when to close it. Only calls count.
+        hedge = bool(opposite and colour == "green" and col_rule == "PUT_SPREAD" and all(l["type"] == "CE" for l in opp_legs) and (_ha_pre.get(sym) or {}).get("colour") == "red")
         # A tagged colour flip only matters while the structure it opened is still open: with no opposite short open there is nothing to close (stale tag), so no Exit.
         flipped = bool(tag and tag.get("entry_colour") and tag["entry_colour"] != colour and opposite)
         if opposite and not flipped:
@@ -792,7 +796,10 @@ def main():
             l = min(c, key=lambda x: abs(x["dist_pct"]))
             return {"strike": l["strike"], "expiry": l["expiry"], "dist_pct": l["dist_pct"]}
 
-        if flipped or opposite:
+        if hedge:
+            status = "HOLD"
+            note = f"Hedge call: Supertrend GREEN, Heikin-Ashi RED {(_ha_pre.get(sym) or {}).get('days')}d - hold; close it when HA turns green."
+        elif flipped or opposite:
             status = "FLIP"
             note = opp_note if (opposite and not flipped) else (f"Supertrend turned {colour.upper()} since entry ({tag.get('entry_colour')}): close the "
                     f"{'put spread' if colour == 'red' else 'short call'} and open the "
@@ -860,7 +867,7 @@ def main():
             "symbol": sym, "spot": spot, "colour": colour, "flip_date": flip_date, "flip_trading_days": flip_days,
             "rsi": rsi, "basis": basis, "near_call": nearest("CE"), "near_put": nearest("PE"),
             "shares": shares, "lot": lot, "covered": (shares >= lot) if lot else None,
-            "desired": desired, "status": status, "note": note,
+            "desired": desired, "status": status, "note": note, "hedge_call": hedge,
             "tagged": bool(tag), "suggestions": suggestions, "legs": my_legs,
             "events": [{"label": a, "date": b.isoformat(), "estimated": c} for a, b, c in upcoming_events(sym, events, today)],
             "event_block": next((x["event_block"] for x in suggestions if x.get("event_block")), None) if suggestions else None,

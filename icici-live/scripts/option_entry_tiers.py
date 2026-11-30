@@ -82,8 +82,10 @@ def held_row(s, legs, mdate):
     if not legs:
         status, verdict = "NONE", "no legs tracked yet (see tiers)"
     else:
-        status = "FLIP" if wrong else "HOLD"
-        verdict = "colour changed: close the old structure first, then re-enter" if wrong else "matches the colour rule"
+        # Hedge call (user, 2026-11-30): green ST + red Heikin-Ashi + a short call (alongside the put spread) = the deliberate pullback hedge, not a wrong structure
+        hedge = bool(s.get("colour") == "green" and short_call and s.get("ha_colour") == "red")
+        status = "HEDGE" if hedge else ("FLIP" if wrong else "HOLD")
+        verdict = ("hedge call: Supertrend green, HA red %sd - hold, close when HA turns green" % s.get("ha_days")) if hedge else ("colour changed: close the old structure first, then re-enter" if wrong else "matches the colour rule")
     return {"symbol": s["symbol"], "colour": s.get("colour"), "flip_date": fd, "flip_trading_days": td, "flip_calendar_days": cal, "spot": s.get("spot"),
             "rule": want, "open_legs": opened, "status": status, "verdict": verdict}
 
@@ -114,7 +116,7 @@ def main():
     for s in c["stocks"]:
         lg = legs_by.get(s["symbol"]) or s.get("legs") or []
         held_rows.append(held_row(s, lg, mdate))   # DI: every option stock is listed, with or without tracked legs
-    held_rows.sort(key=lambda r: (r["status"] != "FLIP", r["flip_trading_days"] if r["flip_trading_days"] is not None else 999, r["symbol"]))
+    held_rows.sort(key=lambda r: ({"FLIP": 0, "HEDGE": 1}.get(r["status"], 2), r["flip_trading_days"] if r["flip_trading_days"] is not None else 999, r["symbol"]))
     skipped = {"open option legs": 0, "no expiry/lot": 0}
     for s in c["stocks"]:
         if s["symbol"] in held:

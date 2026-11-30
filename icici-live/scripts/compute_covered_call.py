@@ -513,6 +513,7 @@ def main():
     hs = DATA / "holdings_snapshot.json"
     held_qty = {h["symbol"]: h["qty"] for h in load_json(hs).get("holdings", [])} if hs.exists() else {}
     stocks, no_data, alerts, new_tags = [], [], [], False
+    _ha_pre = _ha_state(sorted(set(uni)), DATA)   # Heikin-Ashi state of every stock, for the hedge-call exemption below (user, 2026-11-30)
     for sym in uni:
         e = px.get(sym)
         if not e or not e.get("colour") or e.get("short_history_days"):
@@ -560,6 +561,9 @@ def main():
         col_rule = "PUT_SPREAD" if colour == "green" else "CALL"
         opp_legs = [l for l in shorts if l["type"] == ("PE" if col_rule == "CALL" else "CE")]
         opposite = bool(opp_legs)
+        # Hedge call (user, 2026-11-30): Supertrend GREEN + Heikin-Ashi RED + a short call open = the deliberate pullback hedge, not a wrong structure. HOLD while HA stays red; the
+        # `HA green on call` prompt (and this exemption ending, so the normal Exit returns) tells the user when to close it. Only calls count.
+        hedge = bool(opposite and colour == "green" and col_rule == "PUT_SPREAD" and all(l["type"] == "CE" for l in opp_legs) and (_ha_pre.get(sym) or {}).get("colour") == "red")
         tag = tags.get(sym)
         # The stored entry colour only matters while the structure it opened is still open; with no opposite short open the note is stale: re-stamp it (no Exit with nothing to close).
         if my and tag and tag.get("entry_colour") and tag["entry_colour"] != colour and not opposite:
@@ -570,7 +574,10 @@ def main():
             leg_txt = ", ".join(f"{l['strike']:g}{l['type']} {l['expiry']}" for l in opp_legs)
             opp_note = (f"Supertrend is {colour.upper()}: the open {'short put / put spread' if col_rule == 'CALL' else 'short call'} ({leg_txt}) is the opposite of the colour rule - close it and "
                         f"{'sell the call' if col_rule == 'CALL' else 'open the bull put spread'}.")
-        if flipped or opposite:
+        if hedge:
+            status = "HOLD"
+            note = f"Hedge call: Supertrend GREEN, Heikin-Ashi RED {(_ha_pre.get(sym) or {}).get('days')}d - hold; close it when HA turns green."
+        elif flipped or opposite:
             status = "FLIP"
             note = opp_note if (opposite and not flipped) else (f"Supertrend turned {colour.upper()} since entry ({tag['entry_colour']}): close the "
                     f"{'put spread' if colour == 'red' else 'short call'} and open the {'short call' if colour == 'red' else 'bull put spread'}.")
@@ -589,7 +596,7 @@ def main():
             "symbol": sym, "spot": spot, "colour": colour, "rsi": e.get("rsi"), "basis": basis, "desired": kind,
             "flip_date": e.get("flip_date"), "flip_trading_days": flip_days,
             "expiries": [{"expiry": ex, "lot": lots.get(ex)}] if lots else [], "rsi_override": basis.startswith("RSI"),
-            "status": status, "note": note, "legs": my,
+            "status": status, "note": note, "hedge_call": hedge, "legs": my,
             "events": [{"label": a, "date": b.isoformat(), "estimated": c} for a, b, c in upcoming_events(sym, events, date.fromisoformat(ist_today))],
             "event_block": event_block(sym, ex, events, date.fromisoformat(ist_today), ev_days) if status in ("ENTER", "FLIP") else None,
         })

@@ -11075,57 +11075,31 @@ function ccStrikeBanner(d) {
   return `<details class="dh-stale ${hot.length ? 'high' : ''}" role="alert" style="padding:8px 14px;margin-bottom:10px"><summary style="cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12.5px;list-style:none"><b>⚠ Strike alert: ${dhEsc(head)} ▾</b><span style="color:var(--text-secondary)">${when}</span></summary>`
     + `<div class="al-wrap"><table class="al-tbl" data-te="off"><thead><tr><th>Alert type</th><th>Stock</th><th>Leg</th><th>Expiry</th><th class="n">Price</th><th class="n">From strike</th><th class="n">Intrinsic</th><th>Action</th></tr></thead><tbody>${hot.concat(near).map(row).join('')}</tbody></table></div></details>`;
 }
-// Options book check (user, 2026-11-23), reduced on 2026-11-30 to ONE health line: the stocks that need attention are now rows of the Exit / Fix / Entry / Heikin-Ashi decision table
+// Open positions needing attention (user, 2026-11-30: 'remove options book check in current format and just give those open positions where there is a counter flip, support breach etc').
+// Replaces the old book check table / health strip: only stocks with an open leg AND a real flag are listed, one row each, in the decision-table format (dots, structure, crisp action).
+// Flags: every Exit-segment alert (Supertrend flipped against the structure, 3x premium, through the hedge, beyond / near the strike, expiry or event close, near a flip, profit exit, F&O ban),
+// HA green on a call sold against a green trend, a breached HA support under an open put spread, a broken HA resistance over an open call.
 function ccBookCheck(d) {
-  const R = d.rules || {}, stopX = R.stop_premium_multiple || 3, tgtF = 1 - (R.profit_exit_decay_pct == null ? 60 : R.profit_exit_decay_pct) / 100;
   const S = (d.stocks || []).filter(s => (s.legs || []).length), al = d.alerts || [];
   if (!S.length) return '';
-  const hasStops = WS.id !== 'icici';   // DI has no stop orders / GTTs: the stop and target are calculated from the rules
-  const rows = []; let onTrend = 0, shorts = 0, shortsOk = 0, mtm = 0;
+  const rows = [];
   S.forEach(s => {
-    const iss = [];   // {sev: 0 bad, 1 warn, 2 watch, t, a}
-    const L = s.legs || [], sh = L.filter(l => l.side === 'SHORT'), g = s.colour === 'green', r = s.colour === 'red';
-    L.forEach(l => { mtm += l.pnl_rs || 0; });
-    const wrong = s.hedge_call ? [] : sh.filter(l => (g && l.type === 'CE') || (r && l.type === 'PE'));   // a hedge call (green ST, HA red) is the user's deliberate structure (AZ engine flag)
-    if (wrong.length) iss.push({ sev: 0, t: `❌ ${wrong[0].type === 'CE' ? 'call' : 'put'} vs ${s.colour}`, a: `Close ${ccStrike(wrong[0].strike)}${wrong[0].type}` });
-    else onTrend++;
-    sh.forEach(l => {
-      shorts++; let ok = true; const sold = l.sell_avg;
-      if (sold > 0 && l.ltp != null) {
-        if (l.ltp >= stopX * sold) { ok = false; iss.push({ sev: 0, t: `❌ past ${stopX}x stop (${l.ltp} vs ${(stopX * sold).toFixed(2)})`, a: `Close ${ccStrike(l.strike)}${l.type} now` }); }
-        else if (l.ltp >= 0.8 * stopX * sold) { ok = false; iss.push({ sev: 1, t: `⚠ near stop (${l.ltp} vs ${(stopX * sold).toFixed(2)})`, a: `Watch ${ccStrike(l.strike)}${l.type}` }); }
-        else if (l.ltp <= tgtF * sold) { ok = false; iss.push({ sev: 1, t: `⚠ target hit (${l.ltp} vs ${(tgtF * sold).toFixed(2)})`, a: `Book profit ${ccStrike(l.strike)}${l.type}` }); }
-        else if (l.ltp >= 2 * sold) iss.push({ sev: 2, t: `watch: ${ccStrike(l.strike)}${l.type} at ${(l.ltp / sold).toFixed(1)}x sold (loss = 100% of premium)`, a: `Watch` });   // watch mode (user, 2026-11-23): the option price has reached 2x the premium sold
-      } else if (!(sold > 0)) { /* no sold average: not checked */ }
-      if (ok) shortsOk++;
-    });
-    al.filter(a => a.symbol === s.symbol).forEach(a => {
-      const sa = ccShortAlert(a);
-      if (CC_HA_TYPES.includes(a.type)) iss.push({ sev: a.type === 'HA green on call' ? 1 : 2, t: (a.type === 'HA green on call' ? '⚠ ' : '👁 ') + sa[0], a: sa[1] });   // Heikin-Ashi prompts for the user's discretion (user, 2026-11-30)
-      if (a.type === 'Over-hedged') iss.push({ sev: 1, t: '⚠ over-hedged', a: 'Sell the extra long' });
-      if (a.type === 'No hedge' || a.type === 'Partly hedged') iss.push({ sev: 1, t: '⚠ ' + (a.type === 'No hedge' ? 'no hedge' : 'part-hedged') + (a.strike ? ' ' + ccStrike(a.strike) + (a.opt_type || '') : ''), a: 'Hedge or close' });
-      else if (hasStops && (a.type === 'No stop placed' || a.type === 'No GTT placed')) iss.push({ sev: 0, t: '❌ no stop' + (a.strike ? ' ' + ccStrike(a.strike) + (a.opt_type || '') : ''), a: sa[1] || 'Place a stop' });
-      else if (hasStops && (a.type === 'Invalid stop order' || a.type === 'Invalid GTT')) iss.push({ sev: 0, t: '❌ ' + (sa[0] || 'invalid stop'), a: sa[1] || 'Fix the stop' });
-      else if (a.type === 'Event close') iss.push({ sev: a.level === 'BREACH' ? 0 : 1, t: '⚠ ' + (sa[0] || 'event close'), a: sa[1] || 'Close before the event' });
-      else if (a.type === 'Exit' && wrong.length) { /* same finding as the trend mismatch above */ }
-      else if (a.type === '3× premium') { if (!iss.some(x => /past /.test(x.t))) { shortsOk = Math.max(0, shortsOk - 1); iss.push({ sev: 0, t: `❌ past ${stopX}x stop`, a: sa[1] || 'Close now' }); } }
-      else if (['Exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Expiry risk', 'Profit Exit', 'Leftover hedge'].includes(a.type) && !iss.some(x => x.t.includes(a.type))) iss.push({ sev: a.type === 'Profit Exit' || a.type === 'Leftover hedge' ? 1 : 0, t: (a.type === 'Profit Exit' || a.type === 'Leftover hedge' ? '⚠ ' : '❌ ') + a.type, a: sa[1] || '' });
-    });
-    // a leg already past its stop can't take a GTT (it would fire at once): the action is "close", so drop the 'no stop' issue
-    if (iss.some(x => /past /.test(x.t))) for (let k = iss.length - 1; k >= 0; k--) if (/no stop/.test(iss[k].t)) iss.splice(k, 1);
-    if (ccInBan(s.symbol)) iss.push({ sev: 1, t: '⚠ F&O ban', a: 'No new positions' });
-    if (iss.length) {
-      const seen = new Set(), u = iss.filter(x => !seen.has(x.t) && seen.add(x.t)).sort((a, b) => a.sev - b.sev);
-      const struct = sh.concat(L.filter(l => l.side === 'LONG')).map(l => (l.side === 'LONG' ? 'L' : 'S') + ccStrike(l.strike) + l.type).join(' ');
-      rows.push({ sym: s.symbol, sev: u[0].sev, col: s.colour, want: s.desired === 'PUT_SPREAD' ? 'BPS' : 'Call', struct, iss: u });
-    }
+    const L = s.legs || [], sh = L.filter(l => l.side === 'SHORT'), hasPut = sh.some(l => l.type === 'PE'), hasCall = sh.some(l => l.type === 'CE'), it = [];
+    al.filter(a => a.symbol === s.symbol && (CC_EXIT_TYPES.includes(a.type) || a.type === 'HA green on call')).forEach(a => it.push({ ord: ccTypeOrd(a), t: ccCrispAction(a) }));
+    if (hasPut && s.ha_sup_state === 'broke') it.push({ ord: 40, t: `Watch BPS as support ${s.ha_sup} is breached` });
+    if (hasCall && s.ha_res_state === 'broke') it.push({ ord: 41, t: `Watch CS as resistance ${s.ha_res} is broken` });
+    if (!it.length) return;
+    const seen = new Set(), u = it.filter(x => !seen.has(x.t) && seen.add(x.t)).sort((a, b) => a.ord - b.ord);
+    rows.push({ symbol: s.symbol, ord: u[0].ord, acts: u });
   });
-  rows.sort((a, b) => a.sev - b.sev || a.sym.localeCompare(b.sym));
-  const tot = `${S.length} stocks with open legs · ${onTrend}/${S.length} on trend · ${hasStops ? shortsOk + '/' + shorts + ' shorts inside stop and target' : shortsOk + '/' + shorts + ' shorts inside the calculated stop and target'} · options P&amp;L ${dhFmtRs(mtm)}`;
-  // Merged into the Exit / Fix / Entry / Heikin-Ashi decision table (user, 2026-11-30, 'merge'): every stock this check used to list is a row there, so only the one-line health strip stays.
-  const nBad = rows.filter(r => r.sev === 0).length;
-  const lead = !rows.length ? `✅ All ${S.length} stocks on trend, hedged and stopped` : nBad ? `<b style="color:var(--red)">❌ ${nBad} stock${nBad === 1 ? ' needs' : 's need'} action now</b> (Exit / Fix tabs)` : `⚠ ${rows.length} stock${rows.length === 1 ? '' : 's'} to watch (Exit / Fix / Heikin-Ashi tabs)`;
-  return `<div class="d2-panel" style="margin-bottom:10px"><div class="d2-edge-foot" style="border:0">${lead} · ${tot}</div></div>`;
+  rows.sort((a, b) => a.ord - b.ord || a.symbol.localeCompare(b.symbol));
+  const head = `<div class="d2-panel-head"><div><div class="d2-title">Open positions needing attention${rows.length ? ` <span class="cc-grp-n">${rows.length}</span>` : ''}</div><div class="d2-sub">Only open positions with a counter flip, a breached level or another exit flag; everything else is in the tabs below</div></div></div>`;
+  if (!rows.length) return `<div class="d2-panel" style="margin-bottom:10px">${head}<div class="d2-edge-foot" style="border:0">✅ No open position has a counter flip, a level breach or an exit alert</div></div>`;
+  const body = rows.map(r => {
+    const open = ccOpenOf(r.symbol);
+    return `<tr><td><b class="stk">${dhEsc(r.symbol)}</b>${ccInBan(r.symbol) ? '<br>' + ccBanChip(true) : ''}</td><td class="ctr">${ccStCell(r)}</td><td class="ctr">${ccHaCell(r)}</td><td>${open ? `<b>${dhEsc(open)}</b>` : ccDash}</td><td>${r.acts.map((x, i) => `<div${i ? ' style="color:var(--text-muted);font-size:11px"' : ''}><b${i ? ' style="font-weight:500"' : ''}>${dhEsc(x.t)}</b></div>`).join('')}</td></tr>`;
+  }).join('');
+  return `<div class="d2-panel" style="margin-bottom:10px">${head}<div class="p2-scroll"><table class="p2-table a2-t cc-fixed"><thead><tr><th style="width:190px">Stock</th><th class="ctr" style="width:96px">Supertrend</th><th class="ctr" style="width:118px">HA</th><th style="width:150px">Open positions</th><th>Action</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
 function ccOptionsView(d) {
   const S = d.stocks || [];

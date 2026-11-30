@@ -35,8 +35,8 @@ def held_row(s, mdate):
     td, fd = s.get("flip_trading_days"), s.get("flip_date")
     cal = (mdate - date.fromisoformat(fd)).days if fd else None
     want = "bull put spread" if s.get("colour") == "green" else "sell call"
-    status = s.get("status") or "-"
-    verdict = {"FLIP": "colour changed: close the old structure first, then re-enter", "HOLD": "matches the colour rule"}.get(status, status)
+    status = "HEDGE" if s.get("hedge_call") else (s.get("status") or "-")   # hedge call (user, 2026-11-30): green ST + red HA + a short call = the deliberate pullback hedge
+    verdict = {"FLIP": "colour changed: close the old structure first, then re-enter", "HOLD": "matches the colour rule", "HEDGE": "hedge call: Supertrend green, HA red - hold, close when HA turns green"}.get(status, status)
     return {"symbol": s["symbol"], "colour": s.get("colour"), "flip_date": fd, "flip_trading_days": td, "flip_calendar_days": cal, "spot": s.get("spot"),
             "rule": want, "open_legs": opened, "status": status, "verdict": verdict}
 
