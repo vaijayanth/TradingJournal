@@ -1,9 +1,9 @@
 {
- "as_of": "30 Nov 07:55 (27 Nov close signals; ASHOKLEY sell placed; broker data as of 30 Nov 07:55; four sections; facts computed by code)",
- "written_at": "2026-11-30T07:54:02+05:30",
+ "as_of": "30 Nov 10:29 (27 Nov close signals; live prices pulled; four sections; facts computed by code)",
+ "written_at": "2026-11-30T10:29:02+05:30",
  "confidence": "low",
- "maturity": "6 closed trades (tier anecdote): process and risk numbers are the signal, outcome statistics are descriptive only. Closed trades are the stopped-out losers so far; the open book is the other half.",
- "headline": "The ASHOKLEY sell is in for today's open; two put spreads are against a red trend and the PATANJALI spread crosses its 11 Dec ex-dividend date.",
+ "maturity": "7 closed trades (tier anecdote): process and risk numbers are the signal, outcome statistics are descriptive only.",
+ "headline": "ASHOKLEY is sold; eight new shorts need protective GTTs, two stale GTTs must go, and PATANJALI should be closed before its ex-dividend date.",
  "points": [
   {
    "label": "Swing",
@@ -13,7 +13,7 @@
     "swing.open_book",
     "swing.robustness"
    ],
-   "text": "Nothing has traded yet today, so this is the picture before the open. Six trades have closed this month and five were losses, which is too few to judge you or the strategy, and the closed list is mostly stopped-out losers while the winners are still running. Nifty is in a healthy uptrend and most open positions are in profit. The last 13 ASHOKLEY shares now have their sell order in for today's open, and add-ons switch off from today."
+   "text": "The ASHOKLEY sell filled this morning for a loss of about Rs74, closing the last of the old red positions. No exit, add-on or entry signal is open today, and add-ons are now off. This month's closed list is seven trades with one win, which is too few to judge anything. Nifty is in an uptrend and 30 of the 40 open positions are in profit."
   },
   {
    "label": "Options",
@@ -21,7 +21,7 @@
     "options_today",
     "options_today.exit_reasons"
    ],
-   "text": "No option trades yet today. Friday's two 3x stops (the HAL call and the SOLARINDS call) were the gap risk that layer three exists for, and three contracts hit the profit target. Every short, including the ten new spreads, has its protective GTT. India VIX is 16.55, about three-quarters up its one-year range. New spreads should use the January series from now on, because December is under 30 days away."
+   "text": "You closed eight option contracts this morning for a small net profit: the ANGELONE and POWERINDIA puts were the big winners, and the SYRMA call was the one clear loser. ADANIENSOL and HYUNDAI are now call-side structures after their flips. The new shorts you opened today have no protective GTT yet: ABB, ABCAPITAL, ADANIENSOL, ANGELONE, COFORGE, HYUNDAI, POWERINDIA and RADICO. India VIX is 16.55, about three-quarters of the way up its one-year range."
   },
   {
    "label": "Events",
@@ -30,7 +30,7 @@
     "events.next_21_days",
     "events.calendar_next_90d"
    ],
-   "text": "One real caution: the PATANJALI put spread, short 360PE and long 350PE, expires 29 Dec but the stock goes ex-dividend on 11 Dec, so your event rule says close it before then. It is a small position, so just close both legs. IOC goes ex-dividend on 18 Dec and you hold no option on it. January brings 120 results dates and 18 ex-dividend dates, so plan the closes before then."
+   "text": "The PATANJALI put spread is still open and the stock goes ex-dividend on 11 Dec, inside your close window. Close both legs. IOC goes ex-dividend on 18 Dec and you hold no option on it. January brings 120 results dates, so plan the closes before then."
   },
   {
    "label": "Risk management",
@@ -40,8 +40,8 @@
     "risk_daily.option_risk",
     "risk_daily.guardrail_top"
    ],
-   "text": "You pass 4 of 6 discipline checks. The misses are the ADANIENSOL and HYUNDAI put spreads against a red trend, and the PATANJALI spread across its ex-dividend date. Financial Services is 46.1% of deployed capital against your 40% limit, so add nothing there. A 5% market fall would cost 6.69% of capital and a sharp fall with higher volatility 19.98%, mostly because 38 stocks carry naked short calls, and these figures assume none of your exits or stops act. If every swing position hit its Supertrend exit you would lose Rs63,265."
+   "text": "You pass 3 of 6 discipline checks. The misses are the eight new shorts with no stop, the ABCAPITAL and COFORGE short calls against a green trend, and the PATANJALI spread across its ex-dividend date. Two old GTTs on ADANIENSOL and HYUNDAI contracts you closed would buy a fresh long if they triggered, so delete them. Financial Services is 46.1% of deployed capital, above your 40% limit."
   }
  ],
- "action": "At the open close the ADANIENSOL, HYUNDAI and PATANJALI put spreads and sell the calls only where red still holds."
+ "action": "Run the GTT skill to delete the two stale GTTs and protect the eight new shorts, then close the ABCAPITAL and COFORGE calls and the PATANJALI spread."
 }
