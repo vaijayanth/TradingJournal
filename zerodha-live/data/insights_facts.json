@@ -1,17 +1,17 @@
 {
  "broker": "AZ",
- "generated_at": "2026-11-30T20:22:21+05:30",
+ "generated_at": "2026-11-30T20:26:45+05:30",
  "as_of": "2026-11-30",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
-  "signals_total": 12,
+  "signals_total": 16,
   "by_kind": {
    "entry": {
-    "signals": 9,
+    "signals": 13,
     "filled": 5,
     "missed": 4,
-    "pending": 0,
+    "pending": 4,
     "fill_rate_pct": 55.6,
     "decided_n": 9,
     "tier": "anecdote",
@@ -55,15 +55,6 @@
    }
   },
   "ledger_tail": [
-   {
-    "date": "2026-11-12",
-    "kind": "entry",
-    "symbol": "ENRIN",
-    "side": "BUY",
-    "ref_price": 3037.7,
-    "signal_qty": 6,
-    "outcome": "missed"
-   },
    {
     "date": "2026-11-12",
     "kind": "entry",
@@ -197,6 +188,42 @@
     "fill_qty": 131,
     "slip_pct": null,
     "delay_days": 1
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "entry",
+    "symbol": "GODFRYPHLP",
+    "side": "BUY",
+    "ref_price": 1930.0,
+    "signal_qty": 10,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "entry",
+    "symbol": "HAL",
+    "side": "BUY",
+    "ref_price": 5274.2,
+    "signal_qty": 3,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "entry",
+    "symbol": "LUPIN",
+    "side": "BUY",
+    "ref_price": 2111.0,
+    "signal_qty": 9,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "entry",
+    "symbol": "SOLARINDS",
+    "side": "BUY",
+    "ref_price": 20100.0,
+    "signal_qty": 1,
+    "outcome": "pending"
    }
   ],
   "overall_fill_rate_pct": 58.3,
@@ -1041,8 +1068,8 @@
    },
    {
     "check": "every short option has a stop",
-    "pass": false,
-    "detail": "AUROPHARMA, ENRIN, HDFCLIFE"
+    "pass": true,
+    "detail": "all stopped"
    },
    {
     "check": "no option structure against its colour",
@@ -1060,7 +1087,7 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 4,
+  "checks_passed": 5,
   "checks_total": 6,
   "guardrail_status": "WARN",
   "guardrail_top": [
