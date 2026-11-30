@@ -176,7 +176,7 @@ def main():
     entries = [r["symbol"] for r in rows if r["signal"] == "ENTRY"]
     out = {
         "generated_at": now.isoformat(timespec="seconds"), "market_data_date": newest, "source": "Yahoo Finance daily bars (unadjusted) and dividend history",
-        "rules": {"position_rs": tier, "cooldown_days": cool, "window_sessions": window, "signal": "today's close is the lowest close of the last 252 sessions"},
+        "rules": {"position_rs": tier, "target_dividend_per_stock_rs": cfg.get("target_dividend_per_stock_rs", 100000), "cooldown_days": cool, "window_sessions": window, "signal": "today's close is the lowest close of the last 252 sessions"},
         "universe_count": len(uni), "failed": failed, "entries": entries,
         "summary": {"stocks": len(rows), "entry_signals": len(entries), "touched_low_today": sum(1 for r in rows if r["touched_low_today"]),
                     "with_options": sum(1 for r in rows if r["has_options"]), "stale": [r["symbol"] for r in rows if r["stale"]], "short_history": [r["symbol"] for r in rows if r.get("short_history_days")],

@@ -10179,10 +10179,11 @@ function diSigPill(s) {
   return '';
 }
 // ── DI holdings and dividend income (user, 2026-11-30): the user's own ICICIdirect holdings (pasted about every 2 weeks) with the annual dividend each one pays. Information only. ──
+const diL = v => { v = v || 0; return v >= 1e7 ? (v / 1e7).toFixed(1) + ' Cr' : v >= 1e5 ? (v / 1e5) + 'L' : (v / 1e3) + 'k'; };   // ₹1,00,000 -> 1L
 function diHoldingsBlock(H) {
   const panel = (t, h) => `<div class="d2-panel" style="margin-bottom:13px"><div class="d2-panel-head"><div><div class="d2-title">${t}</div><div class="d2-hint">${h}</div></div></div></div>`;
   if (!H || !(H.rows || []).length) return panel('Your dividend holdings', 'No holdings on file yet. Paste your ICICIdirect holdings screen into the chat and run /refresh-icici.');
-  const T = H.totals || {}, rows = H.rows, tgtL = (T.target_annual_dividend || 0) / 1e5;
+  const T = H.totals || {}, rows = H.rows, tgtL = (T.target_annual_dividend || 0) / 1e5, r0 = { target_dividend_per_stock: T.target_dividend_per_stock };
   const due = H.holdings_due ? `<div class="d2-panel" style="border:2px solid var(--amber);margin-bottom:13px"><div class="d2-panel-head"><div><div class="d2-title" style="color:var(--amber)">Time to upload your latest holdings</div>`
     + `<div class="d2-hint">Last pasted ${H.holdings_as_of ? dhFmtDate(H.holdings_as_of) : 'never'}${H.holdings_age_days != null ? ' (' + H.holdings_age_days + ' days ago)' : ''}. Run /refresh-icici and paste the current ICICIdirect holdings: every dividend figure below uses that paste.</div></div></div></div>` : '';
   const nonPay = T.value ? (T.non_paying_value / T.value * 100) : 0;
@@ -10192,6 +10193,7 @@ function diHoldingsBlock(H) {
     ['Yield on your cost', diNum(T.yield_on_cost_pct) + '%', 'On today\'s value ' + diNum(T.yield_on_value_pct) + '%'],
     ['₹' + diNum(tgtL, 0) + 'L target', diNum(T.target_pct, 1) + '%', '₹' + diNum(T.gap_to_target, 0) + ' a year still to find', T.target_pct >= 100 ? 'pos' : ''],
     ['Not paying dividends', '₹' + diNum(T.non_paying_value, 0), diNum(nonPay, 0) + '% of the portfolio (ETFs, gold, small stakes)'],
+    ['To reach ₹' + diL(T.target_dividend_per_stock) + ' a year from every stock', '₹' + diL(T.cost_to_reach_per_stock_target), 'Buying the shares still missing in each dividend payer (one-offs left out)'],
   ]);
   const tbl = ccTbl('di_hold', {
     title: 'Your holdings: dividends and yield', hint: `Pasted ${H.holdings_as_of ? dhFmtDate(H.holdings_as_of) : '—'} from ICICIdirect · dividends per year = quantity × the last 12 months\' dividend per share · yield on cost = that income ÷ what you paid · prices from the latest market data.`,
@@ -10208,6 +10210,9 @@ function diHoldingsBlock(H) {
       { h: 'Gain / loss', num: true, v: r => r.unrealised_pct, c: r => r.unrealised_pct == null ? '—' : `<span class="${r.unrealised_pct >= 0 ? 'pos' : 'neg'}">${r.unrealised_pct >= 0 ? '+' : ''}${diNum(r.unrealised_pct, 1)}%</span>` },
       { h: 'Dividend / share', num: true, v: r => r.div_per_share, c: r => r.div_per_share ? '₹' + diNum(r.div_per_share) + (r.div_count_12m ? ` <span style="color:var(--text-muted)">(${r.div_count_12m}×)</span>` : '') : '—' },
       { h: 'Dividend / year', num: true, v: r => r.annual_dividend, c: r => r.annual_dividend > 0 ? `<b>₹${diNum(r.annual_dividend, 0)}</b>` : '—' },
+      { h: 'Shares for ₹' + diL(r0.target_dividend_per_stock) + '/yr', num: true, v: r => r.target_shares, c: r => r.target_shares ? diNum(r.target_shares, 0) : '—' },
+      { h: 'Shares to add', num: true, v: r => r.shares_to_add, c: r => r.target_shares ? (r.shares_to_add > 0 ? `<b>${diNum(r.shares_to_add, 0)}</b>` : '<span class="pos">reached</span>') : '—' },
+      { h: 'Cost to add', num: true, v: r => r.cost_to_add, c: r => r.target_shares && r.shares_to_add > 0 ? '₹' + diNum(r.cost_to_add, 0) : '—' },
       { h: 'Yield on cost', num: true, v: r => r.yield_on_cost_pct, c: r => r.annual_dividend > 0 ? diNum(r.yield_on_cost_pct, 1) + '%' : '—' },
       { h: 'Yield on value', num: true, v: r => r.yield_on_value_pct, c: r => r.annual_dividend > 0 ? diNum(r.yield_on_value_pct, 1) + '%' : '—' },
       { h: 'Share of income', num: true, v: r => r.share_of_income_pct, c: r => r.annual_dividend > 0 ? diNum(r.share_of_income_pct, 1) + '%' : '—' },
@@ -10262,6 +10267,8 @@ function diRender(d) {
       { h: 'Yield', num: true, v: s => s.div_yield_pct, c: s => s.div_yield_pct == null ? '—' : (s.div_yield_pct > 12 ? `<span class="neg" title="Unusually high: check for a one-off or special dividend">${s.div_yield_pct}% ⚠</span>` : s.div_yield_pct + '%') },
       { h: 'Dividend / yr', num: true, v: s => s.div_ttm, c: s => s.div_ttm ? '₹' + diNum(s.div_ttm) + (s.div_count_12m ? ` <span style="color:var(--text-muted)">(${s.div_count_12m}×)</span>` : '') : '—' },
       { h: '₹/yr on ' + (tier >= 100000 ? '₹' + (tier / 100000) + 'L' : '₹' + (tier / 1000) + 'k'), num: true, v: s => s.div_yield_pct == null ? null : s.div_yield_pct * tier / 100, c: s => s.div_yield_pct == null ? '—' : '₹' + diNum(s.div_yield_pct * tier / 100, 0) },
+      { h: 'Shares for ₹' + diL(R.target_dividend_per_stock_rs) + '/yr', num: true, v: s => s.div_ttm > 0 ? Math.ceil(R.target_dividend_per_stock_rs / s.div_ttm) : null, c: s => s.div_ttm > 0 ? diNum(Math.ceil(R.target_dividend_per_stock_rs / s.div_ttm), 0) : '—' },
+      { h: 'Cost for ₹' + diL(R.target_dividend_per_stock_rs) + '/yr', num: true, v: s => s.div_ttm > 0 ? Math.ceil(R.target_dividend_per_stock_rs / s.div_ttm) * s.price : null, c: s => s.div_ttm > 0 ? '₹' + diNum(Math.ceil(R.target_dividend_per_stock_rs / s.div_ttm) * s.price, 0) : '—' },
       { h: 'Last ex-div', txt: true, v: s => s.last_exdiv, c: s => s.last_exdiv ? `<span style="white-space:nowrap">${dhFmtDate(s.last_exdiv)}${s.last_div_amount ? ` · ₹${diNum(s.last_div_amount)}` : ''}</span>` : '—' },
       { h: 'Next ex-div (est.)', txt: true, v: s => s.next_exdiv_est, c: s => s.next_exdiv_est ? `<span style="white-space:nowrap">${dhFmtDate(s.next_exdiv_est)}</span>` : '—' },
       { h: 'Supertrend', txt: true, v: s => s.colour, c: s => s.colour ? `<span style="color:var(--${s.colour === 'green' ? 'green' : 'red'})">● ${s.colour}</span>${s.flip_date ? ' <span style="color:var(--text-muted)">since ' + dhFmtDate(s.flip_date) + '</span>' : ''}` : '—' },

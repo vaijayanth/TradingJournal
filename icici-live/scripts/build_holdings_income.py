@@ -47,6 +47,7 @@ def main():
     sig = {s["symbol"]: s for s in load(ROOT / "icici_live_signals.json", {"stocks": []})["stocks"]}
     cfg = load(DATA / "di_config.json", {})
     target, refresh_days = cfg.get("target_annual_dividend_rs", 3000000), cfg.get("holdings_refresh_days", 14)
+    per_stock = cfg.get("target_dividend_per_stock_rs", 100000)     # Rs of dividends a year wanted from EACH dividend stock (user, 2026-11-30)
     cache = load(DATA / "holdings_dividends.json", {})
     today = datetime.now(IST).date()
     excluded = set(cfg.get("excluded_holdings", []))          # not part of the DI dividend portfolio (user, 2026-11-30)
@@ -73,6 +74,8 @@ def main():
                      "yield_on_cost_pct": round(income / cost * 100, 2) if cost else None, "yield_on_value_pct": round(income / value * 100, 2) if value else None,
                      "dividend_known": known, "no_dividend": sym in NO_DIVIDEND, "one_off_suspect": yp > ONE_OFF_YIELD_PCT,
                      "last_exdiv": last_ex, "next_exdiv_est": s.get("next_exdiv_est") if s else None,
+                     "target_shares": (int(-(-per_stock // dps)) if dps > 0 else None), "shares_to_add": (max(0, int(-(-per_stock // dps)) - qty) if dps > 0 else None),
+                     "cost_to_add": (round(max(0, int(-(-per_stock // dps)) - qty) * price, 2) if dps > 0 else None),
                      "low_52w_close": s.get("low_52w_close") if s else None, "pct_above_low": s.get("pct_above_low") if s else None, "signal": (s.get("signal") or "") if s else ""})
     tot_inc = sum(x["annual_dividend"] for x in rows)
     for x in rows:
@@ -90,6 +93,7 @@ def main():
                       "annual_dividend": round(tot_inc, 2), "annual_dividend_ex_one_off": round(tot_inc - one_off, 2), "one_off_dividend": round(one_off, 2),
                       "yield_on_cost_pct": round(tot_inc / tot_cost * 100, 2) if tot_cost else None, "yield_on_value_pct": round(tot_inc / tot_val * 100, 2) if tot_val else None,
                       "non_paying_value": round(sum(x["value"] for x in rows if x["annual_dividend"] <= 0), 2),
+                      "target_dividend_per_stock": per_stock, "cost_to_reach_per_stock_target": round(sum(x["cost_to_add"] or 0 for x in rows if x["annual_dividend"] > 0 and not x["one_off_suspect"]), 2),
                       "target_annual_dividend": target, "target_pct": round(tot_inc / target * 100, 1) if target else None, "gap_to_target": round(max(0, target - tot_inc), 2)},
            "note": "Annual dividend = quantity x the last 12 months' dividend per share. A cut, a skipped payment or a one-off (yield on price above 12%) changes the real income: see the flagged rows."}
     (DATA / "holdings_income.json").write_text(json.dumps(out, indent=1))
