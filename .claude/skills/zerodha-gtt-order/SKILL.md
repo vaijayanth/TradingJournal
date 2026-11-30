@@ -11,6 +11,7 @@ This works on REAL GTT orders on the user's Zerodha account through the Zerodha 
 
 ## Part 1 - scan the existing GTTs (always first)
 1. **Login.** `mcp__claude_ai_Zerodha_Mcp__get_positions` with `limit: 1`; if it asks to log in, call `login`, show the warning and link, wait for the user.
+1b. **Order-permission preflight (user, 2026-11-30).** Before any delete, modify or place, run the harmless test write described in `refresh-zerodha` step 2b (SAIL, 1 share, price about 50% below LTP, tag `TESTGTT`, `approval_method: "auto"`): a circuit-limit reply = permission OK; `Insufficient permission`, `Failed to place/delete` or `approval_required` = resend it with `approval_method: "browser"` and give the user the approval link at once (the recovery below). A permission error means this preflight, never another variant of the real order.
 2. **Fresh inputs (both from today; the scripts refuse stale ones).**
    - `get_positions` (no limit; saved to a file) -> `python zerodha-live/scripts/cc_positions.py <file>`.
    - `get_gtts` (no limit; saved to a file) -> `python zerodha-live/scripts/cc_gtts.py <file>`.
