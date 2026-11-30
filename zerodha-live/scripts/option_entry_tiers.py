@@ -79,8 +79,10 @@ def held_row(s, legs, mdate):
     short_call = any(l.get("side") == "SHORT" and l.get("type") == "CE" for l in legs)
     short_put = any(l.get("side") == "SHORT" and l.get("type") == "PE" for l in legs)
     wrong = short_call if s.get("colour") == "green" else short_put
-    status = "FLIP" if wrong else "HOLD"
-    verdict = "colour changed: close the old structure first, then re-enter" if wrong else "matches the colour rule"
+    # Hedge call (user, 2026-11-30): green Supertrend + red Heikin-Ashi + a short call (alongside the put spread) = the deliberate pullback hedge, not a wrong structure
+    hedge = bool(s.get("colour") == "green" and short_call and s.get("ha_colour") == "red")
+    status = "HEDGE" if hedge else ("FLIP" if wrong else "HOLD")
+    verdict = ("hedge call: Supertrend green, HA red %sd - hold, close when HA turns green" % s.get("ha_days")) if hedge else ("colour changed: close the old structure first, then re-enter" if wrong else "matches the colour rule")
     return {"symbol": s["symbol"], "colour": s.get("colour"), "flip_date": fd, "flip_trading_days": td, "flip_calendar_days": cal, "spot": s.get("spot"),
             "rule": want, "open_legs": opened, "status": status, "verdict": verdict}
 
@@ -112,7 +114,7 @@ def main():
         lg = legs_by.get(s["symbol"]) or s.get("legs") or []
         if lg:
             held_rows.append(held_row(s, lg, mdate))
-    held_rows.sort(key=lambda r: (r["status"] != "FLIP", r["symbol"]))
+    held_rows.sort(key=lambda r: ({"FLIP": 0, "HEDGE": 1}.get(r["status"], 2), r["symbol"]))
     min_px = cfg["rules"].get("min_entry_price")      # user, 2026-11-26: AZ does not suggest option entries on stocks priced below Rs50
     skipped = {"open option legs": 0, "no expiry/lot": 0, "price below minimum": 0}
     for s in c["stocks"]:

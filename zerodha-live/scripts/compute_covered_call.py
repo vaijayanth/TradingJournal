@@ -448,6 +448,7 @@ def main():
     scan = load_json(sf) if sf.exists() else {}
     scan_ok = str(scan.get("fetched_at", ""))[:10] == ist_today   # a scan from an earlier day is not shown as current
     stocks, no_data, alerts, new_tags = [], [], [], False
+    _ha = _ha_state(sorted(legs_by), DATA)   # Heikin-Ashi state of every stock with open legs (prompts + the hedge-call exemption below, user 2026-11-30)
     if scan_ok:
         for f in scan.get("findings", []):
             alerts.append({"level": "BREACH" if f["severity"] == "HIGH" else "WARN", "type": "Invalid GTT", "symbol": f["symbol"], "expiry": f.get("expiry"), "strike": f.get("strike"),
@@ -508,7 +509,13 @@ def main():
             leg_txt = ", ".join(f"{l['strike']:g}{l['type']} {l['expiry']}" for l in opp_legs)
             opp_note = (f"Supertrend is {colour.upper()}: the open {'short put / put spread' if col_rule == 'CALL' else 'short call'} ({leg_txt}) is the opposite of the colour rule - close it and "
                         f"{'sell the call' if col_rule == 'CALL' else 'open the bull put spread'}.")
-        if flipped or opposite:
+        # Hedge call (user, 2026-11-30): Supertrend GREEN + Heikin-Ashi RED + a short call open = the deliberate pullback hedge, not a wrong structure. It is not a FLIP / Exit
+        # while HA stays red; the 'HA green on call' prompt (and this exemption ending) tells the user when to close it. Only calls count (a short put on a red stock is never exempt).
+        hedge = bool(opposite and colour == "green" and col_rule == "PUT_SPREAD" and all(l["type"] == "CE" for l in opp_legs) and (_ha.get(sym) or {}).get("colour") == "red")
+        if hedge:
+            status = "HOLD"
+            note = f"Hedge call: Supertrend GREEN, Heikin-Ashi RED {(_ha.get(sym) or {}).get('days')}d - hold; close it when HA turns green."
+        elif flipped or opposite:
             status = "FLIP"
             note = opp_note if (opposite and not flipped) else (f"Supertrend turned {colour.upper()} since entry ({tag['entry_colour']}): close the "
                     f"{'put spread' if colour == 'red' else 'short call'} and open the {'short call' if colour == 'red' else 'bull put spread'}.")
@@ -526,7 +533,7 @@ def main():
             "symbol": sym, "spot": spot, "colour": colour, "rsi": rsi.get(px), "basis": basis, "desired": kind,
             "flip_date": e.get("current_streak_start_date") or e.get("recent_flip_date"), "flip_trading_days": flip_days,
             "expiries": [{"expiry": pick_expiry(list(lots)), "lot": lots.get(pick_expiry(list(lots)))}] if lots else [], "rsi_override": basis.startswith("RSI"),
-            "status": status, "note": note, "legs": my,
+            "status": status, "note": note, "hedge_call": hedge, "legs": my,
             "events": [{"label": a, "date": b.isoformat(), "estimated": c} for a, b, c in upcoming_events(sym, events, date.fromisoformat(ist_today))],
             "event_block": event_block(sym, pick_expiry(list(lots)) if lots else None, events, date.fromisoformat(ist_today), ev_days) if status in ("ENTER", "FLIP") else None,
         })
@@ -564,7 +571,6 @@ def main():
     except Exception:  # noqa: BLE001
         pass
     alerts.extend(_near_flip_alerts(stocks, rules.get("near_flip_pct", 1.5)))
-    _ha = _ha_state(sorted({s_["symbol"] for s_ in stocks if s_.get("legs") and s_.get("symbol")}), DATA)   # Heikin-Ashi prompts (user, 2026-11-30)
     for s_ in stocks:
         r_ = _ha.get(s_.get("symbol"))
         if r_ and s_.get("legs"):
