@@ -1,5 +1,7 @@
 {
  "fired_ok_today": [
+  "TORNTPHARM26DEC4600PE",
+  "OBEROIRLTY26DEC1700PE",
   "HDFCLIFE26DEC540PE",
   "SBILIFE26DEC1700PE",
   "SIEMENS26DEC3150PE",
@@ -11,23 +13,31 @@
   "POWERINDIA26DEC28000PE",
   "ANGELONE26DEC310PE"
  ],
- "fetched_at": "2026-11-30T14:44:03+05:30",
+ "fetched_at": "2026-11-30T20:22:24+05:30",
  "inputs": {
-  "positions": "2026-11-30T09:13:17.704313+00:00",
-  "gtts": "2026-11-30T14:44:03+05:30",
-  "orders": "2026-11-30T14:38:40+05:30",
-  "gtt_scan": "2026-11-30T14:44:03+05:30"
+  "positions": "2026-11-30T14:51:00.419024+00:00",
+  "gtts": "2026-11-30T20:21:00+05:30",
+  "orders": "2026-11-30T20:20:46+05:30",
+  "gtt_scan": "2026-11-30T20:21:00+05:30"
  },
  "stale_inputs": [],
- "open_legs": 203,
- "triggered_gtts": 11,
+ "open_legs": 202,
+ "triggered_gtts": 15,
  "findings": [
   {
    "section": "A",
    "severity": "WARN",
-   "symbol": "HDFCLIFE",
-   "tradingsymbol": "HDFCLIFE26DEC530PE",
-   "concern": "Long 530PE (2200 qty) no short against it; P&L Rs-3,630, expiry 2026-12-29",
+   "symbol": "OBEROIRLTY",
+   "tradingsymbol": "OBEROIRLTY26DEC1660PE",
+   "concern": "Long 1660PE (700 qty) no short against it; P&L Rs-2,958, expiry 2026-12-29",
+   "action": "Sell it or let it expire"
+  },
+  {
+   "section": "A",
+   "severity": "WARN",
+   "symbol": "TORNTPHARM",
+   "tradingsymbol": "TORNTPHARM26DEC4500PE",
+   "concern": "Long 4500PE (250 qty) no short against it; P&L Rs-1,225, expiry 2026-12-29",
    "action": "Sell it or let it expire"
   },
   {
@@ -421,6 +431,46 @@
    "tradingsymbol": "WIPRO26DEC220CE",
    "concern": "Short 220CE (3000 qty) is a naked call (by design; covered only by shares you hold)",
    "action": "Watch the 3x stop and the Supertrend colour"
+  },
+  {
+   "section": "C",
+   "severity": "WARN",
+   "symbol": "AUROPHARMA",
+   "tradingsymbol": "AUROPHARMA26DEC1700PE",
+   "concern": "No active buy-back GTT (premium 12.3, sold 9.05)",
+   "action": "Place the protective GTT (zerodha-gtt-order)"
+  },
+  {
+   "section": "C",
+   "severity": "WARN",
+   "symbol": "ENRIN",
+   "tradingsymbol": "ENRIN26DEC2600PE",
+   "concern": "No active buy-back GTT (premium 8, sold 19.25)",
+   "action": "Place the protective GTT (zerodha-gtt-order)"
+  },
+  {
+   "section": "C",
+   "severity": "WARN",
+   "symbol": "HDFCLIFE",
+   "tradingsymbol": "HDFCLIFE26DEC545PE",
+   "concern": "No active buy-back GTT (premium 2.6, sold 2.35)",
+   "action": "Place the protective GTT (zerodha-gtt-order)"
+  },
+  {
+   "section": "D",
+   "severity": "HIGH",
+   "symbol": "AUROPHARMA",
+   "tradingsymbol": "AUROPHARMA26DEC1700PE",
+   "concern": "GTT 346423050 fired at 15:30 but its buy-back order 261130151348846 was CANCELLED; the short (1100 qty) is still open",
+   "action": "Close it by hand in Kite now"
+  },
+  {
+   "section": "D",
+   "severity": "HIGH",
+   "symbol": "ENRIN",
+   "tradingsymbol": "ENRIN26DEC2600PE",
+   "concern": "GTT 346414651 fired at 15:30 but its buy-back order 261130151350089 was CANCELLED; the short (175 qty) is still open",
+   "action": "Close it by hand in Kite now"
   },
   {
    "section": "D",
