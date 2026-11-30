@@ -817,6 +817,10 @@ tbody tr:hover { filter: brightness(0.97); }
 .cc-dot { font-size:19px; line-height:1; vertical-align:-2px; margin-right:3px; }
 .cc-dot.g { color:#2EE67A; text-shadow:0 0 7px rgba(46,230,122,.55); }
 .cc-dot.r { color:var(--red); }
+.cc-fl { display:inline-flex; align-items:center; gap:2px; background:var(--amber-soft, rgba(255,176,32,.16)); border:1px solid var(--amber); border-radius:10px; padding:0 6px 0 3px; white-space:nowrap; }
+.cc-fl .cc-dot { margin-right:0; }
+.cc-fl-n { font-size:10px; font-weight:700; color:var(--amber); }
+.cc-lv { display:inline-block; margin-top:3px; font-size:10px; font-weight:600; border-radius:8px; padding:1px 6px; background:var(--amber-soft, rgba(255,176,32,.16)); color:var(--amber); white-space:nowrap; }
 .cc-stk-note{}
 #cc-root td b:not(.stk), #cc-root td strong { font-weight:inherit; }
 #cc-root td b.stk { font-weight:700; }
@@ -10441,7 +10445,7 @@ function ccTblRows(id) {
   const f = def.filters && def.filters.find(x => x[0] === st.f), q = st.q.trim().toLowerCase();
   let rows = def.rows.filter(r => (!f || f[2](r)) && (!q || def.search(r).toLowerCase().includes(q)));
   if (st.sort != null) {
-    const c = def.cols[st.sort];
+    const c = st.sort === -1 ? { v: def.defKey } : def.cols[st.sort];   // -1 = the default urgency order (the Type column is gone from the decision table)
     rows = rows.slice().sort((a, b) => {
       const x = c.v(a), y = c.v(b);
       if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
@@ -10515,8 +10519,8 @@ function ccShortAlert0(r) {
     case 'Beyond strike': x = m(/price ([\d.]+)% past the strike, Rs([\d,]+)/); return [x ? `${x[1]}% in the money · ₹${x[2]}` : 'In the money', 'Roll, close or hold'];
     case 'Through hedge': x = m(/Rs([\d,]+) intrinsic/); return [x ? `Past hedge · max loss ₹${x[1]}` : 'Past hedge', 'Close or roll'];
     case 'Near flip': x = m(/is only ([\d.]+)% from turning (\w+)/); return [x ? `${x[1]}% from turning ${x[2]}` : 'Near a Supertrend flip', 'Watch the close'];
-    case 'HA red on put spread': x = m(/red \((\d+)d\)/); return [x ? `HA red ${x[1]}d · put spread open` : 'HA red · put spread open', 'Your call: sell a call?'];
-    case 'HA green on call': x = m(/green again \((\d+)d\)/); return [x ? `HA green ${x[1]}d · call open vs green trend` : 'HA green · call open vs green trend', 'Consider closing the call'];
+    case 'HA red on put spread': { x = m(/red \((\d+)d\)/); const y = /sell a call above ([\d.]+)/.exec(a); return [x ? `HA red ${x[1]}d · put spread open` : 'HA red · put spread open', y ? `Sell a call above ${y[1]}?` : 'Sell a call?']; }
+    case 'HA green on call': { x = m(/green again \((\d+)d\)/); const y = m(/support ([\d.]+)/); return [x ? `HA green ${x[1]}d · call open vs green trend` : 'HA green · call open vs green trend', y ? `Close the call? (support ${y[1]})` : 'Close the call?']; }
     case 'F&O ban': return ['In F&O ban: close only', 'Close the structure'];
     case 'Near strike': x = m(/([\d.]+)% from/); return [x ? `${x[1]}% from strike` : 'Near strike', 'Watch'];
     case 'No hedge': case 'Partly hedged': x = m(/(\d+) of (\d+) qty uncovered/); return [x ? `${x[1]} of ${x[2]} uncovered` : 'Not fully hedged', /shares/i.test(a) ? 'Buy hedge or hold shares' : 'Buy hedge'];
@@ -10635,25 +10639,102 @@ const ccIsResell = r => !!r.resell;
 const ccIsTier = r => r.kind === 'entry' && r.tier != null;
 const ccActIssueTxt = r => ccIsResell(r) ? `Long ${r.strike}PE hedge left; short put closed, stock moving up` : ccIsTier(r) ? (ccInBan(r.symbol) ? 'F&O BAN: do not open; ' : '') + (r.td === 0 ? 'Flipped today' : `Flipped ${r.td}d ago`) + (r.evs && r.evs.length ? '; ' + r.evs.map(e => e.txt).join('; ') : '') + (r.short ? '; short expiry' : '') : ccShortAlert(r)[0];
 const ccActDoTxt = r => ccIsResell(r) ? 'Sell new PE above ' + r.strike : ccIsTier(r) ? (ccInBan(r.symbol) || r.lvl >= 3 ? 'Do not open' : ccCoolOff(r) ? 'Wait: stop cool-off' : r.desired === 'PUT_SPREAD' ? 'Open BPS' : 'Sell the call') : ccShortAlert(r)[1];
+// Decision table (user, 2026-11-30): the SAME six columns on every segment (Exit, Fix, Entry, Heikin-Ashi, All): Stock, IVP, Supertrend, HA, Open positions, Action.
+// Heikin-Ashi colour per stock (engine fields ha_colour / ha_days / ha_prov_colour / ha_res / ha_sup) and the open structure (BPS = a short put with its long hedge, CS = a sold call spread).
+window._ccHa = window._ccHa || {}; window._ccOpen = window._ccOpen || {};
+const ccDash = '<span style="color:var(--text-muted)">—</span>';
+const ccOpenOf = sym => (window._ccOpen || {})[sym] || '';
+function ccOpenLabel(legs) {
+  const sh = (legs || []).filter(l => l.side === 'SHORT'), pe = sh.some(l => (l.type || l.opt_type) === 'PE'), ce = sh.some(l => (l.type || l.opt_type) === 'CE');
+  const hedged = (legs || []).some(l => l.side === 'LONG' && (l.type || l.opt_type) === 'PE');
+  const bps = pe ? (hedged ? 'BPS' : 'Short put') : '';
+  return pe && ce ? 'Both BPS & CS' : pe ? bps : ce ? 'CS' : (legs || []).length ? 'Long only' : '';
+}
+// A colour that flipped within the last 3 trading days gets an amber pill with its age (user, 2026-11-30): the picture is the colour, the pill says it is fresh.
+const CC_FRESH_DAYS = 3;
+const ccDot = (c, age, tip, big) => {
+  const dot = `<span class="cc-dot ${c === 'green' ? 'g' : 'r'}"${big === false ? ' style="font-size:13px"' : ''}>●</span>`;
+  return age != null && age <= CC_FRESH_DAYS ? `<span class="cc-fl" title="${dhEsc(tip)} · flipped ${age === 0 ? 'today' : age + ' trading day' + (age === 1 ? '' : 's') + ' ago'}">${dot}<span class="cc-fl-n">↻</span></span>` : `<span title="${dhEsc(tip)}">${dot}</span>`;
+};
+const ccStCell = r => {
+  const c = ccTrendOf(r.symbol); if (!c) return ccDash;
+  const x = (window._ccSt || {})[r.symbol], edge = x && x.d <= 1.5;
+  return ccDot(c, x ? x.fd : null, `Supertrend ${c}` + (x ? ` · ${x.d.toFixed(1)}% to the flip line ${x.line}` : '')) + (edge ? ' <span style="color:var(--amber)" title="Within 1.5% of flipping: the colour is on a knife-edge">⚠</span>' : '');
+};
+// Immediate HA support / resistance state (engine ha_res_state / ha_sup_state): broke = price through it, rejected / held = it touched the level in the last 3 bars and could not break it
+const ccLvTag = h => {
+  const t = [];
+  if (h.rs === 'broke') t.push(['▲ broke ' + h.res, 'Price is above the immediate resistance ' + h.res]);
+  else if (h.rs === 'rejected') t.push(['▼ rejected ' + h.res, 'Price reached the immediate resistance ' + h.res + ' in the last 3 bars and could not break it']);
+  if (h.ss === 'broke') t.push(['▼ broke ' + h.sup, 'Price is below the immediate support ' + h.sup]);
+  else if (h.ss === 'held') t.push(['▲ held ' + h.sup, 'Price reached the immediate support ' + h.sup + ' in the last 3 bars and could not break it']);
+  return t.map(([a, b]) => `<div><span class="cc-lv" title="${dhEsc(b)}">${a}</span></div>`).join('');
+};
+const ccHaCell = r => {
+  const h = (window._ccHa || {})[r.symbol]; if (!h) return ccDash;
+  const lv = [h.res ? 'resistance ' + h.res : '', h.sup ? 'support ' + h.sup : ''].filter(Boolean).join(' · ');
+  const prov = h.p && h.p !== h.c ? ` <span style="color:var(--text-muted)" title="Today's candle is still forming: ${h.p} so far (provisional, the close counts)">→</span><span class="cc-dot ${h.p === 'green' ? 'g' : 'r'}" style="font-size:13px">●</span>` : '';
+  return ccDot(h.c, h.d == null ? null : h.d - 1, `Heikin-Ashi ${h.c} for ${h.d} day(s)` + (lv ? ' · ' + lv : '')) + prov + ccLvTag(h);
+};
+// Crisp decision sentence for the Action column (user, 2026-11-30): 'Do X as <reason>', for example 'Open CS above 405 as HA flipped red', 'Close CS, open BPS as ST flipped green',
+// 'Watch BPS as support 2641 is breached'. BPS = bull put spread, CS = a sold call, ST = Supertrend, HA = Heikin-Ashi.
+function ccCrispAction(r) {
+  const c = r.concern || ccAlertDetail(r) || '', a = r.action || '', m = re => re.exec(c), st = ccTrendOf(r.symbol), h = (window._ccHa || {})[r.symbol] || {};
+  const haWord = h.c ? (h.d != null && h.d - 1 <= 3 ? `HA flipped ${h.c}` : `HA is ${h.c}`) : 'HA';
+  let x;
+  if (ccIsResell(r)) return `Sell new PE above ${r.strike} as short put closed`;
+  if (ccIsTier(r)) {
+    const bps = r.desired === 'PUT_SPREAD', ev = r.evs && r.evs.length ? r.evs[0].txt : '';
+    if (ccInBan(r.symbol)) return 'Skip as stock is in F&O ban';
+    if (r.lvl >= 3) return `Skip as ${ev ? ev.toLowerCase().replace(/^[✕⚠]\s*/, '') : 'an event is inside the close window'}`;
+    if (ccCoolOff(r)) return 'Wait as a 3× stop just fired';
+    return `Open ${bps ? 'BPS' : 'CS'} as ST flipped ${bps ? 'green' : 'red'} ${r.td === 0 ? 'today' : r.td + 'd ago'}`;
+  }
+  switch (r.type) {
+    case 'HA red on put spread': {
+      if (h.ss === 'broke') return `Watch BPS as support ${h.sup} is breached`;
+      const y = /above ([\d.]+)/.exec(a);
+      return `Open CS${y ? ' above ' + y[1] : ''} as ${h.rs === 'rejected' ? 'resistance ' + h.res + ' rejected' : haWord}`;
+    }
+    case 'HA green on call':
+      if (h.rs === 'broke') return `Watch CS as resistance ${h.res} is broken`;
+      return `Close CS as ${haWord}`;
+    case 'Exit': return st === 'green' ? 'Close CS, open BPS as ST flipped green' : 'Close BPS, open CS as ST flipped red';
+    case 'Near flip': x = m(/is only ([\d.]+)% from turning (\w+)/); return x ? `Watch as ST is ${x[1]}% from flipping ${x[2]}` : 'Watch as ST is near a flip';
+    case '3× premium': return 'Close now as premium hit 3× the sold price';
+    case 'Near 3× stop': return 'Watch as premium nears the 3× stop';
+    case 'Profit Exit': x = m(/decayed (\d+)%/); return `Buy back as premium decayed${x ? ' ' + x[1] + '%' : ''}`;
+    case 'Beyond strike': return 'Close or roll as price is past the strike';
+    case 'Through hedge': return 'Close as price is past the hedge';
+    case 'Expiry risk': return `Close ${/today/i.test(a) ? 'today' : 'before expiry'} as it is in the money`;
+    case 'Event close': x = m(/^(Results|Ex-dividend).*?(\d+)d away/i); return `Close ${/now/i.test(a) ? 'now' : 'before it'} as ${x ? x[1].toLowerCase() + ' in ' + x[2] + 'd' : 'an event is near'}`;
+    case 'F&O ban': return 'Close as stock is in F&O ban';
+    case 'Near strike': x = m(/([\d.]+)% from/); return `Watch as price is ${x ? x[1] + '% ' : ''}from the strike`;
+    case 'No GTT placed': x = /Place GTT at ([\d.]+)/.exec(a); return `Place GTT${x ? ' at ' + x[1] : ''} as short has no stop`;
+    case 'No stop placed': return 'Add a stop as short has none';
+    case 'Invalid stop order': return /orphan/i.test(c) ? 'Cancel stop as it is orphaned' : 'Fix stop as qty or level is off';
+    case 'Invalid GTT': x = /Re-set to ([\d.]+)/.exec(a); return /stale|no open position|no position/i.test(c) ? 'Delete GTT as contract is closed' : x ? `Re-set GTT to ${x[1]} as stop is off 3×` : 'Fix GTT as it is off-rule';
+    case 'No hedge': case 'Partly hedged': x = m(/(\d+) of (\d+) qty uncovered/); return `Buy hedge as ${x ? x[1] + ' of ' + x[2] + ' qty' : 'part'} is uncovered`;
+    case 'Over-hedged': return 'Sell the extra long as it hedges nothing';
+    case 'Leftover hedge': return 'Sell or let expire as hedge has no short';
+    default: return ccShortAlert(r)[1];
+  }
+}
 const ccActCols = () => [
-  { h: 'Type', v: r => r.ord, x: r => r.type, c: r => ccTypePill(r), txt: true },
-  { h: 'Stock', v: r => r.symbol, c: ccStockCell, txt: true, nw: 200 },
-  { h: 'Supertrend', v: r => ccTrendOf(r.symbol), c: ccTrendCell, txt: true },
+  { h: 'Stock', v: r => r.symbol, c: ccStockCell, txt: true, nw: 150 },
   { h: 'IVP', v: r => ccIvpOf(r.symbol), c: r => ccIvpCell(r.symbol) },
-  { h: 'To flip', v: r => ccToFlipOf(r.symbol), c: r => ccToFlipCell(r.symbol) },
-  { h: 'Right position', v: r => ccRightPos(r), c: r => { const p = ccRightPos(r); return p === '—' ? '<span style="color:var(--text-muted)">—</span>' : `<b title="The structure the Supertrend colour wants: green = bull put spread, red = sell call">${p}</b>`; }, txt: true },
-  { h: 'Leg', v: r => r.strike == null ? '' : r.strike, c: r => r.strike == null ? '<span style="color:var(--text-muted)">—</span>' : ccStrike(r.strike) + ' ' + (r.opt_type || '') },
-  { h: 'Expiry', v: r => r.expiry || '', c: r => r.expiry ? dhFmtDate(r.expiry) : '—' },
-  { h: 'Issue', v: r => ccActIssueTxt(r), c: r => ccIsTier(r)
-      ? (r.td === 0 ? '<b>Flipped today</b>' : `Flipped ${r.td}d ago`)
-      : `<span title="${dhEsc(r.concern || ccAlertDetail(r) || '')}">${dhEsc(ccShortAlert(r)[0])}</span>${ccInBan(r.symbol) ? '<br>' + ccBanChip(true) : ''}`, txt: true, nw: 190 },
-  { h: 'Action', v: r => ccActDoTxt(r), c: r => `<b title="${dhEsc(r.action || '')}">${dhEsc(ccActDoTxt(r))}</b>`, txt: true },
+  { h: 'Supertrend', v: r => ccTrendOf(r.symbol), c: ccStCell, txt: true },
+  { h: 'HA', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccHaCell, txt: true },
+  { h: 'Open positions', v: r => ccOpenOf(r.symbol), c: r => ccOpenOf(r.symbol) ? `<b>${dhEsc(ccOpenOf(r.symbol))}</b>` : ccDash, txt: true },
+  { h: 'Action', v: r => ccCrispAction(r), txt: true, nw: 230, c: r => `<b title="${dhEsc((r.concern || ccAlertDetail(r) || '') + (r.action ? ' | ' + r.action : ''))}">${dhEsc(ccCrispAction(r))}</b>${!ccIsTier(r) && r.strike != null ? `<br><span style="color:var(--text-muted);font-size:11px">${ccStrike(r.strike)}${r.opt_type || ''}${r.expiry ? ' ' + dhFmtDate(r.expiry) : ''}</span>` : ''}${ccInBan(r.symbol) ? '<br>' + ccBanChip(true) : ''}` },
 ];
 function ccActionsBox(d, pfx, tierRows, showEntry) {
   window._ccTier = Object.fromEntries((d.stocks || []).filter(x => x.iv_tier).map(x => [x.symbol, { t: x.iv_tier, r: x.iv_tier_rank }]));   // structural IV tier A-E (user, 2026-11-27)
   window._ccIvp = Object.fromEntries((d.stocks || []).filter(x => x.ivp != null).map(x => [x.symbol, { ivp: x.ivp, iv: x.iv, ivr: x.ivr, asof: d.ivp_as_of }]));   // this broker's own IV percentile (data/ivp.json, via its engine)
-  window._ccSt = Object.fromEntries((d.stocks || []).filter(x => x.st_dist_pct != null).map(x => [x.symbol, { c: x.st_colour, line: x.st_line, px: x.st_price, d: x.st_dist_pct, bar: x.st_bar }]));   // distance to the Supertrend flip (this broker's engine)
+  window._ccSt = Object.fromEntries((d.stocks || []).filter(x => x.st_dist_pct != null).map(x => [x.symbol, { c: x.st_colour, line: x.st_line, px: x.st_price, d: x.st_dist_pct, bar: x.st_bar, fd: x.flip_trading_days }]));   // distance to the Supertrend flip (this broker's engine)
   window._ccTrend = Object.fromEntries((d.stocks || []).filter(s => s.colour).map(s => [s.symbol, s.colour]));   // this broker's Supertrend colours (Trend / Right position columns)
+  window._ccHa = Object.fromEntries((d.stocks || []).filter(x => x.ha_colour).map(x => [x.symbol, { c: x.ha_colour, d: x.ha_days, p: x.ha_prov_colour, res: x.ha_res, sup: x.ha_sup, rs: x.ha_res_state, ss: x.ha_sup_state }]));   // Heikin-Ashi colour per stock (this broker's engine)
+  window._ccOpen = Object.fromEntries((d.stocks || []).filter(x => (x.legs || []).length).map(x => [x.symbol, ccOpenLabel(x.legs)]));   // open structure: BPS / SC / Both BPS & SC
   window._ccActPfx = pfx;
   const all = ccActRows(d, tierRows);
   window._ccSegs = []; window._ccSegN = {};
@@ -10674,13 +10755,13 @@ function ccActionsBox(d, pfx, tierRows, showEntry) {
     exit: { title: 'Exit', hint: 'Close or watch an open leg, most urgent first (3× premium, through hedge, beyond strike, colour flipped, expiry or event close, profit exit).', empty: 'Nothing to exit: no open leg has an exit alert.' },
     fix: { title: 'Fix', hint: 'Open positions that are not properly protected: stop or GTT problems, missing or partial hedge, leftover long legs.', empty: 'Nothing to fix: every short has its stop and hedge.' },
     entry: { title: 'Entry', hint: tierIntro, empty: 'No entry signals: no stock has flipped without already having open option legs.' },
-    ha: { title: 'Heikin-Ashi prompts', hint: 'For your discretion, no rule: (1) HA red on put spread = a bull put spread is open and the Heikin-Ashi candle is red, so you may sell a call above the 5-day pivot high; (2) HA green on call = a call is sold against a green Supertrend and the HA candle is green again, so the pullback looks over and the call can be closed.', empty: 'No Heikin-Ashi prompts: no put spread has a red HA candle and no call sold against a green Supertrend has a green one.' },
+    ha: { title: 'Heikin-Ashi prompts', hint: 'For your discretion, no rule: (1) HA red on put spread = a bull put spread is open and the Heikin-Ashi candle is red, so you may sell a call above the immediate resistance (the top of the last HA green run); (2) HA green on call = a call is sold against a green Supertrend and the HA candle is green again, so the pullback looks over and the call can be closed (the immediate support is shown).', empty: 'No Heikin-Ashi prompts: no put spread has a red HA candle and no call sold against a green Supertrend has a green one.' },
     all: { title: 'All actions', hint: 'Exit first, then Fix, then Entry, then Heikin-Ashi.', empty: 'None.' },
   };
   const body = segs.map(k => {
     const rs = k === 'all' ? all : all.filter(r => r.kind === k), m = meta[k];
     return `<div class="cc-asub" data-k="${k}" style="${k === cur ? '' : 'display:none'}">` + (k === 'entry' ? ccOpenToday(rs) : '') + ccTbl(pfx + '_' + k, {
-      title: m.title, hint: m.hint, rows: rs, search: r => r.symbol + ' ' + (r.concern || r.text || ''), empty: m.empty, sort: [0, 1],
+      title: m.title, hint: m.hint, rows: rs, search: r => r.symbol + ' ' + (r.concern || r.text || ''), empty: m.empty, sort: [-1, 1], defKey: r => r.ord,
       rowKey: r => ccIsTier(r) ? r.symbol : null, detail: ccTierDetail,
       filters: k === 'entry' ? entryFilters(rs) : typeFilters(rs),
       group: k === 'all' ? (r => r.kind) : undefined, groups: k === 'all' ? [{ key: 'exit', label: 'Exit' }, { key: 'fix', label: 'Fix' }, { key: 'entry', label: 'Entry' }, { key: 'ha', label: 'Heikin-Ashi' }] : undefined,

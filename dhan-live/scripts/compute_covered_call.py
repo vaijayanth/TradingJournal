@@ -174,7 +174,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows and "pv" in rows[s] for s in symbols):
+        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 2 for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -205,7 +205,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
             while days < n and col[n - 1 - days] == col[-1]:
                 days += 1
             out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 1, **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index)))}
+                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 2, **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:
@@ -233,6 +233,7 @@ def _ha_provisional(ha, data_dir):
             if b and r.get("bar") and r["bar"] < today:
                 hc = (b["open"] + b["high"] + b["low"] + b["last"]) / 4
                 r["prov_colour"], r["prov_close"] = ("green" if hc > r["next_open"] else "red"), round(hc, 2)
+                r["live_last"], r["live_high"], r["live_low"] = b["last"], b["high"], b["low"]
             out[s] = r
         return out
     except Exception:  # noqa: BLE001
@@ -241,6 +242,42 @@ def _ha_provisional(ha, data_dir):
 
 def _prov_txt(r):
     return f" (today so far: {r['prov_colour']}, provisional)" if r.get("prov_colour") else ""
+
+
+def _retest(pv, hi, lo, cl, dates):
+    """Retest data for the HA flip levels: the highest high of the last 3 bars AFTER the resistance formed (the bar that flipped the candle is the formation, not a test), the lowest low of the
+    last 3 bars after the support formed, and the close 3 bars ago (a breach counts as news only if the level was still intact then)."""
+    res, res_d, sup, sup_d = pv
+    n, d = len(cl), [str(v)[:10] for v in dates]
+    hi3 = max([hi[i] for i in range(max(0, n - 3), n) if res_d and d[i] > res_d], default=None)
+    lo3 = min([lo[i] for i in range(max(0, n - 3), n) if sup_d and d[i] > sup_d], default=None)
+    return {"hi3": round(hi3, 2) if hi3 else None, "lo3": round(lo3, 2) if lo3 else None, "c4": round(cl[-4], 2) if n >= 4 else None}
+
+
+def _lvl_states(ha):
+    """Did the price just breach the HA flip resistance / support, or fail to (user, 2026-11-30)? Uses the live bar when one was pulled today, else the last completed bar; 'touched' = within 0.3%.
+    res_state: 'broke' (price above the resistance, and the close 3 bars ago was still at or under it = a fresh breach) or 'rejected' (a high of the last 3 bars after the level formed reached
+    it but the price is back at or below). sup_state: 'broke' (price below the support, close 3 bars ago at or above it) or 'held' (a low of the last 3 bars after it formed reached it but the
+    price is back at or above). Returns a COPY of the rows with res_state / sup_state. Information only."""
+    out = {}
+    for s, r in ha.items():
+        r = dict(r)
+        px, c4 = r.get("live_last") or r.get("price"), r.get("c4")
+        hi3 = max([v for v in (r.get("hi3"), r.get("live_high")) if v] or [0]) or None
+        lo3 = min([v for v in (r.get("lo3"), r.get("live_low")) if v] or [0]) or None
+        r["res_state"] = r["sup_state"] = None
+        if px and r.get("res"):
+            if px > r["res"]:
+                r["res_state"] = "broke" if c4 is not None and c4 <= r["res"] else None
+            elif hi3 and hi3 >= r["res"] * 0.997:
+                r["res_state"] = "rejected"
+        if px and r.get("sup"):
+            if px < r["sup"]:
+                r["sup_state"] = "broke" if c4 is not None and c4 >= r["sup"] else None
+            elif lo3 and lo3 <= r["sup"] * 1.003:
+                r["sup_state"] = "held"
+        out[s] = r
+    return out
 
 
 def _ha_alerts(stocks, ha):
@@ -859,10 +896,10 @@ def main():
     except Exception:  # noqa: BLE001
         pass
     alerts.extend(_near_flip_alerts(stocks, rules.get("near_flip_pct", 1.5)))
-    _ha = _ha_state(sorted({s_["symbol"] for s_ in stocks if s_.get("legs") and s_.get("symbol")}), DATA)   # Heikin-Ashi prompts (user, 2026-11-30)
+    _ha = _ha_state(sorted({s_["symbol"] for s_ in stocks if s_.get("symbol")}), DATA)   # Heikin-Ashi state of every stock (prompts for open legs, the HA column on the Options page; user 2026-11-30)
     for s_ in stocks:
         r_ = _ha.get(s_.get("symbol"))
-        if r_ and s_.get("legs"):
+        if r_:
             s_["ha_colour"], s_["ha_days"], s_["ha_next_open"], s_["ha_high5"] = r_["colour"], r_["days"], r_["next_open"], r_["high5"]
             s_["ha_res"], s_["ha_sup"] = r_.get("res"), r_.get("sup")
     _ha = _ha_provisional(_ha, DATA)
@@ -870,6 +907,11 @@ def main():
         r_ = _ha.get(s_.get("symbol"))
         if r_ and s_.get("legs") and r_.get("prov_colour"):
             s_["ha_prov_colour"] = r_["prov_colour"]
+    _ha = _lvl_states(_ha)
+    for s_ in stocks:
+        r_ = _ha.get(s_.get("symbol"))
+        if r_:
+            s_["ha_res_state"], s_["ha_sup_state"] = r_.get("res_state"), r_.get("sup_state")
     alerts.extend(_ha_alerts(stocks, _ha))
     result = {
         "generated_at": datetime.now(timezone.utc).isoformat(), "market_data_date": market_date, "live_prices_at": live.get("fetched_at") if live_px else None, "super_scan_at": scan.get("fetched_at") if scan_ok else None, "as_of": today.isoformat(),
