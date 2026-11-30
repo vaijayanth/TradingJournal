@@ -11059,7 +11059,7 @@ function ccStrikeBanner(d) {
   return `<details class="dh-stale ${hot.length ? 'high' : ''}" role="alert" style="padding:8px 14px;margin-bottom:10px"><summary style="cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12.5px;list-style:none"><b>⚠ Strike alert: ${dhEsc(head)} ▾</b><span style="color:var(--text-secondary)">${when}</span></summary>`
     + `<div class="al-wrap"><table class="al-tbl" data-te="off"><thead><tr><th>Alert type</th><th>Stock</th><th>Leg</th><th>Expiry</th><th class="n">Price</th><th class="n">From strike</th><th class="n">Intrinsic</th><th>Action</th></tr></thead><tbody>${hot.concat(near).map(row).join('')}</tbody></table></div></details>`;
 }
-// Options book check (user, 2026-11-23): ONE small table of only the stocks that need attention (trend mismatch, hedge, stop / target, event close, watch), most urgent first; the clean ones are counted in one line
+// Options book check (user, 2026-11-23), reduced on 2026-11-30 to ONE health line: the stocks that need attention are now rows of the Exit / Fix / Entry / Heikin-Ashi decision table
 function ccBookCheck(d) {
   const R = d.rules || {}, stopX = R.stop_premium_multiple || 3, tgtF = 1 - (R.profit_exit_decay_pct == null ? 60 : R.profit_exit_decay_pct) / 100;
   const S = (d.stocks || []).filter(s => (s.legs || []).length), al = d.alerts || [];
@@ -11070,7 +11070,7 @@ function ccBookCheck(d) {
     const iss = [];   // {sev: 0 bad, 1 warn, 2 watch, t, a}
     const L = s.legs || [], sh = L.filter(l => l.side === 'SHORT'), g = s.colour === 'green', r = s.colour === 'red';
     L.forEach(l => { mtm += l.pnl_rs || 0; });
-    const wrong = sh.filter(l => (g && l.type === 'CE') || (r && l.type === 'PE'));
+    const wrong = s.hedge_call ? [] : sh.filter(l => (g && l.type === 'CE') || (r && l.type === 'PE'));   // a hedge call (green ST, HA red) is the user's deliberate structure (AZ engine flag)
     if (wrong.length) iss.push({ sev: 0, t: `❌ ${wrong[0].type === 'CE' ? 'call' : 'put'} vs ${s.colour}`, a: `Close ${ccStrike(wrong[0].strike)}${wrong[0].type}` });
     else onTrend++;
     sh.forEach(l => {
@@ -11106,11 +11106,10 @@ function ccBookCheck(d) {
   });
   rows.sort((a, b) => a.sev - b.sev || a.sym.localeCompare(b.sym));
   const tot = `${S.length} stocks with open legs · ${onTrend}/${S.length} on trend · ${hasStops ? shortsOk + '/' + shorts + ' shorts inside stop and target' : shortsOk + '/' + shorts + ' shorts inside the calculated stop and target'} · options P&amp;L ${dhFmtRs(mtm)}`;
-  const head = `<div class="d2-panel-head"><div><div class="d2-title">Options book check</div><div class="d2-sub">Only stocks that need attention, most urgent first; the rest are counted below</div></div></div>`;
-  if (!rows.length) return `<div class="d2-panel" style="margin-bottom:10px">${head}<div class="d2-edge-foot" style="border:0">✅ All ${S.length} stocks on trend, hedged and stopped · ${tot.split(' · ').slice(2).join(' · ')}</div></div>`;
-  const dot = c => `<span class="cc-dot ${c === 'green' ? 'g' : 'r'}">●</span>`;
-  const body = rows.map(r => `<tr><td><b class="stk">${dhEsc(r.sym)}</b></td><td>${dot(r.col)} ${r.col === 'green' ? 'G' : 'R'}, ${r.want}</td><td style="white-space:nowrap">${dhEsc(r.struct)}</td><td>${r.iss.map(x => dhEsc(x.t)).join('<br>')}</td><td><b>${r.iss.map(x => dhEsc(x.a)).filter(Boolean).join('; ')}</b></td></tr>`).join('');
-  return `<div class="d2-panel" style="margin-bottom:10px">${head}<div class="al-wrap"><table class="al-tbl" data-te="off"><thead><tr><th>Stock</th><th>Trend</th><th>Structure</th><th>Issue</th><th>Action</th></tr></thead><tbody>${body}</tbody></table></div><div class="d2-edge-foot" style="border:0">${tot}</div></div>`;
+  // Merged into the Exit / Fix / Entry / Heikin-Ashi decision table (user, 2026-11-30, 'merge'): every stock this check used to list is a row there, so only the one-line health strip stays.
+  const nBad = rows.filter(r => r.sev === 0).length;
+  const lead = !rows.length ? `✅ All ${S.length} stocks on trend, hedged and stopped` : nBad ? `<b style="color:var(--red)">❌ ${nBad} stock${nBad === 1 ? ' needs' : 's need'} action now</b> (Exit / Fix tabs)` : `⚠ ${rows.length} stock${rows.length === 1 ? '' : 's'} to watch (Exit / Fix / Heikin-Ashi tabs)`;
+  return `<div class="d2-panel" style="margin-bottom:10px"><div class="d2-edge-foot" style="border:0">${lead} · ${tot}</div></div>`;
 }
 function ccOptionsView(d) {
   const S = d.stocks || [];
