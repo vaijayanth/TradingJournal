@@ -818,7 +818,13 @@ tbody tr:hover { filter: brightness(0.97); }
 .cc-dot.g { color:#2EE67A; text-shadow:0 0 7px rgba(46,230,122,.55); }
 .cc-dot.r { color:var(--red); }
 .cc-fl { display:inline-flex; align-items:center; gap:2px; background:var(--amber-soft, rgba(255,176,32,.16)); border:1px solid var(--amber); border-radius:10px; padding:0 6px 0 3px; white-space:nowrap; }
-.cc-fl .cc-dot { margin-right:0; }
+.cc-fl .cc-d { margin-right:0; }
+.cc-d { display:inline-block; width:13px; height:13px; border-radius:50%; vertical-align:middle; }
+.cc-d.g { background:#2EE67A; box-shadow:0 0 6px rgba(46,230,122,.55); }
+.cc-d.r { background:var(--red); }
+.cc-d.s { width:9px; height:9px; }
+#cc-root .p2-table.cc-fixed { table-layout:fixed; }
+#cc-root .p2-table th.ctr, #cc-root .p2-table td.ctr { text-align:center; font-family:inherit; }
 .cc-fl-n { font-size:10px; font-weight:700; color:var(--amber); }
 .cc-lv { display:inline-block; margin-top:3px; font-size:10px; font-weight:600; border-radius:8px; padding:1px 6px; background:var(--amber-soft, rgba(255,176,32,.16)); color:var(--amber); white-space:nowrap; }
 .cc-stk-note{}
@@ -10437,7 +10443,7 @@ function ccTbl(id, def) {
   return `<div class="d2-panel"><div class="d2-panel-head"><div><div class="d2-title">${def.title}</div>${def.hint ? `<div class="d2-hint">${def.hint}</div>` : ''}</div>`
     + (small ? '' : `<div class="dhm-controls"><input type="search" placeholder="Search stock…" value="${ccTblEsc(st.q)}" oninput="ccTblSet('${id}','q',this.value)">${filt}`
     + `<button onclick="ccTblExport('${id}')">Export ↓</button></div>`) + `</div>`
-    + `<div class="p2-scroll"><table class="p2-table a2-t"><thead id="cc-th-${id}"></thead><tbody id="cc-tb-${id}"></tbody></table></div>`
+    + `<div class="p2-scroll"><table class="p2-table a2-t${def.fixed ? ' cc-fixed' : ''}"><thead id="cc-th-${id}"></thead><tbody id="cc-tb-${id}"></tbody></table></div>`
     + `<div class="d2-edge-foot" id="cc-ft-${id}"${small ? ' style="display:none"' : ''}></div></div>`;
 }
 function ccTblRows(id) {
@@ -10459,11 +10465,11 @@ function ccTblApply(id) {
   const t = CC_T[id]; if (!t || !document.getElementById('cc-th-' + id)) return;   // the other broker's table is not on screen
   const { def, st } = t, rows = ccTblRows(id);
   document.getElementById('cc-th-' + id).innerHTML = '<tr>' + def.cols.map((c, i) =>
-    `<th class="cc-sort${c.num ? ' num' : ''}${c.txt ? ' txt' : ''}" onclick="ccTblSort('${id}',${i})" title="Click to sort">${c.h}${st.sort === i ? (st.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+    `<th class="cc-sort${c.num ? ' num' : ''}${c.txt ? ' txt' : ''}${c.ctr ? ' ctr' : ''}"${c.w ? ` style="width:${c.w}px"` : ''} onclick="ccTblSort('${id}',${i})" title="Click to sort">${c.h}${st.sort === i ? (st.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
   const rowHtml = r => {
     const k = def.rowKey ? def.rowKey(r) : null, det = !!(def.detail && k != null), ek = det ? encodeURIComponent(k) : '';
     return `<tr class="${def.rowCls ? def.rowCls(r) : ''}${det ? ' cc-clk' : ''}"${det ? ` onclick="ccTblDet('${id}','${ek}')" title="Click for details"` : ''}>`
-      + def.cols.map(c => `<td${c.num ? ' class="num"' : c.txt ? ' class="txt"' : ''}${c.nw ? ' style="white-space:normal;min-width:' + c.nw + 'px"' : ''}>${c.c(r)}</td>`).join('') + '</tr>'
+      + def.cols.map(c => `<td${c.ctr ? ' class="ctr"' : c.num ? ' class="num"' : c.txt ? ' class="txt"' : ''}${c.nw ? ' style="white-space:normal;min-width:' + c.nw + 'px"' : c.w ? ' style="width:' + c.w + 'px"' : ''}>${c.c(r)}</td>`).join('') + '</tr>'
       + (det && st.open[k] ? `<tr class="cc-det"><td colspan="${def.cols.length}">${def.detail(r)}</td></tr>` : '');
   };
   const grouped = () => def.groups.map(g => {
@@ -10653,7 +10659,7 @@ function ccOpenLabel(legs) {
 // A colour that flipped within the last 3 trading days gets an amber pill with its age (user, 2026-11-30): the picture is the colour, the pill says it is fresh.
 const CC_FRESH_DAYS = 3;
 const ccDot = (c, age, tip, big) => {
-  const dot = `<span class="cc-dot ${c === 'green' ? 'g' : 'r'}"${big === false ? ' style="font-size:13px"' : ''}>●</span>`;
+  const dot = `<span class="cc-d ${c === 'green' ? 'g' : 'r'}"></span>`;
   return age != null && age <= CC_FRESH_DAYS ? `<span class="cc-fl" title="${dhEsc(tip)} · flipped ${age === 0 ? 'today' : age + ' trading day' + (age === 1 ? '' : 's') + ' ago'}">${dot}<span class="cc-fl-n">↻</span></span>` : `<span title="${dhEsc(tip)}">${dot}</span>`;
 };
 const ccStCell = r => {
@@ -10673,7 +10679,7 @@ const ccLvTag = h => {
 const ccHaCell = r => {
   const h = (window._ccHa || {})[r.symbol]; if (!h) return ccDash;
   const lv = [h.res ? 'resistance ' + h.res : '', h.sup ? 'support ' + h.sup : ''].filter(Boolean).join(' · ');
-  const prov = h.p && h.p !== h.c ? ` <span style="color:var(--text-muted)" title="Today's candle is still forming: ${h.p} so far (provisional, the close counts)">→</span><span class="cc-dot ${h.p === 'green' ? 'g' : 'r'}" style="font-size:13px">●</span>` : '';
+  const prov = h.p && h.p !== h.c ? ` <span style="color:var(--text-muted)" title="Today's candle is still forming: ${h.p} so far (provisional, the close counts)">→</span><span class="cc-d s ${h.p === 'green' ? 'g' : 'r'}"></span>` : '';
   return ccDot(h.c, h.d == null ? null : h.d - 1, `Heikin-Ashi ${h.c} for ${h.d} day(s)` + (lv ? ' · ' + lv : '')) + prov + ccLvTag(h);
 };
 // Crisp decision sentence for the Action column (user, 2026-11-30): 'Do X as <reason>', for example 'Open CS above 405 as HA flipped red', 'Close CS, open BPS as ST flipped green',
@@ -10721,11 +10727,11 @@ function ccCrispAction(r) {
   }
 }
 const ccActCols = () => [
-  { h: 'Stock', v: r => r.symbol, c: ccStockCell, txt: true, nw: 150 },
-  { h: 'IVP', v: r => ccIvpOf(r.symbol), c: r => ccIvpCell(r.symbol) },
-  { h: 'Supertrend', v: r => ccTrendOf(r.symbol), c: ccStCell, txt: true },
-  { h: 'HA', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccHaCell, txt: true },
-  { h: 'Open positions', v: r => ccOpenOf(r.symbol), c: r => ccOpenOf(r.symbol) ? `<b>${dhEsc(ccOpenOf(r.symbol))}</b>` : ccDash, txt: true },
+  { h: 'Stock', v: r => r.symbol, c: ccStockCell, txt: true, w: 190 },
+  { h: 'IVP', v: r => ccIvpOf(r.symbol), c: r => ccIvpCell(r.symbol), ctr: true, w: 56 },
+  { h: 'Supertrend', v: r => ccTrendOf(r.symbol), c: ccStCell, txt: true, ctr: true, w: 96 },
+  { h: 'HA', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccHaCell, txt: true, ctr: true, w: 118 },
+  { h: 'Open positions', v: r => ccOpenOf(r.symbol), c: r => ccOpenOf(r.symbol) ? `<b>${dhEsc(ccOpenOf(r.symbol))}</b>` : ccDash, txt: true, w: 130 },
   { h: 'Action', v: r => ccCrispAction(r), txt: true, nw: 230, c: r => `<b title="${dhEsc((r.concern || ccAlertDetail(r) || '') + (r.action ? ' | ' + r.action : ''))}">${dhEsc(ccCrispAction(r))}</b>${!ccIsTier(r) && r.strike != null ? `<br><span style="color:var(--text-muted);font-size:11px">${ccStrike(r.strike)}${r.opt_type || ''}${r.expiry ? ' ' + dhFmtDate(r.expiry) : ''}</span>` : ''}${ccInBan(r.symbol) ? '<br>' + ccBanChip(true) : ''}` },
 ];
 function ccActionsBox(d, pfx, tierRows, showEntry) {
@@ -10761,7 +10767,7 @@ function ccActionsBox(d, pfx, tierRows, showEntry) {
   const body = segs.map(k => {
     const rs = k === 'all' ? all : all.filter(r => r.kind === k), m = meta[k];
     return `<div class="cc-asub" data-k="${k}" style="${k === cur ? '' : 'display:none'}">` + (k === 'entry' ? ccOpenToday(rs) : '') + ccTbl(pfx + '_' + k, {
-      title: m.title, hint: m.hint, rows: rs, search: r => r.symbol + ' ' + (r.concern || r.text || ''), empty: m.empty, sort: [-1, 1], defKey: r => r.ord,
+      title: m.title, hint: m.hint, rows: rs, search: r => r.symbol + ' ' + (r.concern || r.text || ''), empty: m.empty, sort: [-1, 1], defKey: r => r.ord, fixed: true,
       rowKey: r => ccIsTier(r) ? r.symbol : null, detail: ccTierDetail,
       filters: k === 'entry' ? entryFilters(rs) : typeFilters(rs),
       group: k === 'all' ? (r => r.kind) : undefined, groups: k === 'all' ? [{ key: 'exit', label: 'Exit' }, { key: 'fix', label: 'Fix' }, { key: 'entry', label: 'Entry' }, { key: 'ha', label: 'Heikin-Ashi' }] : undefined,
