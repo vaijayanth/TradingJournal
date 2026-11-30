@@ -10437,9 +10437,11 @@ function ccTbl(id, def) {
   if (!st.col) { st.col = {}; (def.groups || []).forEach(g => { st.col[g.key] = !!g.collapsed; }); }   // collapsed groups
   if (!st.open) st.open = {};                                                                         // expanded detail rows
   CC_T[id] = { def, st };
-  const filt = def.filters ? `<select onchange="ccTblSet('${id}','f',this.value)">${def.filters.map(([v, l]) => `<option value="${v}"${v === st.f ? ' selected' : ''}>${l}</option>`).join('')}</select>` : '';
+  if (st.f2 == null) st.f2 = 'all';
+  const filt = (def.filters ? `<select onchange="ccTblSet('${id}','f',this.value)">${def.filters.map(([v, l]) => `<option value="${v}"${v === st.f ? ' selected' : ''}>${l}</option>`).join('')}</select>` : '')
+    + (def.filters2 ? `<select onchange="ccTblSet('${id}','f2',this.value)" title="Filter on the Supertrend / HA colour and flips, open BPS / CS">${def.filters2.map(([v, l]) => `<option value="${v}"${v === st.f2 ? ' selected' : ''}>${l}</option>`).join('')}</select>` : '');
   // small tables without filters (10 rows or fewer) need no search / export / row-count line; header click still sorts
-  const small = def.rows.length <= 10 && !def.filters;
+  const small = def.rows.length <= 10 && !def.filters && !def.filters2;
   return `<div class="d2-panel"><div class="d2-panel-head"><div><div class="d2-title">${def.title}</div>${def.hint ? `<div class="d2-hint">${def.hint}</div>` : ''}</div>`
     + (small ? '' : `<div class="dhm-controls"><input type="search" placeholder="Search stock…" value="${ccTblEsc(st.q)}" oninput="ccTblSet('${id}','q',this.value)">${filt}`
     + `<button onclick="ccTblExport('${id}')">Export ↓</button></div>`) + `</div>`
@@ -10449,7 +10451,8 @@ function ccTbl(id, def) {
 function ccTblRows(id) {
   const { def, st } = CC_T[id];
   const f = def.filters && def.filters.find(x => x[0] === st.f), q = st.q.trim().toLowerCase();
-  let rows = def.rows.filter(r => (!f || f[2](r)) && (!q || def.search(r).toLowerCase().includes(q)));
+  const f2 = def.filters2 && def.filters2.find(x => x[0] === st.f2);
+  let rows = def.rows.filter(r => (!f || f[2](r)) && (!f2 || f2[2](r)) && (!q || def.search(r).toLowerCase().includes(q)));
   if (st.sort != null) {
     const c = st.sort === -1 ? { v: def.defKey } : def.cols[st.sort];   // -1 = the default urgency order (the Type column is gone from the decision table)
     rows = rows.slice().sort((a, b) => {
@@ -10668,7 +10671,7 @@ const ccAgo = (age, bar) => age == null ? null : age + (bar && String(bar).slice
 const ccAgoTxt = n => n === 0 ? 'today' : n === 1 ? 'yesterday' : n + 'd ago';
 const ccDot = (ago, c, tip) => {
   const dot = `<span class="cc-d ${c === 'green' ? 'g' : 'r'}"></span>`;
-  return ago != null && ago <= CC_FRESH_DAYS ? `<span class="cc-fl" title="${dhEsc(tip)} · flipped ${ccAgoTxt(ago)}">${dot}<span class="cc-fl-n">${ccAgoTxt(ago)}</span></span>` : `<span title="${dhEsc(tip)}">${dot}</span>`;
+  return ago != null && ago <= CC_FRESH_DAYS ? `<span class="cc-fl" title="${dhEsc(tip)} · flipped ${ccAgoTxt(ago)}">${dot}<span class="cc-fl-n">flipped</span></span>` : `<span title="${dhEsc(tip)}">${dot}</span>`;
 };
 const ccStCell = r => {
   const c = ccTrendOf(r.symbol); if (!c) return ccDash;
@@ -10734,22 +10737,55 @@ function ccCrispAction(r) {
     default: return ccShortAlert(r)[1];
   }
 }
-const ccActText = r => r.hastock ? (r.alertObj ? ccCrispAction(r.alertObj) : '—') : ccCrispAction(r);   // Heikin-Ashi tab: one row per stock, the Action is the open-position prompt if there is one
-const ccActCols = () => [
-  { h: 'Stock', v: r => r.symbol, c: ccStockCell, txt: true, w: 190 },
+
+// BPS / CS columns (user, 2026-11-30): 'Yes' or blank from the open positions, no strikes. Stock rows read window._ccOF (built in ccActionsBox), trade rows (Open positions) read their own legs.
+const ccOF = r => r.shorts_n != null ? { ps: r.type === 'PE' && r.shorts_n > 0, cs: r.type === 'CE' && r.shorts_n > 0, psPnl: r.type === 'PE' ? r.shortPnl : 0, csPnl: r.type === 'CE' ? r.shortPnl : 0, hedged: r.type !== 'PE' || !/^Short put/.test(r.label) } : ((window._ccOF || {})[r.symbol] || {});
+const ccYes = (on, tip) => on ? `<b title="${dhEsc(tip)}">Yes</b>` : '';
+function ccBuildOF(d) {
+  window._ccOF = Object.fromEntries((d.stocks || []).filter(x => (x.legs || []).length).map(x => {
+    const sh = (x.legs || []).filter(l => l.side === 'SHORT'), ty = l => l.type || l.opt_type, pe = sh.filter(l => ty(l) === 'PE'), ce = sh.filter(l => ty(l) === 'CE'), sum = a => a.reduce((t, l) => t + (l.pnl_rs || 0), 0);
+    return [x.symbol, { ps: pe.length > 0, cs: ce.length > 0, psPnl: sum(pe), csPnl: sum(ce), hedged: (x.legs || []).some(l => l.side === 'LONG' && ty(l) === 'PE') }];
+  }));
+}
+const ccBpsCell = r => { const o = ccOF(r); return ccYes(o.ps, o.hedged === false ? 'Short put with no long hedge' : 'Bull put spread open'); };
+const ccCsCell = r => ccYes(ccOF(r).cs, 'Short call open');
+// Signal flags shared by every options table: Supertrend / HA colour and whether they flipped in the last 3 trading days, open BPS / CS and whether the short is in loss.
+function ccSigOf(r) {
+  const sym = r.symbol, st = (window._ccSt || {})[sym], h = (window._ccHa || {})[sym], o = ccOF(r);
+  const stA = st ? ccAgo(st.fd, window._ccMkt) : null, haA = h && h.d != null ? ccAgo(h.d - 1, h.b) : null;
+  return { st: ccTrendOf(sym), ha: h ? h.c : null, stF: stA != null && stA <= CC_FRESH_DAYS, haF: haA != null && haA <= CC_FRESH_DAYS, ps: !!o.ps, cs: !!o.cs, psL: !!o.ps && o.psPnl < 0, csL: !!o.cs && o.csPnl < 0 };
+}
+const ccSigFilters2 = [['all', 'All signals', () => true],
+  ['stg', 'Supertrend green', r => ccSigOf(r).st === 'green'], ['str', 'Supertrend red', r => ccSigOf(r).st === 'red'],
+  ['stf', 'Supertrend flipped (3 days)', r => ccSigOf(r).stF], ['stfg', 'Supertrend flipped green', r => ccSigOf(r).stF && ccSigOf(r).st === 'green'], ['stfr', 'Supertrend flipped red', r => ccSigOf(r).stF && ccSigOf(r).st === 'red'],
+  ['hag', 'HA green', r => ccSigOf(r).ha === 'green'], ['har', 'HA red', r => ccSigOf(r).ha === 'red'],
+  ['haf', 'HA flipped (3 days)', r => ccSigOf(r).haF], ['hafg', 'HA flipped green', r => ccSigOf(r).haF && ccSigOf(r).ha === 'green'], ['hafr', 'HA flipped red', r => ccSigOf(r).haF && ccSigOf(r).ha === 'red'],
+  ['bothf', 'Both flipped', r => ccSigOf(r).stF && ccSigOf(r).haF],
+  ['bps', 'BPS open', r => ccSigOf(r).ps], ['cs', 'CS open', r => ccSigOf(r).cs], ['nopos', 'No open position', r => !ccSigOf(r).ps && !ccSigOf(r).cs],
+  ['psl', 'BPS in loss', r => ccSigOf(r).psL], ['csl', 'CS in loss', r => ccSigOf(r).csL]];
+// The same leading columns on every options table (Stock, IVP, Supertrend, HA, BPS, CS), then each table's own tail.
+const ccBaseCols = stock => [
+  { h: 'Stock', v: r => r.symbol, c: stock, txt: true, w: 190 },
   { h: 'IVP', v: r => ccIvpOf(r.symbol), c: r => ccIvpCell(r.symbol), ctr: true, w: 56 },
   { h: 'Supertrend', v: r => ccTrendOf(r.symbol), c: ccStCell, txt: true, ctr: true, w: 96 },
   { h: 'HA', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccHaCell, txt: true, ctr: true, w: 118 },
-  { h: 'Open positions', v: r => ccOpenOf(r.symbol), c: r => ccOpenOf(r.symbol) ? `<b>${dhEsc(ccOpenOf(r.symbol))}</b>` : ccDash, txt: true, w: 130 },
-  { h: 'Action', v: r => ccActText(r), txt: true, nw: 230, c: r => { const t = ccActText(r); return `<b title="${dhEsc((r.concern || '') + (r.action ? ' | ' + r.action : ''))}"${t === '—' ? ' style="font-weight:400;color:var(--text-muted)"' : ''}>${dhEsc(t)}</b>${!ccIsTier(r) && r.strike != null ? `<br><span style="color:var(--text-muted);font-size:11px">${ccStrike(r.strike)}${r.opt_type || ''}${r.expiry ? ' ' + dhFmtDate(r.expiry) : ''}</span>` : ''}${ccInBan(r.symbol) ? '<br>' + ccBanChip(true) : ''}`; } },
+  { h: 'BPS', v: r => ccOF(r).ps ? 1 : 0, c: ccBpsCell, ctr: true, w: 52 },
+  { h: 'CS', v: r => ccOF(r).cs ? 1 : 0, c: ccCsCell, ctr: true, w: 52 },
 ];
+const ccEvCol = ex => ({ h: 'Events', v: r => ((window._ccEv || {})[r.symbol] || []).map(e => e.date).sort()[0] || '9999', txt: true, w: 170, c: r => ccEventsCell(r.symbol, ex ? ex(r) : r.expiry) });
+const ccActText = r => r.hastock ? (r.alertObj ? ccCrispAction(r.alertObj) : '—') : ccCrispAction(r);   // Heikin-Ashi tab: one row per stock, the Action is the open-position prompt if there is one
+const ccActCols = () => [].concat(ccBaseCols(ccStockCell), [ccEvCol()], [
+  { h: 'Action', v: r => ccActText(r), txt: true, nw: 230, c: r => { const t = ccActText(r); return `<b title="${dhEsc((r.concern || '') + (r.action ? ' | ' + r.action : ''))}"${t === '—' ? ' style="font-weight:400;color:var(--text-muted)"' : ''}>${dhEsc(t)}</b>${!ccIsTier(r) && r.strike != null ? `<br><span style="color:var(--text-muted);font-size:11px">${ccStrike(r.strike)}${r.opt_type || ''}${r.expiry ? ' ' + dhFmtDate(r.expiry) : ''}</span>` : ''}${ccInBan(r.symbol) ? '<br>' + ccBanChip(true) : ''}`; } },
+]);
 function ccActionsBox(d, pfx, tierRows, showEntry) {
   window._ccTier = Object.fromEntries((d.stocks || []).filter(x => x.iv_tier).map(x => [x.symbol, { t: x.iv_tier, r: x.iv_tier_rank }]));   // structural IV tier A-E (user, 2026-11-27)
   window._ccIvp = Object.fromEntries((d.stocks || []).filter(x => x.ivp != null).map(x => [x.symbol, { ivp: x.ivp, iv: x.iv, ivr: x.ivr, asof: d.ivp_as_of }]));   // this broker's own IV percentile (data/ivp.json, via its engine)
   window._ccSt = Object.fromEntries((d.stocks || []).filter(x => x.st_dist_pct != null).map(x => [x.symbol, { c: x.st_colour, line: x.st_line, px: x.st_price, d: x.st_dist_pct, bar: x.st_bar, fd: x.flip_trading_days }]));   // distance to the Supertrend flip (this broker's engine)
   window._ccTrend = Object.fromEntries((d.stocks || []).filter(s => s.colour).map(s => [s.symbol, s.colour]));   // this broker's Supertrend colours (Trend / Right position columns)
   window._ccHa = Object.fromEntries((d.stocks || []).filter(x => x.ha_colour).map(x => [x.symbol, { c: x.ha_colour, d: x.ha_days, b: x.ha_bar, p: x.ha_prov_colour, res: x.ha_res, sup: x.ha_sup, rs: x.ha_res_state, ss: x.ha_sup_state }]));   // Heikin-Ashi colour per stock (this broker's engine)
-  window._ccOpen = Object.fromEntries((d.stocks || []).filter(x => (x.legs || []).length).map(x => [x.symbol, ccOpenLabel(x.legs)]));   // open structure: BPS / SC / Both BPS & SC
+  window._ccOpen = Object.fromEntries((d.stocks || []).filter(x => (x.legs || []).length).map(x => [x.symbol, ccOpenLabel(x.legs)]));   // open structure label
+  ccBuildOF(d);   // BPS / CS yes-blank flags per stock
+  window._ccEv = Object.fromEntries((d.stocks || []).map(x => [x.symbol, x.events || []]));   // results / ex-dividend dates (Events column)
   window._ccHedge = Object.fromEntries((d.stocks || []).filter(x => x.hedge_call).map(x => [x.symbol, true]));   // AZ hedge calls
   window._ccMkt = d.market_data_date;   // the Supertrend flip age (flip_trading_days) counts sessions up to this market-data date, not up to the live-price bar
   window._ccActPfx = pfx;
@@ -10783,7 +10819,7 @@ function ccActionsBox(d, pfx, tierRows, showEntry) {
     const rs = k === 'all' ? all : k === 'ha' ? haRows : all.filter(r => r.kind === k), m = meta[k];
     return `<div class="cc-asub" data-k="${k}" style="${k === cur ? '' : 'display:none'}">` + (k === 'entry' ? ccOpenToday(rs) : '') + ccTbl(pfx + '_' + k, {
       title: m.title, hint: m.hint, rows: rs, search: r => r.symbol + ' ' + (r.concern || r.text || ''), empty: m.empty, sort: [-1, 1], defKey: r => r.ord, fixed: true,
-      rowKey: r => ccIsTier(r) ? r.symbol : null, detail: ccTierDetail,
+      rowKey: r => ccIsTier(r) ? r.symbol : null, detail: ccTierDetail, filters2: ccSigFilters2,
       filters: k === 'entry' ? entryFilters(rs) : k === 'ha' ? [['all', 'All stocks', () => true], ['red', 'HA red', r => r.haColour === 'red'], ['green', 'HA green', r => r.haColour === 'green'], ['fred', 'Flipped red in the last 3 days', r => r.haColour === 'red' && r.haAge <= 3], ['fgreen', 'Flipped green in the last 3 days', r => r.haColour === 'green' && r.haAge <= 3], ['fgcs', 'Flipped green, call (CS) open', r => r.haColour === 'green' && r.haAge <= 3 && /CS/.test(ccOpenOf(r.symbol))], ['frbps', 'Flipped red, put spread (BPS) open', r => r.haColour === 'red' && r.haAge <= 3 && /BPS|Short put/.test(ccOpenOf(r.symbol))]] : typeFilters(rs),
       group: k === 'all' ? (r => r.kind) : undefined, groups: k === 'all' ? [{ key: 'exit', label: 'Exit' }, { key: 'fix', label: 'Fix' }, { key: 'entry', label: 'Entry' }, { key: 'ha', label: 'Heikin-Ashi' }, { key: 'watch', label: 'Watch' }] : undefined,
       cols: ccActCols() }) + '</div>'; }).join('');
@@ -10837,15 +10873,10 @@ function ccSigDetail(s, d) {
   const cell = (l, v) => `<div><b>${l}</b>${v}</div>`;
   return `<div class="cc-dgrid">${cell('RSI 14', ccRsi(s.rsi))}${cell('Rule', dhEsc(s.basis || ''))}${cell('Expiry', dhEsc(exps))}${cell('Lot size', dhEsc(String(lot)))}${cell('Events', dhEsc(evs))}${sugg ? cell('Suggested trade', sugg) : ''}</div>`;
 }
-const ccSigCols = d => [
-  { h: '#', v: s => s.prio == null ? 9999 : s.prio, c: ccPrioCell, num: true },
-  { h: 'Stock', v: s => s.symbol, c: s => `<b class="stk">${dhEsc(s.symbol)}</b>`, txt: true },
-  { h: 'CMP', v: s => s.spot, c: s => ccP(s.spot), num: true },
-  { h: 'Trend · Flip', v: s => s.flip_trading_days, x: s => s.flip_date, c: s => `<span class="cc-dot ${s.colour === 'green' ? 'g' : 'r'}" title="Supertrend ${dhEsc(s.colour || '')}">●</span> ${ccFlip(s.flip_date, s.flip_trading_days)}`, txt: true },
-  { h: 'Do this', v: s => ccDoThis(s), c: ccDoCell, txt: true },
-  { h: 'Open now', v: s => { const n = ccNearOf(s), v = Object.values(n).map(l => Math.abs(l.dist_pct)); return v.length ? Math.min(...v) : null; }, c: ccOpenNow, txt: true },
-  { h: 'Event ≤ 2 wks', v: s => { const n = ccEventDays(s); return n == null ? 999 : n; }, c: ccEventCell14, txt: true },
-];
+const ccSigCols = d => ccBaseCols(r => `<b class="stk">${dhEsc(r.symbol)}</b>${r.prio != null ? ` <span style="color:var(--text-muted);font-size:11px" title="Priority: most recent flip first">#${r.prio}</span>` : ''}`).concat([
+  ccEvCol(s => null),
+  { h: 'Action', v: s => ccDoThis(s), c: ccDoCell, txt: true, nw: 150 },
+]);
 const ccSigFilters = rsi => [['all', 'All stocks', () => true], ['act', 'Act now', s => ccIsAct(s)], ['call', 'Sell call', s => s.desired === 'CALL'], ['put', 'BPS', s => s.desired === 'PUT_SPREAD'],
   ['open', 'Has open legs', s => (s.legs || []).length > 0], ['event', 'Event within 2 weeks', s => { const n = ccEventDays(s); return n != null && n <= CC_EVENT_DAYS; }]].concat(rsi ? [['rsi', 'RSI override', s => s.rsi_override]] : []);
 
@@ -11033,18 +11064,12 @@ function ccEventsCell(sym, expiry) {
   }).join('');
 }
 const ccTradeAction = t => t.alertObj ? ccCrispAction(t.alertObj) : t.step === 'Close now' ? 'Close now as the 3× stop level is hit' : t.noStop ? 'Place GTT as short has no stop' : t.haAlert ? ccCrispAction(t.haAlert) : (ccInBan(t.symbol) ? 'Hold, no roll or new legs as stock is in F&O ban' : 'Hold');
-const ccTradeCols = () => [
-  { h: 'Stock', v: t => t.symbol, c: t => `<b class="stk">${dhEsc(t.symbol)}</b>${ccInBan(t.symbol) ? '<br>' + ccBanChip(true) : ''}`, txt: true, w: 190 },
-  { h: 'IVP', v: t => ccIvpOf(t.symbol), c: t => ccIvpCell(t.symbol), ctr: true, w: 56 },
-  { h: 'Supertrend', v: t => ccTrendOf(t.symbol), c: ccStCell, txt: true, ctr: true, w: 96 },
-  { h: 'HA', v: t => ((window._ccHa || {})[t.symbol] || {}).c || '', c: ccHaCell, txt: true, ctr: true, w: 118 },
-  { h: 'Open positions', v: t => t.label, txt: true, w: 150, c: t => { const m = ccHeldMatch(t), mk = m === false ? ' <span class="neg" title="Opposite of what the Supertrend colour wants">≠</span>' : '';
-      return `<b>${dhEsc(t.label)}</b>${mk}<br><span style="color:${t.days <= 7 ? 'var(--red)' : 'var(--text-muted)'};font-size:11px">${dhFmtDate(t.expiry)} · ${t.days}d</span>`; } },
+const ccTradeCols = () => [].concat(ccBaseCols(t => `<b class="stk">${dhEsc(t.symbol)}</b>${ccInBan(t.symbol) ? '<br>' + ccBanChip(true) : ''}<br><span style="color:${t.days <= 7 ? 'var(--red)' : 'var(--text-muted)'};font-size:11px" title="Expiry of this trade">${dhFmtDate(t.expiry)} · ${t.days}d</span>`), [
   { h: 'P&amp;L', v: t => t.shorts_n ? t.shortPnl : t.pnl, num: true, w: 110, c: t => { const v = t.shorts_n ? t.shortPnl : t.pnl, f = x => (x >= 0 ? '+' : '−') + dhFmtRs(Math.abs(x)); return `<span class="${dhPnlCls(v)}" title="${t.shorts_n ? 'The short option only (the hedge leg is not counted). Whole trade including the hedge: ' + f(t.pnl) : 'No short leg: P&L of the open leg'}">${f(v)}</span>` + (t.kept == null ? '' : `<br><span style="color:var(--text-muted);font-size:11px" title="Share of the short option premium already earned; profit exit at 60%">${t.kept < -200 ? '< −200' : Math.round(t.kept)}% decayed</span>`); } },
   { h: 'To strike', v: t => t.near ? Math.abs(t.near.dist_pct) : 999, num: true, w: 80, c: t => t.near ? `<span class="${t.near.touched || Math.abs(t.near.dist_pct) < 5 ? 'neg' : ''}" title="short ${ccStrike(t.near.strike)} ${t.near.type}">${ccSigned(t.near.dist_pct)}</span>` : '—' },
   { h: 'Events', v: t => ((window._ccEv || {})[t.symbol] || []).map(e => e.date).sort()[0] || '9999', txt: true, w: 170, c: t => ccEventsCell(t.symbol, t.expiry) },
   { h: 'Action', v: t => t.prio, txt: true, nw: 230, c: t => `<b${t.needs ? '' : ' style="font-weight:600"'}>${dhEsc(ccTradeAction(t))}</b>` },
-];
+]);
 const ccTradeFilters = [['all', 'All trades', () => true], ['act', 'Needs action', t => t.needs], ['ok', 'On track', t => !t.needs], ['bps', 'BPS', t => /^BPS/.test(t.label)], ['psloss', 'PS in loss', t => /^(BPS|Short put)/.test(t.label) && t.shortPnl < 0], ['csloss', 'CS in loss', t => /^CS/.test(t.label) && t.shortPnl < 0], ['call', 'Calls', t => t.type === 'CE'], ['put', 'Puts', t => t.type === 'PE'],
   ['nostop', 'No stop', t => t.noStop], ['soon', 'Expiry within 7 days', t => t.days <= 7]];
 const ccPrioCell = s => s.prio == null ? '<span style="color:var(--text-muted)">—</span>' : `<b>#${s.prio}</b>`;
@@ -11110,7 +11135,7 @@ function ccOptionsView(d) {
   ccPrio(S);
   const sigT = ccTbl('signals', {
     title: 'Signals', hint: 'Act now first (most recent flip on top). Click a row for spot, RSI, lot size, expiry and strikes. BPS = bull put spread.',
-    rows: S.filter(s => s.status !== 'NO_DATA'), search: s => s.symbol, empty: 'No stock data.', sort: [0, 1],
+    rows: S.filter(s => s.status !== 'NO_DATA'), search: s => s.symbol, empty: 'No stock data.', sort: [-1, 1], defKey: s => s.prio == null ? 9999 : s.prio, filters2: ccSigFilters2, fixed: true,
     rowCls: s => (s.status === 'HOLD' ? 'cc-dim' : 'cc-act'), rowKey: s => s.symbol, detail: s => ccSigDetail(s, d),
     filters: ccSigFilters((d.rules || {}).rsi_override !== false),
     cols: ccSigCols(d),
@@ -11120,7 +11145,7 @@ function ccOptionsView(d) {
   const legT = ccTbl('legs', {
     title: 'Open positions', hint: 'One row per trade. P&L = the short option only (the hedge leg is not counted), with the share of its premium already earned underneath (profit exit at 60%). Events = the nearest results, ex-dividend or market date; red = inside the 15-day close window before this trade expires, * = estimated. Book profit at ' + (R0.profit_exit_decay_pct ?? 60) + '%; negative = losing. Click a row for its legs. BPS = bull put spread.',
     rows: trades, search: t => t.symbol, empty: 'No open option legs from the ND positions call.', sort: [-1, 1], defKey: t => t.prio,
-    rowKey: t => t.key, detail: ccTradeDetail, filters: ccTradeFilters, cols: ccTradeCols(), fixed: true,
+    rowKey: t => t.key, detail: ccTradeDetail, filters: ccTradeFilters, filters2: ccSigFilters2, cols: ccTradeCols(), fixed: true,
   });
 
   const R = d.rules || {};
@@ -11265,7 +11290,7 @@ function ccZerodhaView(d) {
   ccPrio(S);
   const sigT = ccTbl('zsignals', {
     title: 'Signals', hint: 'Act now first (most recent flip on top). Click a row for spot, RSI, lot size and expiry. BPS = bull put spread. Strikes and premiums are not shown: pick the 0.10-delta strike in your broker app.',
-    rows: S, search: s => s.symbol, empty: 'No stock data.', sort: [0, 1],
+    rows: S, search: s => s.symbol, empty: 'No stock data.', sort: [-1, 1], defKey: s => s.prio == null ? 9999 : s.prio, filters2: ccSigFilters2, fixed: true,
     rowKey: s => s.symbol, detail: s => ccSigDetail(s, d),
     filters: ccSigFilters(true),
     cols: ccSigCols(d),
@@ -11276,7 +11301,7 @@ function ccZerodhaView(d) {
   const legT = ccTbl('zlegs', {
     title: 'Open positions', hint: 'One row per trade, from the ' + who + ' positions' + (di ? ' (keyed from the ICICIdirect positions screen)' : ' call') + ' (expiries from ' + dhFmtDate((d.positions || {}).track_from) + ' onwards). P&L = the short option only (the hedge leg is not counted), with the share of its premium already earned underneath (profit exit at 60%). Events = the nearest results, ex-dividend or market date; red = inside the 15-day close window before this trade expires, * = estimated. Book profit at ' + (R.profit_exit_decay_pct ?? 60) + '%; negative = losing. Click a row for its legs. BPS = bull put spread.',
     rows: trades, search: t => t.symbol, empty: `No open option legs with an expiry from ${dhFmtDate((d.positions || {}).track_from)} onwards in the ${who} positions.`, sort: [-1, 1], defKey: t => t.prio,
-    rowKey: t => t.key, detail: ccTradeDetail, filters: ccTradeFilters, cols: ccTradeCols(), fixed: true,
+    rowKey: t => t.key, detail: ccTradeDetail, filters: ccTradeFilters, filters2: ccSigFilters2, cols: ccTradeCols(), fixed: true,
   });
   const rulesPanel = a2Panel('Option rules', 'Edit ' + dir + '/data/cc_config.json to change; shown here as applied',
     a2Rows((R.rsi_override === false || !di ? [
