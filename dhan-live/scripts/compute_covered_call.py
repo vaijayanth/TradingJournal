@@ -306,6 +306,9 @@ def _ha_alerts(stocks, ha):
     return out
 
 
+HEDGE_WINDOW_PCT = 3.0   # rule 2 near-line gate: price within 3% of the Supertrend line (backtest 2026-11-30: doubles the share of real reversals, cuts the worst hedge loss from -10.7% to -3.6% of spot)
+
+
 def _near_flip_alerts(stocks, edge_pct):
     """WARN `Near flip` for a stock with open option legs whose Supertrend is within edge_pct of flipping: a feed difference of a few points could already change the colour."""
     out = []
@@ -921,6 +924,16 @@ def main():
         if r_:
             s_["ha_res_state"], s_["ha_sup_state"] = r_.get("res_state"), r_.get("sup_state")
     alerts.extend(_ha_alerts(stocks, _ha))
+    # Hedge window (user, 2026-11-30, rule 2; swing-backtest/rule2_hedge_study.py): Supertrend green and HA flipped RED (mirror: red and HA flipped GREEN) within the last 3 sessions while the price is within
+    # HEDGE_WINDOW_PCT of the Supertrend line. Information only: the call sale / put spread stays the user's discretion; the exit is HA turning back to the trend colour.
+    for s_ in stocks:
+        r_, d_, c_ = _ha.get(s_.get("symbol")), s_.get("st_dist_pct"), s_.get("st_colour")
+        if not r_ or d_ is None or d_ > HEDGE_WINDOW_PCT or (r_.get("days") or 99) > 4:
+            continue
+        if c_ == "green" and r_["colour"] == "red":
+            s_["hedge_window"] = {"side": "call", "dist": round(d_, 1), "level": r_.get("res"), "days": r_["days"]}
+        elif c_ == "red" and r_["colour"] == "green":
+            s_["hedge_window"] = {"side": "put", "dist": round(d_, 1), "level": r_.get("sup"), "days": r_["days"]}
     result = {
         "generated_at": datetime.now(timezone.utc).isoformat(), "market_data_date": market_date, "live_prices_at": live.get("fetched_at") if live_px else None, "super_scan_at": scan.get("fetched_at") if scan_ok else None, "as_of": today.isoformat(),
         "rules": rules, "show_expiries": show_exp, "stocks": stocks, "ivp_as_of": ivp_asof, "alerts": alerts, "events_file_at": events.get("generated_at"), "events_missing": events.get("missing", []),
