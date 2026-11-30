@@ -1,52 +1,50 @@
 {
- "generated_at": "2026-11-27T14:23:55+05:30",
+ "generated_at": "2026-11-30T20:47:05+05:30",
  "broker": "dhan",
- "market_data_date": "2026-11-26",
- "signals_generated_at": "2026-11-27T08:53:42.598379+00:00",
- "status": "WARN",
+ "market_data_date": "2026-11-30",
+ "signals_generated_at": "2026-11-30T15:16:59.022495+00:00",
+ "status": "BLOCK_SYMBOLS",
  "global_block": false,
  "counts": {
-  "block": 0,
-  "warn": 6,
+  "block": 1,
+  "warn": 4,
   "info": 0
  },
- "per_symbol_blocks": {},
+ "per_symbol_blocks": {
+  "TECHM": [
+   "I8: TECHM: a 2-for-1 split / bonus on 2026-11-30 came after your buys and is not recorded in data/corporate_actions.json (Dhan still shows the OLD share count, so the broker may not have applied it yet); cost, quantity and P&L would be wrong, so no order for this stock until it is resolved"
+  ]
+ },
  "findings": [
+  {
+   "id": "F5",
+   "level": "WARN",
+   "symbol": null,
+   "msg": "the cross-check flagged 1 of 28 signals (advisory only, the backtester signal stands and they are not blocked): TECHM"
+  },
+  {
+   "id": "I8",
+   "level": "BLOCK",
+   "symbol": "TECHM",
+   "msg": "TECHM: a 2-for-1 split / bonus on 2026-11-30 came after your buys and is not recorded in data/corporate_actions.json (Dhan still shows the OLD share count, so the broker may not have applied it yet); cost, quantity and P&L would be wrong, so no order for this stock until it is resolved"
+  },
   {
    "id": "I6",
    "level": "WARN",
-   "symbol": "HMAAGRO",
-   "msg": "HMAAGRO: fill price 34.37 is 25% away from the current price 46.13 (typo / split?)"
-  },
-  {
-   "id": "I3",
-   "level": "WARN",
-   "symbol": "SPECTRUM",
-   "msg": "SPECTRUM: trade log says 0, Dhan holdings say 1. Holdings are used; it usually clears after the next refresh (a recent sale or buy not yet settled)."
-  },
-  {
-   "id": "I3",
-   "level": "WARN",
-   "symbol": "TANLA",
-   "msg": "TANLA: trade log says 0, Dhan holdings say 1. Holdings are used; it usually clears after the next refresh (a recent sale or buy not yet settled)."
-  },
-  {
-   "id": "I3",
-   "level": "WARN",
-   "symbol": null,
-   "msg": "8 stocks were bought in the last 3 days and are not in Dhan holdings yet (settlement timing); positions and P&L exclude them until holdings catch up: TEXINFRA (8->9), VRLLOG (2->3), SUNTV (2->3), ACE (0->1), ANGELONE (0->5), BAJAJHLDNG (0->1), SCPL (0->2), PRESTIGE (0->1)"
+   "symbol": "TECHM",
+   "msg": "TECHM: fill price 1717.8 is 81% away from the current price 950.5 (typo / split?)"
   },
   {
    "id": "P3",
    "level": "WARN",
    "symbol": null,
-   "msg": "1 open option exit / strike-breach alerts on 1 stocks (BSE) - see the Covered Call alerts"
+   "msg": "2 open option exit / strike-breach alerts on 2 stocks (BPCL, BSE) - see the Options alerts"
   },
   {
    "id": "P5",
    "level": "WARN",
    "symbol": null,
-   "msg": "1 super order stop findings (0 high: likely orphaned stop legs that could BUY a new long) - see Covered Call > Alerts; the dhan-superorder skill can cancel them"
+   "msg": "3 super order stop findings (0 high: likely orphaned stop legs that could BUY a new long) - see Options > Alerts; the dhan-superorder skill can cancel them"
   }
  ]
 }

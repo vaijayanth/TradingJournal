@@ -1,13 +1,29 @@
 {
- "fetched_at": "2026-11-27T14:22:55+05:30",
+ "fetched_at": "2026-11-30T20:48:18+05:30",
  "stale_inputs": [],
- "open_legs": 20,
- "shorts": 12,
- "super_orders": 13,
+ "open_legs": 21,
+ "shorts": 13,
+ "super_orders": 12,
  "fired_cleanly": [
-  "MCX @ 39"
+  "INFY @ 11.5"
  ],
  "findings": [
+  {
+   "section": "A",
+   "severity": "WARN",
+   "symbol": "INFY",
+   "leg": "INFY 1014PE 2026-12-29",
+   "concern": "Long 1014PE (400 qty) no short against it; P&L Rs-2,420, expiry 2026-12-29",
+   "action": "Sell it or let it expire"
+  },
+  {
+   "section": "B",
+   "severity": "INFO",
+   "symbol": "BPCL",
+   "leg": "BPCL 340CE 2026-12-29",
+   "concern": "Short 340CE (1975 qty) is a naked call (by design; covered by shares you hold)",
+   "action": "Watch the 3x stop and the Supertrend colour"
+  },
   {
    "section": "B",
    "severity": "INFO",
@@ -33,12 +49,44 @@
    "action": "Watch the 3x stop and the Supertrend colour"
   },
   {
+   "section": "B",
+   "severity": "INFO",
+   "symbol": "SHRIRAMFIN",
+   "leg": "SHRIRAMFIN 1100CE 2026-12-29",
+   "concern": "Short 1100CE (825 qty) is a naked call (by design; covered by shares you hold)",
+   "action": "Watch the 3x stop and the Supertrend colour"
+  },
+  {
+   "section": "C",
+   "severity": "WARN",
+   "symbol": "BPCL",
+   "leg": "BPCL 340CE 2026-12-29",
+   "concern": "No super order matches this short (1975 @ 1.3, premium 1.7)",
+   "action": "Close and re-enter as a super order, or place a daily stop order"
+  },
+  {
    "section": "C",
    "severity": "WARN",
    "symbol": "MCX",
    "leg": "MCX 3400PE 2026-12-29",
-   "concern": "No super order matches this short (225 @ 23.2, premium 23.25)",
+   "concern": "No super order matches this short (225 @ 23.2, premium 17.55)",
    "action": "Close and re-enter as a super order, or place a daily stop order"
+  },
+  {
+   "section": "C",
+   "severity": "WARN",
+   "symbol": "SHRIRAMFIN",
+   "leg": "SHRIRAMFIN 1100CE 2026-12-29",
+   "concern": "No super order matches this short (825 @ 4.25, premium 3.85)",
+   "action": "Close and re-enter as a super order, or place a daily stop order"
+  },
+  {
+   "section": "F",
+   "severity": "WARN",
+   "symbol": "BPCL",
+   "leg": "BPCL 340CE 2026-12-29",
+   "concern": "S2 NO STOP: No super order matches this short (1975 @ 1.3): no stop protects it",
+   "action": "Close and re-enter as a super order, or use a daily stop order"
   },
   {
    "section": "F",
@@ -46,6 +94,14 @@
    "symbol": "MCX",
    "leg": "MCX 3400PE 2026-12-29",
    "concern": "S2 NO STOP: No super order matches this short (225 @ 23.2): no stop protects it",
+   "action": "Close and re-enter as a super order, or use a daily stop order"
+  },
+  {
+   "section": "F",
+   "severity": "WARN",
+   "symbol": "SHRIRAMFIN",
+   "leg": "SHRIRAMFIN 1100CE 2026-12-29",
+   "concern": "S2 NO STOP: No super order matches this short (825 @ 4.25): no stop protects it",
    "action": "Close and re-enter as a super order, or use a daily stop order"
   }
  ]
