@@ -76,7 +76,7 @@ def main():
                      "last_exdiv": last_ex, "next_exdiv_est": s.get("next_exdiv_est") if s else None,
                      "target_shares": (int(-(-per_stock // dps)) if dps > 0 else None), "shares_to_add": (max(0, int(-(-per_stock // dps)) - qty) if dps > 0 else None),
                      "cost_to_add": (round(max(0, int(-(-per_stock // dps)) - qty) * price, 2) if dps > 0 else None),
-                     "low_52w_close": s.get("low_52w_close") if s else None, "pct_above_low": s.get("pct_above_low") if s else None, "signal": (s.get("signal") or "") if s else ""})
+                     "low_52w_close": s.get("low_52w_close") if s else None, "pct_above_low": s.get("pct_above_low") if s else None, "signal": (s.get("signal") or "") if s else "", "colour": s.get("colour") if s else None, "flip_date": s.get("flip_date") if s else None})
     tot_inc = sum(x["annual_dividend"] for x in rows)
     for x in rows:
         x["share_of_income_pct"] = round(x["annual_dividend"] / tot_inc * 100, 1) if tot_inc else 0.0

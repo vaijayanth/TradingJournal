@@ -10179,6 +10179,13 @@ function diSigPill(s) {
   return '';
 }
 // ── DI holdings and dividend income (user, 2026-11-30): the user's own ICICIdirect holdings (pasted about every 2 weeks) with the annual dividend each one pays. Information only. ──
+const diDays = (iso, asof) => { if (!iso) return null; const a = new Date((asof || new Date().toISOString().slice(0, 10)) + 'T00:00:00'), b = new Date(iso + 'T00:00:00'); return Math.round((a - b) / 86400000); };
+// Supertrend colour with the days since it flipped in brackets; a flip under a week old is highlighted (user, 2026-11-30)
+const diStCell = (colour, flip, asof) => {
+  if (!colour) return '—';
+  const n = diDays(flip, asof), fresh = n != null && n < 7, col = colour === 'green' ? 'green' : 'red';
+  return `<span style="color:var(--${col})${fresh ? ';font-weight:700' : ''}">● ${colour}</span>` + (n != null ? ` <span style="${fresh ? 'background:var(--amber-soft, var(--surface2));color:var(--amber);border-radius:4px;padding:1px 5px;font-weight:700' : 'color:var(--text-muted)'}" title="Supertrend flipped to ${colour} on ${dhFmtDate(flip)}${fresh ? ' (under a week ago)' : ''}">(${n}d)</span>` : '');
+};
 const diL = v => { v = v || 0; return v >= 1e7 ? (v / 1e7).toFixed(1) + ' Cr' : v >= 1e5 ? (v / 1e5) + 'L' : (v / 1e3) + 'k'; };   // ₹1,00,000 -> 1L
 function diHoldingsBlock(H) {
   const panel = (t, h) => `<div class="d2-panel" style="margin-bottom:13px"><div class="d2-panel-head"><div><div class="d2-title">${t}</div><div class="d2-hint">${h}</div></div></div></div>`;
@@ -10204,8 +10211,8 @@ function diHoldingsBlock(H) {
       { h: 'Qty', num: true, v: r => r.qty, c: r => diNum(r.qty, 0) },
       { h: 'Avg cost', num: true, v: r => r.avg_cost, c: r => '₹' + diNum(r.avg_cost) },
       { h: 'Price', num: true, v: r => r.price, c: r => '₹' + diNum(r.price) },
-      { h: '52W low', num: true, v: r => r.low_52w_close, c: r => r.low_52w_close != null ? '₹' + diNum(r.low_52w_close) : '—' },
-      { h: '% above low', num: true, v: r => r.pct_above_low, c: r => r.pct_above_low != null ? `<span class="${r.signal === 'ENTRY' ? 'pos' : r.pct_above_low <= 5 ? 'neg' : ''}">${r.signal === 'ENTRY' ? '● new low · ' : ''}${r.pct_above_low.toFixed(1)}%</span>` : '—' },
+      { h: '52W low (above it)', num: true, v: r => r.pct_above_low, c: r => r.low_52w_close != null ? '₹' + diNum(r.low_52w_close) + (r.pct_above_low != null ? ` <span class="${r.signal === 'ENTRY' ? 'pos' : r.pct_above_low <= 5 ? 'neg' : ''}" style="${r.signal === 'ENTRY' || r.pct_above_low <= 5 ? '' : 'color:var(--text-muted)'}">(${r.signal === 'ENTRY' ? '● new low' : r.pct_above_low.toFixed(1) + '%'})</span>` : '') : '—' },
+      { h: 'Supertrend (days)', txt: true, v: r => r.flip_date || '', c: r => diStCell(r.colour, r.flip_date, H.market_data_date) },
       { h: 'Value', num: true, v: r => r.value, c: r => '₹' + diNum(r.value, 0) },
       { h: 'Gain / loss', num: true, v: r => r.unrealised_pct, c: r => r.unrealised_pct == null ? '—' : `<span class="${r.unrealised_pct >= 0 ? 'pos' : 'neg'}">${r.unrealised_pct >= 0 ? '+' : ''}${diNum(r.unrealised_pct, 1)}%</span>` },
       { h: 'Dividend / share', num: true, v: r => r.div_per_share, c: r => r.div_per_share ? '₹' + diNum(r.div_per_share) + (r.div_count_12m ? ` <span style="color:var(--text-muted)">(${r.div_count_12m}×)</span>` : '') : '—' },
@@ -10254,15 +10261,14 @@ function diRender(d) {
   const dueSoon = S.filter(s => s.next_exdiv_est).slice().sort((a, b) => a.next_exdiv_est.localeCompare(b.next_exdiv_est));
   const tbl = ccTbl('di_uni', {
     title: 'Universe', hint: 'All stocks in the DI universe. ENTRY rows first. Yield = trailing 12-month dividends ÷ price; next ex-dividend is the same date a year later (an estimate). Prices are unadjusted closes.',
-    rows: S, search: s => s.symbol, empty: 'No data.', sort: [3, 1], rowCls: s => s.signal === 'ENTRY' ? 'row-green' : '',
+    rows: S, search: s => s.symbol, empty: 'No data.', sort: [2, 1], rowCls: s => s.signal === 'ENTRY' ? 'row-green' : '',
     group: s => s.signal === 'ENTRY' ? 'sig' : 'rest', groups: [{ key: 'sig', label: 'Entry signals today' }, { key: 'rest', label: 'Universe' }],
     filters: [['all', 'All stocks', () => true], ['entry', 'Entry signal', s => s.signal === 'ENTRY'], ['near', 'Within 10% of the low', s => !s.short_history_days && s.pct_above_low <= 10],
       ['div', 'Pays a dividend', s => (s.div_ttm || 0) > 0], ['opt', 'Has options', s => s.has_options], ['ex', 'Ex-dividend within 30 days', s => { const x = s.next_exdiv_est; return !!x && (new Date(x) - new Date()) / 86400000 <= 30; }]],
     cols: [
       { h: 'Stock', txt: true, v: s => s.symbol, c: s => `<b class="stk">${dhEsc(s.symbol)}</b>${s.yahoo_symbol && /\.BO$/.test(s.yahoo_symbol) ? ' <span title="Priced from BSE: Yahoo has no NSE price" style="color:var(--text-muted)">(BSE)</span>' : ''}` },
       { h: 'Price', num: true, v: s => s.price, c: s => '₹' + diNum(s.price) },
-      { h: '52w low', num: true, v: s => s.low_52w_close, c: s => s.low_52w_close != null ? '₹' + diNum(s.low_52w_close) : '—' },
-      { h: '% above low', num: true, v: s => s.pct_above_low, c: s => s.pct_above_low != null ? `<span class="${s.pct_above_low <= 5 ? 'neg' : ''}">${s.pct_above_low.toFixed(1)}%</span>` : '—' },
+      { h: '52w low (above it)', num: true, v: s => s.pct_above_low, c: s => s.low_52w_close != null ? '₹' + diNum(s.low_52w_close) + (s.pct_above_low != null ? ` <span class="${s.pct_above_low <= 5 ? 'neg' : ''}" style="${s.pct_above_low <= 5 ? '' : 'color:var(--text-muted)'}">(${s.pct_above_low.toFixed(1)}%)</span>` : '') : '—' },
       { h: '% below high', num: true, v: s => s.pct_below_high, c: s => s.pct_below_high != null ? s.pct_below_high.toFixed(1) + '%' : '—' },
       { h: 'Yield', num: true, v: s => s.div_yield_pct, c: s => s.div_yield_pct == null ? '—' : (s.div_yield_pct > 12 ? `<span class="neg" title="Unusually high: check for a one-off or special dividend">${s.div_yield_pct}% ⚠</span>` : s.div_yield_pct + '%') },
       { h: 'Dividend / yr', num: true, v: s => s.div_ttm, c: s => s.div_ttm ? '₹' + diNum(s.div_ttm) + (s.div_count_12m ? ` <span style="color:var(--text-muted)">(${s.div_count_12m}×)</span>` : '') : '—' },
@@ -10271,7 +10277,7 @@ function diRender(d) {
       { h: 'Cost for ₹' + diL(R.target_dividend_per_stock_rs) + '/yr', num: true, v: s => s.div_ttm > 0 ? Math.ceil(R.target_dividend_per_stock_rs / s.div_ttm) * s.price : null, c: s => s.div_ttm > 0 ? '₹' + diNum(Math.ceil(R.target_dividend_per_stock_rs / s.div_ttm) * s.price, 0) : '—' },
       { h: 'Last ex-div', txt: true, v: s => s.last_exdiv, c: s => s.last_exdiv ? `<span style="white-space:nowrap">${dhFmtDate(s.last_exdiv)}${s.last_div_amount ? ` · ₹${diNum(s.last_div_amount)}` : ''}</span>` : '—' },
       { h: 'Next ex-div (est.)', txt: true, v: s => s.next_exdiv_est, c: s => s.next_exdiv_est ? `<span style="white-space:nowrap">${dhFmtDate(s.next_exdiv_est)}</span>` : '—' },
-      { h: 'Supertrend', txt: true, v: s => s.colour, c: s => s.colour ? `<span style="color:var(--${s.colour === 'green' ? 'green' : 'red'})">● ${s.colour}</span>${s.flip_date ? ' <span style="color:var(--text-muted)">since ' + dhFmtDate(s.flip_date) + '</span>' : ''}` : '—' },
+      { h: 'Supertrend (days)', txt: true, v: s => s.flip_date || '', c: s => diStCell(s.colour, s.flip_date, d.market_data_date) },
       { h: 'RSI', num: true, v: s => s.rsi, c: s => s.rsi == null ? '—' : s.rsi.toFixed(1) },
       { h: 'Options', txt: true, v: s => s.has_options ? 1 : 0, c: s => s.has_options ? 'Yes' + (s.lot ? ` <span style="color:var(--text-muted)">lot ${s.lot}</span>` : '') : '—' },
       { h: 'Signal', txt: true, v: s => s.signal === 'ENTRY' ? 0 : s.signal === 'COOLDOWN' ? 1 : 2, c: s => diSigPill(s) },
