@@ -1,6 +1,6 @@
 {
  "broker": "AZ",
- "generated_at": "2026-11-30T10:28:48+05:30",
+ "generated_at": "2026-11-30T10:50:32+05:30",
  "as_of": "2026-11-27",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
@@ -358,40 +358,40 @@
   "stress": {
    "capital_base_rs": 3000000,
    "grid_pct_of_capital": {
-    "market_-8pct": -13.77,
-    "market_-5pct": -6.1,
-    "market_-3pct": -2.58,
-    "market_+3pct": -0.68,
-    "market_+5pct": -2.9,
-    "market_+10pct": -14.48,
-    "market_-5pct_iv_x1.25": -10.96,
-    "market_-8pct_iv_x1.5": -19.62
+    "market_-8pct": -13.74,
+    "market_-5pct": -6.06,
+    "market_-3pct": -2.55,
+    "market_+3pct": -0.71,
+    "market_+5pct": -2.95,
+    "market_+10pct": -14.57,
+    "market_-5pct_iv_x1.25": -10.88,
+    "market_-8pct_iv_x1.5": -19.52
    },
    "grid_pnl_rs": {
-    "market_-8pct": -413102.0,
-    "market_-5pct": -182902.0,
-    "market_-3pct": -77471.0,
-    "market_+3pct": -20360.0,
-    "market_+5pct": -87088.0,
-    "market_+10pct": -434462.0,
-    "market_-5pct_iv_x1.25": -328852.0,
-    "market_-8pct_iv_x1.5": -588640.0
+    "market_-8pct": -412275.0,
+    "market_-5pct": -181747.0,
+    "market_-3pct": -76606.0,
+    "market_+3pct": -21314.0,
+    "market_+5pct": -88600.0,
+    "market_+10pct": -437113.0,
+    "market_-5pct_iv_x1.25": -326504.0,
+    "market_-8pct_iv_x1.5": -585536.0
    },
    "single_stock_gap_worst": [
     {
      "symbol": "COALINDIA",
      "move": "up 20%",
-     "pnl_rs": -117362.0
+     "pnl_rs": -117432.0
     },
     {
      "symbol": "COFORGE",
      "move": "up 20%",
-     "pnl_rs": -86493.0
+     "pnl_rs": -86089.0
     },
     {
      "symbol": "LUPIN",
      "move": "up 20%",
-     "pnl_rs": -84539.0
+     "pnl_rs": -84628.0
     }
    ],
    "method": "Black-Scholes repricing of every open leg, implied vol solved from the live option price (fallback stock IV or 30%), all underlyings shocked together (beta 1), expiry unchanged, risk-free 0.065.",
@@ -422,17 +422,17 @@
      "symbol": "HAL",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -2535.0
+     "pnl_rs": -1635.0
     },
     {
      "symbol": "LUPIN",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -2614.0
+     "pnl_rs": -2890.0
     }
    ],
    "count": 4,
-   "pnl_rs": -5071.0,
+   "pnl_rs": -4447.0,
    "rule": "put spread on green, short call on red"
   },
   "breakeven_win_rate_pct": 76.9,
@@ -777,17 +777,17 @@
       "symbol": "HAL",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -2535.0
+      "pnl_rs": -1635.0
      },
      {
       "symbol": "LUPIN",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -2614.0
+      "pnl_rs": -2890.0
      }
     ],
     "count": 4,
-    "pnl_rs": -5071.0,
+    "pnl_rs": -4447.0,
     "rule": "put spread on green, short call on red"
    }
   }
@@ -864,7 +864,7 @@
    {
     "check": "no guardrail BLOCK",
     "pass": true,
-    "detail": "0 blocks, 3 warnings"
+    "detail": "0 blocks, 2 warnings"
    },
    {
     "check": "every exit signal has an order",
@@ -874,12 +874,12 @@
    {
     "check": "every short option has a stop",
     "pass": false,
-    "detail": "ABB, ABCAPITAL, ADANIENSOL, ANGELONE, COFORGE, HYUNDAI"
+    "detail": "ABCAPITAL, COFORGE, RADICO"
    },
    {
     "check": "no option structure against its colour",
-    "pass": false,
-    "detail": "ABCAPITAL, COFORGE"
+    "pass": true,
+    "detail": "none"
    },
    {
     "check": "no add-on deviation",
@@ -892,13 +892,12 @@
     "detail": "1 exposed"
    }
   ],
-  "checks_passed": 3,
+  "checks_passed": 4,
   "checks_total": 6,
   "guardrail_status": "WARN",
   "guardrail_top": [
    "sector Financial Services is 46% of deployed capital (limit 40%)",
-   "4 open option exit / strike-breach alerts on 3 stocks (ABCAPITAL, COFORGE, PATANJALI) - see the Options alerts",
-   "2 invalid GTT orders (2 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
+   "4 open option exit / strike-breach alerts on 3 stocks (ABCAPITAL, COFORGE, PATANJALI) - see the Options alerts"
   ],
   "swing_risk": {
    "deep_losers_n": 0,
@@ -912,19 +911,19 @@
   },
   "option_risk": {
    "stress_pct_of_capital": {
-    "market_-8pct": -13.77,
-    "market_-5pct": -6.1,
-    "market_-3pct": -2.58,
-    "market_+3pct": -0.68,
-    "market_+5pct": -2.9,
-    "market_+10pct": -14.48,
-    "market_-5pct_iv_x1.25": -10.96,
-    "market_-8pct_iv_x1.5": -19.62
+    "market_-8pct": -13.74,
+    "market_-5pct": -6.06,
+    "market_-3pct": -2.55,
+    "market_+3pct": -0.71,
+    "market_+5pct": -2.95,
+    "market_+10pct": -14.57,
+    "market_-5pct_iv_x1.25": -10.88,
+    "market_-8pct_iv_x1.5": -19.52
    },
    "worst_single_stock_gap": {
     "symbol": "COALINDIA",
     "move": "up 20%",
-    "pnl_rs": -117362.0
+    "pnl_rs": -117432.0
    },
    "naked_call_stocks": 41
   },
