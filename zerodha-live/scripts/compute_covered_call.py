@@ -621,10 +621,14 @@ def main():
                         f"{'sell the call' if col_rule == 'CALL' else 'open the bull put spread'}.")
         # Hedge call (user, 2026-11-30): Supertrend GREEN + Heikin-Ashi RED + a short call open = the deliberate pullback hedge, not a wrong structure. It is not a FLIP / Exit
         # while HA stays red; the 'HA green on call' prompt (and this exemption ending) tells the user when to close it. Only calls count (a short put on a red stock is never exempt).
-        hedge = bool(opposite and colour == "green" and col_rule == "PUT_SPREAD" and all(l["type"] == "CE" for l in opp_legs) and (_ha.get(sym) or {}).get("colour") == "red")
+        hedge_call = bool(opposite and colour == "green" and col_rule == "PUT_SPREAD" and all(l["type"] == "CE" for l in opp_legs) and (_ha.get(sym) or {}).get("colour") == "red")
+        # Mirror hedge (user, 2026-11-30, HAL): Supertrend RED + Heikin-Ashi GREEN + a short put / put spread open = the same deliberate hedge on the other side; HOLD while HA stays green.
+        hedge_put = bool(opposite and colour == "red" and col_rule == "CALL" and all(l["type"] == "PE" for l in opp_legs) and (_ha.get(sym) or {}).get("colour") == "green")
+        hedge = hedge_call or hedge_put
         if hedge:
             status = "HOLD"
-            note = f"Hedge call: Supertrend GREEN, Heikin-Ashi RED {(_ha.get(sym) or {}).get('days')}d - hold; close it when HA turns green."
+            note = (f"Hedge call: Supertrend GREEN, Heikin-Ashi RED {(_ha.get(sym) or {}).get('days')}d - hold; close it when HA turns green." if hedge_call
+                    else f"Hedge put spread: Supertrend RED, Heikin-Ashi GREEN {(_ha.get(sym) or {}).get('days')}d - hold; close it when HA turns red.")
         elif flipped or opposite:
             status = "FLIP"
             note = opp_note if (opposite and not flipped) else (f"Supertrend turned {colour.upper()} since entry ({tag['entry_colour']}): close the "

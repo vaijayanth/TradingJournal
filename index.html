@@ -11003,7 +11003,7 @@ const ccTradeDetail = t => {
   return `<div class="cc-dgrid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))">${rows}</div>`;
 };
 // Does the structure held in this trade row match what the Supertrend colour wants? (green wants a bull put spread / put side, red wants the call side)
-const ccHeldMatch = t => { const c = ccTrendOf(t.symbol); if (!c || !t.shorts_n) return null; if (t.type === 'CE' && (window._ccHedge || {})[t.symbol]) return null;   // a hedge call (green ST, HA red) is the user's deliberate structure
+const ccHeldMatch = t => { const c = ccTrendOf(t.symbol); if (!c || !t.shorts_n) return null; if ((window._ccHedge || {})[t.symbol] && ((c === 'green' && t.type === 'CE') || (c === 'red' && t.type === 'PE'))) return null;   // a hedge call (green ST, HA red) or hedge put spread (red ST, HA green) is the user's deliberate structure
   return c === 'green' ? t.type === 'PE' : t.type === 'CE'; };
 // Macro / market-wide dates for the Events column (user, 2026-11-30: 'results, dividends, budget etc'). Add a row here when a date is announced; est = expected, not yet confirmed.
 const CC_MACRO = [{ label: 'Union Budget', date: '2027-02-01', estimated: true }];

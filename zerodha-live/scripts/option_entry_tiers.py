@@ -80,9 +80,11 @@ def held_row(s, legs, mdate):
     short_put = any(l.get("side") == "SHORT" and l.get("type") == "PE" for l in legs)
     wrong = short_call if s.get("colour") == "green" else short_put
     # Hedge call (user, 2026-11-30): green Supertrend + red Heikin-Ashi + a short call (alongside the put spread) = the deliberate pullback hedge, not a wrong structure
-    hedge = bool(s.get("colour") == "green" and short_call and s.get("ha_colour") == "red")
+    hedge_call = bool(s.get("colour") == "green" and short_call and s.get("ha_colour") == "red")
+    hedge_put = bool(s.get("colour") == "red" and short_put and s.get("ha_colour") == "green")   # mirror hedge (user, 2026-11-30, HAL): red ST + green HA + a short put spread
+    hedge = hedge_call or hedge_put
     status = "HEDGE" if hedge else ("FLIP" if wrong else "HOLD")
-    verdict = ("hedge call: Supertrend green, HA red %sd - hold, close when HA turns green" % s.get("ha_days")) if hedge else ("colour changed: close the old structure first, then re-enter" if wrong else "matches the colour rule")
+    verdict = ("hedge call: Supertrend green, HA red %sd - hold, close when HA turns green" % s.get("ha_days")) if hedge_call else ("hedge put spread: Supertrend red, HA green %sd - hold, close when HA turns red" % s.get("ha_days")) if hedge_put else ("colour changed: close the old structure first, then re-enter" if wrong else "matches the colour rule")
     return {"symbol": s["symbol"], "colour": s.get("colour"), "flip_date": fd, "flip_trading_days": td, "flip_calendar_days": cal, "spot": s.get("spot"),
             "rule": want, "open_legs": opened, "status": status, "verdict": verdict}
 
