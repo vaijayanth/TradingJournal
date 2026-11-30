@@ -690,6 +690,7 @@ def main():
         if r_:
             s_["ha_colour"], s_["ha_days"], s_["ha_next_open"], s_["ha_high5"] = r_["colour"], r_["days"], r_["next_open"], r_["high5"]
             s_["ha_res"], s_["ha_sup"] = r_.get("res"), r_.get("sup")
+            s_["ha_bar"] = r_.get("bar")   # date of the last completed Heikin-Ashi bar (the page turns the run length into "flipped today / yesterday")
     _ha = _ha_provisional(_ha, DATA)
     for s_ in stocks:
         r_ = _ha.get(s_.get("symbol"))
