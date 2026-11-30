@@ -72,7 +72,8 @@ def main():
                      "div_per_share": round(dps, 4), "div_count_12m": cnt, "annual_dividend": round(income, 2),
                      "yield_on_cost_pct": round(income / cost * 100, 2) if cost else None, "yield_on_value_pct": round(income / value * 100, 2) if value else None,
                      "dividend_known": known, "no_dividend": sym in NO_DIVIDEND, "one_off_suspect": yp > ONE_OFF_YIELD_PCT,
-                     "last_exdiv": last_ex, "next_exdiv_est": s.get("next_exdiv_est") if s else None})
+                     "last_exdiv": last_ex, "next_exdiv_est": s.get("next_exdiv_est") if s else None,
+                     "low_52w_close": s.get("low_52w_close") if s else None, "pct_above_low": s.get("pct_above_low") if s else None, "signal": (s.get("signal") or "") if s else ""})
     tot_inc = sum(x["annual_dividend"] for x in rows)
     for x in rows:
         x["share_of_income_pct"] = round(x["annual_dividend"] / tot_inc * 100, 1) if tot_inc else 0.0

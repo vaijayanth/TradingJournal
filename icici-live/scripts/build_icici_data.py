@@ -6,7 +6,7 @@ at most once a week per stock: averaging in at the bottom improves the dividend 
 What it builds (icici_live_signals.json), per universe stock, from Yahoo daily bars (UNADJUSTED, the TradingView convention):
   price, 52-week (252-session) closing low / closing high / intraday low, % above the low,
   ENTRY signal = today's close is the lowest close of the last 252 sessions (a NEW 52-week closing low), unless a buy was recorded in the last
-  7 days (data/di_trades.json last_buy); qty_to_buy = Rs20,000 / price floored to whole shares (minimum 1),
+  7 days (data/di_trades.json last_buy); qty_to_buy = position_rs (Rs1,00,000 since 2026-11-30, data/di_config.json) / price floored to whole shares (minimum 1),
   dividends: trailing-12-month dividend per share, yield = TTM / price, last ex-date and amount, next ex-date (the same date a year later, an ESTIMATE),
   Supertrend(10,3) colour and flip date, RSI(14), whether the stock has listed options.
 A stock whose latest bar is older than the newest bar in the batch is flagged stale and never raises a signal.

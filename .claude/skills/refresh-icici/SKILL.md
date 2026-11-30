@@ -10,9 +10,9 @@ Run from the repo root of TradingJournal on branch `claude/beautiful-hamilton-fw
 **Tool names.** If the session exposes an ICICI connector later, use it for holdings; today there is none.
 
 ## The DI strategy (user, 2026-11-16)
-- A dividend-focused portfolio; the universe is `icici-live/data/icici_universe.json` (29 stocks, given by the user).
-- **Entry signal:** a stock's close is a new 52-week (252-session) CLOSING low (unadjusted prices). The user then adds a Rs20,000 position (whole shares, minimum 1), **at most once a week per stock**: averaging in at the bottom lifts the dividend yield. There is no other stock trading and no Live Trading page; there is no order skill (the user buys in ICICIdirect).
-- **Options (Covered Call page):** the ND rules: Supertrend colour only, green = bull put spread (hedge 2 listed strikes lower), red = sell the call; only the stocks with listed options (23 of 29). No RSI override. Results/ex-dividend within 15 days is a warning.
+- A dividend-focused portfolio; the universe is `icici-live/data/icici_universe.json` (31 stocks: the 29 the user gave plus POWERGRID and MAHACOAL added 2026-11-30).
+- **Entry signal:** a stock's close is a new 52-week (252-session) CLOSING low (unadjusted prices). The user then adds a position of about Rs1,00,000 (`position_rs` in `data/di_config.json`, raised from Rs20,000 on 2026-11-30; whole shares, minimum 1), **at most once a week per stock**: averaging in at the bottom lifts the dividend yield. There is no other stock trading and no Live Trading page; there is no order skill (the user buys in ICICIdirect).
+- **Options (Covered Call page):** the ND rules: Supertrend colour only, green = bull put spread (hedge 2 listed strikes lower), red = sell the call; only the stocks with listed options (24 of 31). No RSI override. Results/ex-dividend within 15 days is a warning.
 - Pages: Dashboard (universe, dividend yield, ex-dividend dates, entry signals highlighted) and Covered Call. Live Trading, Performance and Analysis are not available for DI.
 
 ## Steps

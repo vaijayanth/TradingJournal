@@ -1287,7 +1287,7 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk { font-weight:700; }
     <div>
       <div class="d2-eyebrow">Dividend portfolio · <span>DI</span> workspace</div>
       <h1>Dashboard</h1>
-      <div class="d2-sub">Add a ₹20,000 position whenever a stock in the universe closes at a new 52-week low (once a week per stock): averaging in at the bottom improves the dividend yield.</div>
+      <div class="d2-sub">Add about ₹1 lakh whenever a stock in the universe closes at a new 52-week low (once a week per stock): averaging in at the bottom improves the dividend yield.</div>
     </div>
     <div class="d2-filters">
       <span class="d2-chip d2-chip-soft" id="di-asof">—</span>
@@ -10195,13 +10195,15 @@ function diHoldingsBlock(H) {
   ]);
   const tbl = ccTbl('di_hold', {
     title: 'Your holdings: dividends and yield', hint: `Pasted ${H.holdings_as_of ? dhFmtDate(H.holdings_as_of) : '—'} from ICICIdirect · dividends per year = quantity × the last 12 months\' dividend per share · yield on cost = that income ÷ what you paid · prices from the latest market data.`,
-    rows, search: r => r.symbol, empty: 'No holdings.', sort: [7, -1],
+    rows, search: r => r.symbol, empty: 'No holdings.', sort: [9, -1],
     filters: [['all', 'All holdings', () => true], ['pay', 'Pays a dividend', r => r.annual_dividend > 0], ['nopay', 'No dividend', r => !(r.annual_dividend > 0)], ['one', 'Looks like a one-off', r => r.one_off_suspect]],
     cols: [
       { h: 'Stock', txt: true, v: r => r.symbol, c: r => `<b class="stk">${dhEsc(r.symbol)}</b>${r.one_off_suspect ? ' <span class="neg" title="Yield above 12% of the price: probably a one-off or special dividend, do not count on it repeating">⚠ one-off?</span>' : ''}${r.price_source === 'paste' ? ' <span style="color:var(--text-muted)" title="Not in the DI universe: price is from your paste">(paste price)</span>' : ''}` },
       { h: 'Qty', num: true, v: r => r.qty, c: r => diNum(r.qty, 0) },
       { h: 'Avg cost', num: true, v: r => r.avg_cost, c: r => '₹' + diNum(r.avg_cost) },
       { h: 'Price', num: true, v: r => r.price, c: r => '₹' + diNum(r.price) },
+      { h: '52W low', num: true, v: r => r.low_52w_close, c: r => r.low_52w_close != null ? '₹' + diNum(r.low_52w_close) : '—' },
+      { h: '% above low', num: true, v: r => r.pct_above_low, c: r => r.pct_above_low != null ? `<span class="${r.signal === 'ENTRY' ? 'pos' : r.pct_above_low <= 5 ? 'neg' : ''}">${r.signal === 'ENTRY' ? '● new low · ' : ''}${r.pct_above_low.toFixed(1)}%</span>` : '—' },
       { h: 'Value', num: true, v: r => r.value, c: r => '₹' + diNum(r.value, 0) },
       { h: 'Gain / loss', num: true, v: r => r.unrealised_pct, c: r => r.unrealised_pct == null ? '—' : `<span class="${r.unrealised_pct >= 0 ? 'pos' : 'neg'}">${r.unrealised_pct >= 0 ? '+' : ''}${diNum(r.unrealised_pct, 1)}%</span>` },
       { h: 'Dividend / share', num: true, v: r => r.div_per_share, c: r => r.div_per_share ? '₹' + diNum(r.div_per_share) + (r.div_count_12m ? ` <span style="color:var(--text-muted)">(${r.div_count_12m}×)</span>` : '') : '—' },
@@ -10259,7 +10261,7 @@ function diRender(d) {
       { h: '% below high', num: true, v: s => s.pct_below_high, c: s => s.pct_below_high != null ? s.pct_below_high.toFixed(1) + '%' : '—' },
       { h: 'Yield', num: true, v: s => s.div_yield_pct, c: s => s.div_yield_pct == null ? '—' : (s.div_yield_pct > 12 ? `<span class="neg" title="Unusually high: check for a one-off or special dividend">${s.div_yield_pct}% ⚠</span>` : s.div_yield_pct + '%') },
       { h: 'Dividend / yr', num: true, v: s => s.div_ttm, c: s => s.div_ttm ? '₹' + diNum(s.div_ttm) + (s.div_count_12m ? ` <span style="color:var(--text-muted)">(${s.div_count_12m}×)</span>` : '') : '—' },
-      { h: '₹/yr on ₹20k', num: true, v: s => s.div_yield_pct == null ? null : s.div_yield_pct * tier / 100, c: s => s.div_yield_pct == null ? '—' : '₹' + diNum(s.div_yield_pct * tier / 100, 0) },
+      { h: '₹/yr on ' + (tier >= 100000 ? '₹' + (tier / 100000) + 'L' : '₹' + (tier / 1000) + 'k'), num: true, v: s => s.div_yield_pct == null ? null : s.div_yield_pct * tier / 100, c: s => s.div_yield_pct == null ? '—' : '₹' + diNum(s.div_yield_pct * tier / 100, 0) },
       { h: 'Last ex-div', txt: true, v: s => s.last_exdiv, c: s => s.last_exdiv ? `<span style="white-space:nowrap">${dhFmtDate(s.last_exdiv)}${s.last_div_amount ? ` · ₹${diNum(s.last_div_amount)}` : ''}</span>` : '—' },
       { h: 'Next ex-div (est.)', txt: true, v: s => s.next_exdiv_est, c: s => s.next_exdiv_est ? `<span style="white-space:nowrap">${dhFmtDate(s.next_exdiv_est)}</span>` : '—' },
       { h: 'Supertrend', txt: true, v: s => s.colour, c: s => s.colour ? `<span style="color:var(--${s.colour === 'green' ? 'green' : 'red'})">● ${s.colour}</span>${s.flip_date ? ' <span style="color:var(--text-muted)">since ' + dhFmtDate(s.flip_date) + '</span>' : ''}` : '—' },
