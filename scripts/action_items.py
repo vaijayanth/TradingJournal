@@ -60,7 +60,7 @@ def broker(folder, name, cmd, order_cmd, orders_label):
     age = int((NOW - last).total_seconds() // 60) if last else None
     line = f"{name}: last refresh {last:%d %b %H:%M} IST ({age} min ago), market data {md}" if last else f"{name}: no refresh data found"
     r["refresh"].append(line)
-    if age is None or (market_open() and age > 60):
+    if age is None or (market_open() and age > 120):
         r["refresh"].append(f"  STALE: the market is open and the refresh is over an hour old: run {cmd}")
     elif md and md < last_session():
         r["refresh"].append(f"  Market data is {md} but the latest published close is {last_session()}: run {cmd} after 16:30 IST" if not (NOW.hour, NOW.minute) >= (16, 30) or NOW.weekday() >= 5 else f"  Market data is {md}, the close of {last_session()} is published: run {cmd} now")

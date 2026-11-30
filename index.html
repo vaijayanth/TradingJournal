@@ -9654,7 +9654,7 @@ function dhExpectedSession(now) {
   if (![0, 6].includes(now.dow) && now.mins >= 16 * 60 + 30) return now.iso;
   return dhPrevWeekday(now.iso);
 }
-// Freshness label: market data date, when the source published it, when we last pulled/refreshed, and how long ago (amber when the market is open and it is over an hour)
+// Freshness label: market data date, when the source published it, when we last pulled/refreshed, and how long ago (amber when the market is open and it is over two hours)
 const wsFmtT = (iso, withDate) => { const x = new Date(iso); if (!iso || isNaN(x)) return null;
   const o = { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false };
   const t = x.toLocaleTimeString('en-GB', o), day = x.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
@@ -9666,7 +9666,7 @@ function wsFresh(meta, extra) {
   const last = stamps.length ? stamps.reduce((a, b) => (new Date(a) > new Date(b) ? a : b)) : null;
   const mins = last ? Math.round((Date.now() - new Date(last)) / 60000) : null;
   const wd = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })), hm = wd.getHours() * 60 + wd.getMinutes(), mktOpen = wd.getDay() >= 1 && wd.getDay() <= 5 && hm >= 555 && hm <= 930;
-  const stale = mktOpen && mins != null && mins > 60;
+  const stale = mktOpen && mins != null && mins > 120;   // user, 2026-11-30: no warning during market hours unless the last refresh is over 2 hours old
   const parts = [];
   parts.push('Market data ' + (m.marketDate ? dhFmtDate(m.marketDate) : 'date unknown') + (m.sourceAt ? ' (published ' + wsFmtT(m.sourceAt) + ')' : ''));
   if (last) parts.push('refreshed ' + wsFmtT(last) + ' IST · ' + wsAgo(last));
@@ -9679,7 +9679,7 @@ function wsFresh(meta, extra) {
   const hOk = !m.fetchedAt || new Date(m.fetchedAt) >= new Date(exp + 'T15:30:00+05:30');
   const ok = mdOk && hOk && !stale;
   const why = [!mdOk ? `Market data is ${m.marketDate ? dhFmtDate(m.marketDate) : 'unknown'}; the latest published close is ${dhFmtDate(exp)}` : null,
-    !hOk ? `Holdings were pulled before the ${dhFmtDate(exp)} close` : null, stale ? 'The market is open and the last refresh is over an hour old' : null].filter(Boolean);
+    !hOk ? `Holdings were pulled before the ${dhFmtDate(exp)} close` : null, stale ? 'The market is open and the last refresh is over two hours old' : null].filter(Boolean);
   return { text: parts.join(' · ') + (stale ? ' · refresh overdue' : ''), tip: tip + String.fromCharCode(10) + (ok ? 'Up to date as of the last market close' : 'NOT up to date: ' + why.join('; ')), stale, ok };
 }
 // Two separate sources, shown as two labelled pills (user, 2026-11-17): (1) BROKER data = holdings, positions, orders and live option prices pulled from Dhan / Zerodha;
@@ -9696,7 +9696,7 @@ function wsFreshParts(meta) {
     text: pulled ? `<b>${dhEsc(label)} broker data</b> pulled ${wsFmtT(pulled, true)} IST · ${wsAgo(pulled)}` : `<b>${dhEsc(label)} broker data</b> not pulled yet`,
     tip: ['Holdings, positions, orders and live option prices from the broker (Dhan / Zerodha MCP).', m.fetchedAt ? 'Holdings pulled: ' + wsFmtT(m.fetchedAt, true) + ' IST' : null,
       live ? 'Live option prices: ' + wsFmtT(live, true) + ' IST' : 'Live option prices: not pulled today',
-      bOk ? 'Up to date.' : (!hOk ? 'Holdings were pulled before the ' + dhFmtDate(exp) + ' close: run the refresh.' : 'The market is open and the last pull is over an hour old: run the refresh.')].filter(Boolean).join('\n')
+      bOk ? 'Up to date.' : (!hOk ? 'Holdings were pulled before the ' + dhFmtDate(exp) + ' close: run the refresh.' : 'The market is open and the last pull is over two hours old: run the refresh.')].filter(Boolean).join('\n')
   };
   const signals = {
     ok: mdOk,

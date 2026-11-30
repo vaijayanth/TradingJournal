@@ -1,5 +1,5 @@
 """Is /refresh-zerodha overdue? Prints nothing when everything is fresh.
-(2026-11-09: also overdue when the market is open and the last refresh is more than 60 minutes old.)
+(2026-11-09: also overdue when the market is open and the last refresh is more than 60 minutes old; changed to 120 minutes on 2026-11-30 (user: no warning unless the gap is over 2 hours).)
 
 Run by the project's SessionStart hook so Claude Code can tell the user at the start of a session. The same rules as the
 dashboard banner in index.html (dhStaleAlerts):
@@ -65,7 +65,7 @@ def alerts(now):
     mins = now.hour * 60 + now.minute
     expected = today if (today.weekday() < 5 and mins >= 16 * 60 + 30) else prev_weekday(today)
     last = last_refresh()
-    if last and today.weekday() < 5 and 9 * 60 + 15 <= mins <= 15 * 60 + 30 and now - last > timedelta(minutes=60):
+    if last and today.weekday() < 5 and 9 * 60 + 15 <= mins <= 15 * 60 + 30 and now - last > timedelta(minutes=120):
         m = int((now - last).total_seconds() // 60)
         out.append(f"the market is open and the last refresh was {m // 60}h {m % 60}m ago ({last.strftime('%H:%M')} IST): prices, positions and the strike alerts are out of date - run /refresh-zerodha")
     sig = load("zerodha_live_signals.json")
