@@ -8879,7 +8879,7 @@ const WORKSPACES = {
              // 'sheet' = the old Google-Sheet dashboard, kept as one tab; every other page reads the MCP snapshot
              pages: { sheet: true, live: true, covcall: true, dashboard: 'v2', performance: 'v2', analysis: 'v2' } },
   icici:   { id: 'icici',   label: 'DI',      strategy: 'Dividend · 52-week-low averaging', source: 'Yahoo + uploads', status: 'live',
-             snapshotUrl: 'icici-live/icici_live_signals.json', ccUrl: 'icici-live/covered_call_signals.json', banUrl: 'icici-live/data/fno_ban.json',
+             snapshotUrl: 'icici-live/icici_live_signals.json', holdingsUrl: 'icici-live/data/holdings_income.json', ccUrl: 'icici-live/covered_call_signals.json', banUrl: 'icici-live/data/fno_ban.json',
              copy: { refreshCmd: '/refresh-icici' },
              alt: { dashboard: { el: 'page-dashboard-di', fn: 'diEnsure' } },   // DI has its own Dashboard (universe, dividends, entry signals)
              pages: { dashboard: 'v2', covcall: true } },                      // no Live Trading / Performance / Analysis: a dividend-only portfolio
@@ -10165,6 +10165,7 @@ async function diLoad(force) {
   const res = await fetch(((WORKSPACES.icici || {}).snapshotUrl) + '?t=' + Date.now());
   if (!res.ok) throw new Error('HTTP ' + res.status);
   window._di = await res.json();
+  try { const hr = await fetch(((WORKSPACES.icici || {}).holdingsUrl) + '?t=' + Date.now()); window._diH = hr.ok ? await hr.json() : null; } catch (e) { window._diH = null; }   // the holdings income file is optional
   return window._di;
 }
 function diEnsure() {
@@ -10176,6 +10177,42 @@ function diSigPill(s) {
   if (s.signal === 'COOLDOWN') return '<span class="trend-pill" style="background:var(--amber-soft, var(--surface2));color:var(--amber)" title="New 52-week low, but a buy was recorded in the last 7 days">COOLDOWN</span>';
   if (s.pct_above_low != null && s.pct_above_low <= 5) return '<span class="trend-pill" style="background:var(--amber-soft, var(--surface2));color:var(--amber)" title="Within 5% of the 52-week closing low">NEAR LOW</span>';
   return '';
+}
+// ── DI holdings and dividend income (user, 2026-11-30): the user's own ICICIdirect holdings (pasted about every 2 weeks) with the annual dividend each one pays. Information only. ──
+function diHoldingsBlock(H) {
+  const panel = (t, h) => `<div class="d2-panel" style="margin-bottom:13px"><div class="d2-panel-head"><div><div class="d2-title">${t}</div><div class="d2-hint">${h}</div></div></div></div>`;
+  if (!H || !(H.rows || []).length) return panel('Your dividend holdings', 'No holdings on file yet. Paste your ICICIdirect holdings screen into the chat and run /refresh-icici.');
+  const T = H.totals || {}, rows = H.rows, tgtL = (T.target_annual_dividend || 0) / 1e5;
+  const due = H.holdings_due ? `<div class="d2-panel" style="border:2px solid var(--amber);margin-bottom:13px"><div class="d2-panel-head"><div><div class="d2-title" style="color:var(--amber)">Time to upload your latest holdings</div>`
+    + `<div class="d2-hint">Last pasted ${H.holdings_as_of ? dhFmtDate(H.holdings_as_of) : 'never'}${H.holdings_age_days != null ? ' (' + H.holdings_age_days + ' days ago)' : ''}. Run /refresh-icici and paste the current ICICIdirect holdings: every dividend figure below uses that paste.</div></div></div></div>` : '';
+  const nonPay = T.value ? (T.non_paying_value / T.value * 100) : 0;
+  const kpis = a2Metrics([
+    ['Portfolio value', '₹' + diNum(T.value, 0), 'Cost ₹' + diNum(T.cost, 0) + ' · ' + (T.unrealised >= 0 ? 'gain ' : 'loss ') + '₹' + diNum(Math.abs(T.unrealised), 0), T.unrealised >= 0 ? 'pos' : 'neg'],
+    ['Dividends per year (est.)', '₹' + diNum(T.annual_dividend, 0), 'Last 12 months\' dividend × your quantity' + (T.one_off_dividend ? ' · ₹' + diNum(T.one_off_dividend, 0) + ' of it looks like a one-off' : ''), 'pos'],
+    ['Yield on your cost', diNum(T.yield_on_cost_pct) + '%', 'On today\'s value ' + diNum(T.yield_on_value_pct) + '%'],
+    ['₹' + diNum(tgtL, 0) + 'L target', diNum(T.target_pct, 1) + '%', '₹' + diNum(T.gap_to_target, 0) + ' a year still to find', T.target_pct >= 100 ? 'pos' : ''],
+    ['Not paying dividends', '₹' + diNum(T.non_paying_value, 0), diNum(nonPay, 0) + '% of the portfolio (ETFs, gold, small stakes)'],
+  ]);
+  const tbl = ccTbl('di_hold', {
+    title: 'Your holdings: dividends and yield', hint: `Pasted ${H.holdings_as_of ? dhFmtDate(H.holdings_as_of) : '—'} from ICICIdirect · dividends per year = quantity × the last 12 months\' dividend per share · yield on cost = that income ÷ what you paid · prices from the latest market data.`,
+    rows, search: r => r.symbol, empty: 'No holdings.', sort: [7, -1],
+    filters: [['all', 'All holdings', () => true], ['pay', 'Pays a dividend', r => r.annual_dividend > 0], ['nopay', 'No dividend', r => !(r.annual_dividend > 0)], ['one', 'Looks like a one-off', r => r.one_off_suspect]],
+    cols: [
+      { h: 'Stock', txt: true, v: r => r.symbol, c: r => `<b class="stk">${dhEsc(r.symbol)}</b>${r.one_off_suspect ? ' <span class="neg" title="Yield above 12% of the price: probably a one-off or special dividend, do not count on it repeating">⚠ one-off?</span>' : ''}${r.price_source === 'paste' ? ' <span style="color:var(--text-muted)" title="Not in the DI universe: price is from your paste">(paste price)</span>' : ''}` },
+      { h: 'Qty', num: true, v: r => r.qty, c: r => diNum(r.qty, 0) },
+      { h: 'Avg cost', num: true, v: r => r.avg_cost, c: r => '₹' + diNum(r.avg_cost) },
+      { h: 'Price', num: true, v: r => r.price, c: r => '₹' + diNum(r.price) },
+      { h: 'Value', num: true, v: r => r.value, c: r => '₹' + diNum(r.value, 0) },
+      { h: 'Gain / loss', num: true, v: r => r.unrealised_pct, c: r => r.unrealised_pct == null ? '—' : `<span class="${r.unrealised_pct >= 0 ? 'pos' : 'neg'}">${r.unrealised_pct >= 0 ? '+' : ''}${diNum(r.unrealised_pct, 1)}%</span>` },
+      { h: 'Dividend / share', num: true, v: r => r.div_per_share, c: r => r.div_per_share ? '₹' + diNum(r.div_per_share) + (r.div_count_12m ? ` <span style="color:var(--text-muted)">(${r.div_count_12m}×)</span>` : '') : '—' },
+      { h: 'Dividend / year', num: true, v: r => r.annual_dividend, c: r => r.annual_dividend > 0 ? `<b>₹${diNum(r.annual_dividend, 0)}</b>` : '—' },
+      { h: 'Yield on cost', num: true, v: r => r.yield_on_cost_pct, c: r => r.annual_dividend > 0 ? diNum(r.yield_on_cost_pct, 1) + '%' : '—' },
+      { h: 'Yield on value', num: true, v: r => r.yield_on_value_pct, c: r => r.annual_dividend > 0 ? diNum(r.yield_on_value_pct, 1) + '%' : '—' },
+      { h: 'Share of income', num: true, v: r => r.share_of_income_pct, c: r => r.annual_dividend > 0 ? diNum(r.share_of_income_pct, 1) + '%' : '—' },
+      { h: 'Next ex-div (est.)', txt: true, v: r => r.next_exdiv_est, c: r => r.next_exdiv_est ? `<span style="white-space:nowrap">${dhFmtDate(r.next_exdiv_est)}</span>` : '—' },
+    ],
+  });
+  return due + kpis + tbl;
 }
 function diRender(d) {
   const root = document.getElementById('di-root'); if (!root) return;
@@ -10241,7 +10278,8 @@ function diRender(d) {
   if (S.some(s => /\.BO$/.test(s.yahoo_symbol || ''))) notes.push(`${S.filter(s => /\.BO$/.test(s.yahoo_symbol || '')).map(s => s.symbol).join(', ')}: priced from BSE (no NSE price on Yahoo)`);
   if ((d.failed || []).length) notes.push('no data: ' + d.failed.join(', '));
   const foot = `<div class="d2-edge-foot" style="border:0">Signal rule: today's close is the lowest close of the last ${R.window_sessions || 252} sessions (unadjusted prices), at most one ₹${diNum(tier, 0)} buy per stock per ${R.cooldown_days || 7} days. Source: Yahoo Finance (daily bars and dividend history)${notes.length ? ' · ' + dhEsc(notes.join(' · ')) : ''}. Holdings and tradebook uploads are not connected yet, so positions and the weekly cooldown are not tracked automatically.</div>`;
-  root.innerHTML = banner + kpis + tbl + cal + foot;
+  root.innerHTML = diHoldingsBlock(window._diH) + banner + kpis + tbl + cal + foot;
+  if (CC_T.di_hold) ccTblApply('di_hold');
   ccTblApply('di_uni');
 }
 
