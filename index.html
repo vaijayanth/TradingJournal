@@ -10753,7 +10753,7 @@ function ccCrispAction(r) {
 }
 
 
-// Heikin-Ashi hover chart (user, 2026-11-30): hover a stock symbol on any options table to see its last year (end of day) of Heikin-Ashi candles, the Supertrend(10,3) line on normal candles and the immediate HA resistance / support.
+// Heikin-Ashi hover chart (user, 2026-11-30): hover a stock symbol on any options table to see its last year (end of day) of plain Heikin-Ashi candles with the latest HA resistance / support lines (no Supertrend line, user 2026-11-30).
 // Data: <broker>-live/data/ha_chart.json (written by that broker's compute_covered_call.py), fetched once per workspace on the first hover.
 window._ccChartData = window._ccChartData || {};
 function ccChartLoad(id) {
@@ -10763,8 +10763,8 @@ function ccChartLoad(id) {
   return window._ccChartData[id];
 }
 function ccChartSvg(sym, b) {
-  const W = 700, H = 300, ml = 8, mr = 56, mt = 8, mb = 20, n = b.t.length, h = (window._ccHa || {})[sym] || {};
-  const lv = [h.res, h.sup].filter(v => v != null), vals = b.h.concat(b.l, b.s.filter(v => v != null), lv), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.04;
+  const W = Math.max(560, Math.min(1040, window.innerWidth - 100)), H = Math.max(300, Math.min(480, window.innerHeight - 160, Math.round(W * 0.46))), ml = 8, mr = 60, mt = 8, mb = 22, n = b.t.length, h = (window._ccHa || {})[sym] || {};
+  const lv = [h.res, h.sup].filter(v => v != null), vals = b.h.concat(b.l, lv), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.04;
   const y = v => mt + (H - mt - mb) * (1 - (v - (lo - pad)) / ((hi + pad) - (lo - pad))), step = (W - ml - mr) / n, x = i => ml + step * (i + 0.5), bw = Math.max(1, step * 0.72);
   const G = 'var(--green)', R = 'var(--red)', M = 'var(--text-muted)';
   let g = '';
@@ -10775,10 +10775,6 @@ function ccChartSvg(sym, b) {
     const up = b.c[i] > b.o[i], col = up ? G : R, top = y(Math.max(b.o[i], b.c[i])), bot = y(Math.min(b.o[i], b.c[i]));
     g += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(b.h[i])}" y2="${y(b.l[i])}" stroke="${col}" stroke-width="1"/><rect x="${x(i) - bw / 2}" y="${top}" width="${bw}" height="${Math.max(1, bot - top)}" fill="${col}"/>`;
   }
-  let seg = '', cur = null;                                                                  // Supertrend line, one polyline per colour run
-  const flush = () => { if (seg) g += `<polyline points="${seg.trim()}" fill="none" stroke="${cur === 'g' ? G : R}" stroke-width="1.6" opacity=".9"/>`; seg = ''; };
-  for (let i = 0; i < n; i++) { if (b.s[i] == null) continue; if (b.d[i] !== cur) { const prev = seg.trim().split(' ').pop(); flush(); cur = b.d[i]; if (prev) seg = prev + ' '; } seg += `${x(i)},${y(b.s[i])} `; }
-  flush();
   [[h.res, 'R', R], [h.sup, 'S', G]].forEach(([v, t, c]) => { if (v == null) return; g += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1" stroke-dasharray="5 4"/><text x="${W - mr + 4}" y="${y(v) + 3}" font-size="10" font-weight="700" fill="${c}">${t} ${v}</text>`; });
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
@@ -10794,8 +10790,8 @@ function ccChartSvg(sym, b) {
     timer = setTimeout(() => ccChartLoad(id).then(j => {
       const b = j && j.bars && j.bars[sym]; if (!b || !t.isConnected) return;
       if (b.i != null) b.t = j.t.slice(b.i, b.i + b.o.length);   // dates are stored once for all stocks
-      const h = (window._ccHa || {})[sym] || {}, st = b.d[b.d.length - 1] === 'g' ? 'green' : 'red', p = el();
-      p.innerHTML = `<div class="hd"><b>${dhEsc(sym)}</b><span>Heikin-Ashi daily · last ${b.t.length} sessions</span><span style="color:var(--${h.c === 'green' ? 'green' : 'red'})">HA ${h.c || ''}</span><span style="color:var(--${st === 'green' ? 'green' : 'red'})">Supertrend ${st}</span><span style="color:var(--text-muted)">end of day, as of ${String(b.t[b.t.length - 1]).replace(/(\d\d)(\d\d)(\d\d)/, '20$1-$2-$3')}</span></div>` + ccChartSvg(sym, b);
+      const h = (window._ccHa || {})[sym] || {}, p = el();
+      p.innerHTML = `<div class="hd"><b>${dhEsc(sym)}</b><span>Heikin-Ashi daily · last ${b.t.length} sessions</span><span style="color:var(--${h.c === 'green' ? 'green' : 'red'})">HA ${h.c || ''}</span><span style="color:var(--text-muted)">end of day, as of ${String(b.t[b.t.length - 1]).replace(/(\d\d)(\d\d)(\d\d)/, '20$1-$2-$3')}</span></div>` + ccChartSvg(sym, b);
       p.style.display = 'block'; shown = sym;
       const r = t.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
       p.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.right + 12)) + 'px';

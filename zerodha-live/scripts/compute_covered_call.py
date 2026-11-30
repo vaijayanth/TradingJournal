@@ -156,26 +156,12 @@ def _res_lvl(r):
 
 
 def _ha_chart(op, hi, lo, cl, hc, ho, idx, keep=252):
-    """Last `keep` sessions (1 year, end of day) of Heikin-Ashi candles plus the Supertrend(10,3) line on NORMAL candles, for the hover chart on the Options page (user, 2026-11-30).
-    HA high / low = max / min of the real high / low and the HA open / close. Compact arrays, prices to 2 decimals, `t` = yymmdd, `d` = one letter per bar for the Supertrend colour (g / r). Information only."""
-    n = len(cl)
-    tr = [hi[0] - lo[0]] + [max(hi[i] - lo[i], abs(hi[i] - cl[i - 1]), abs(lo[i] - cl[i - 1])) for i in range(1, n)]
-    atr = [tr[0]]
-    for i in range(1, n):
-        atr.append(atr[-1] * 0.9 + tr[i] * 0.1)
-    ub = [(hi[i] + lo[i]) / 2 + 3 * atr[i] for i in range(n)]
-    lb = [(hi[i] + lo[i]) / 2 - 3 * atr[i] for i in range(n)]
-    fu, fl, dr, line = ub[:], lb[:], [1] * n, [None] * n
-    for i in range(1, n):
-        fu[i] = ub[i] if (ub[i] < fu[i - 1] or cl[i - 1] > fu[i - 1]) else fu[i - 1]
-        fl[i] = lb[i] if (lb[i] > fl[i - 1] or cl[i - 1] < fl[i - 1]) else fl[i - 1]
-        dr[i] = (-1 if cl[i] < fl[i] else 1) if dr[i - 1] == 1 else (1 if cl[i] > fu[i] else -1)
-        line[i] = fl[i] if dr[i] == 1 else fu[i]
-    k = min(n, keep); a = n - k
-    r2 = lambda v: round(float(v)) if v >= 1000 else round(float(v), 1) if v >= 100 else round(float(v), 2)   # chart precision: whole rupees above 1,000, one decimal above 100
+    """Last `keep` sessions (1 year, end of day) of plain Heikin-Ashi candles for the hover chart on the Options page (user, 2026-11-30: no Supertrend line, just HA with the latest resistance and
+    support). HA high / low = max / min of the real high / low and the HA open / close. Compact arrays, prices rounded (whole rupees above 1,000, one decimal above 100), `t` = yymmdd. Information only."""
+    n = len(cl); a = n - min(n, keep)
+    r2 = lambda v: round(float(v)) if v >= 1000 else round(float(v), 1) if v >= 100 else round(float(v), 2)
     return {"t": [int(idx[i].strftime("%y%m%d")) for i in range(a, n)], "o": [r2(ho[i]) for i in range(a, n)], "c": [r2(hc[i]) for i in range(a, n)],
-            "h": [r2(max(hi[i], ho[i], hc[i])) for i in range(a, n)], "l": [r2(min(lo[i], ho[i], hc[i])) for i in range(a, n)],
-            "s": [None if line[i] is None else r2(line[i]) for i in range(a, n)], "d": "".join("g" if dr[i] == 1 else "r" for i in range(a, n))}
+            "h": [r2(max(hi[i], ho[i], hc[i])) for i in range(a, n)], "l": [r2(min(lo[i], ho[i], hc[i])) for i in range(a, n)]}
 
 
 def _ha_chart_pack(chart):
@@ -186,7 +172,7 @@ def _ha_chart_pack(chart):
     bars = {}
     for s, v in chart.items():
         i = pos[v["t"][0]]
-        b = {k: v[k] for k in ("o", "h", "l", "c", "s", "d")}
+        b = {k: v[k] for k in ("o", "h", "l", "c")}
         if shared[i:i + len(v["t"])] == v["t"]:
             b["i"] = i
         else:
