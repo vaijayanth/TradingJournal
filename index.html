@@ -10832,9 +10832,8 @@ const ccSigCols = d => [
   { h: 'Open now', v: s => { const n = ccNearOf(s), v = Object.values(n).map(l => Math.abs(l.dist_pct)); return v.length ? Math.min(...v) : null; }, c: ccOpenNow, txt: true },
   { h: 'Event ≤ 2 wks', v: s => { const n = ccEventDays(s); return n == null ? 999 : n; }, c: ccEventCell14, txt: true },
 ];
-const ccSigFilters = rsi => [['all', 'All stocks', () => true], ['call', 'Sell call', s => s.desired === 'CALL'], ['put', 'BPS', s => s.desired === 'PUT_SPREAD'],
+const ccSigFilters = rsi => [['all', 'All stocks', () => true], ['act', 'Act now', s => ccIsAct(s)], ['call', 'Sell call', s => s.desired === 'CALL'], ['put', 'BPS', s => s.desired === 'PUT_SPREAD'],
   ['open', 'Has open legs', s => (s.legs || []).length > 0], ['event', 'Event within 2 weeks', s => { const n = ccEventDays(s); return n != null && n <= CC_EVENT_DAYS; }]].concat(rsi ? [['rsi', 'RSI override', s => s.rsi_override]] : []);
-const ccSigGroups = [{ key: 'act', label: 'Act now' }, { key: 'cand', label: 'Candidates · no recent flip', collapsed: true }, { key: 'hold', label: 'Holding', collapsed: true }];
 
 // ── AZ ENTRY SIGNALS IN TIERS (user, 2026-11-16): Supertrend only (no RSI), by when the CURRENT colour began; stocks with open option legs are left out ──
 // Tier 1 = flipped on the latest session; Tier 2 = 1-5 trading days ago; Tier 3 = within 30 days; Tier 4 = within 90 days (each stock in its freshest tier).
@@ -11032,9 +11031,8 @@ const ccTradeCols = () => [
   { h: 'Events', v: t => ((window._ccEv || {})[t.symbol] || []).map(e => e.date).sort()[0] || '9999', txt: true, w: 170, c: t => ccEventsCell(t.symbol, t.expiry) },
   { h: 'Action', v: t => t.prio, txt: true, nw: 230, c: t => `<b${t.needs ? '' : ' style="font-weight:600"'}>${dhEsc(ccTradeAction(t))}</b>` },
 ];
-const ccTradeFilters = [['all', 'All trades', () => true], ['bps', 'BPS', t => /^BPS/.test(t.label)], ['call', 'Calls', t => t.type === 'CE'], ['put', 'Puts', t => t.type === 'PE'],
+const ccTradeFilters = [['all', 'All trades', () => true], ['act', 'Needs action', t => t.needs], ['ok', 'On track', t => !t.needs], ['bps', 'BPS', t => /^BPS/.test(t.label)], ['call', 'Calls', t => t.type === 'CE'], ['put', 'Puts', t => t.type === 'PE'],
   ['nostop', 'No stop', t => t.noStop], ['soon', 'Expiry within 7 days', t => t.days <= 7]];
-const ccTradeGroups = [{ key: 'act', label: 'Needs action' }, { key: 'ok', label: 'On track', collapsed: true }];
 const ccPrioCell = s => s.prio == null ? '<span style="color:var(--text-muted)">—</span>' : `<b>#${s.prio}</b>`;
 const ccFlipCell = s => ccFlip(s.flip_date, s.flip_trading_days) + ((s.status === 'ENTER' || s.status === 'FLIP') && s.flip_trading_days != null && s.flip_trading_days <= CC_NEW_FLIP_DAYS
   ? ' <span class="trend-pill" style="background:var(--accent-soft, var(--surface2));color:var(--accent)">NEW FLIP</span>' : '');
@@ -11075,32 +11073,6 @@ function ccStrikeBanner(d) {
   return `<details class="dh-stale ${hot.length ? 'high' : ''}" role="alert" style="padding:8px 14px;margin-bottom:10px"><summary style="cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12.5px;list-style:none"><b>⚠ Strike alert: ${dhEsc(head)} ▾</b><span style="color:var(--text-secondary)">${when}</span></summary>`
     + `<div class="al-wrap"><table class="al-tbl" data-te="off"><thead><tr><th>Alert type</th><th>Stock</th><th>Leg</th><th>Expiry</th><th class="n">Price</th><th class="n">From strike</th><th class="n">Intrinsic</th><th>Action</th></tr></thead><tbody>${hot.concat(near).map(row).join('')}</tbody></table></div></details>`;
 }
-// Open positions needing attention (user, 2026-11-30: 'remove options book check in current format and just give those open positions where there is a counter flip, support breach etc').
-// Replaces the old book check table / health strip: only stocks with an open leg AND a real flag are listed, one row each, in the decision-table format (dots, structure, crisp action).
-// Flags: every Exit-segment alert (Supertrend flipped against the structure, 3x premium, through the hedge, beyond / near the strike, expiry or event close, near a flip, profit exit, F&O ban),
-// HA green on a call sold against a green trend, a breached HA support under an open put spread, a broken HA resistance over an open call.
-function ccBookCheck(d) {
-  const S = (d.stocks || []).filter(s => (s.legs || []).length), al = d.alerts || [];
-  if (!S.length) return '';
-  const rows = [];
-  S.forEach(s => {
-    const L = s.legs || [], sh = L.filter(l => l.side === 'SHORT'), hasPut = sh.some(l => l.type === 'PE'), hasCall = sh.some(l => l.type === 'CE'), it = [];
-    al.filter(a => a.symbol === s.symbol && (CC_EXIT_TYPES.includes(a.type) || a.type === 'HA green on call')).forEach(a => it.push({ ord: ccTypeOrd(a), t: ccCrispAction(a) }));
-    if (hasPut && s.ha_sup_state === 'broke') it.push({ ord: 40, t: `Watch BPS as support ${s.ha_sup} is breached` });
-    if (hasCall && s.ha_res_state === 'broke') it.push({ ord: 41, t: `Watch CS as resistance ${s.ha_res} is broken` });
-    if (!it.length) return;
-    const seen = new Set(), u = it.filter(x => !seen.has(x.t) && seen.add(x.t)).sort((a, b) => a.ord - b.ord);
-    rows.push({ symbol: s.symbol, ord: u[0].ord, acts: u });
-  });
-  rows.sort((a, b) => a.ord - b.ord || a.symbol.localeCompare(b.symbol));
-  const head = `<div class="d2-panel-head"><div><div class="d2-title">Open positions needing attention${rows.length ? ` <span class="cc-grp-n">${rows.length}</span>` : ''}</div><div class="d2-sub">Only open positions with a counter flip, a breached level or another exit flag; everything else is in the tabs below</div></div></div>`;
-  if (!rows.length) return `<div class="d2-panel" style="margin-bottom:10px">${head}<div class="d2-edge-foot" style="border:0">✅ No open position has a counter flip, a level breach or an exit alert</div></div>`;
-  const body = rows.map(r => {
-    const open = ccOpenOf(r.symbol);
-    return `<tr><td><b class="stk">${dhEsc(r.symbol)}</b>${ccInBan(r.symbol) ? '<br>' + ccBanChip(true) : ''}</td><td class="ctr">${ccStCell(r)}</td><td class="ctr">${ccHaCell(r)}</td><td>${open ? `<b>${dhEsc(open)}</b>` : ccDash}</td><td>${r.acts.map((x, i) => `<div${i ? ' style="color:var(--text-muted);font-size:11px"' : ''}><b${i ? ' style="font-weight:500"' : ''}>${dhEsc(x.t)}</b></div>`).join('')}</td></tr>`;
-  }).join('');
-  return `<div class="d2-panel" style="margin-bottom:10px">${head}<div class="p2-scroll"><table class="p2-table a2-t cc-fixed"><thead><tr><th style="width:190px">Stock</th><th class="ctr" style="width:96px">Supertrend</th><th class="ctr" style="width:118px">HA</th><th style="width:150px">Open positions</th><th>Action</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
-}
 function ccOptionsView(d) {
   const S = d.stocks || [];
   const legs = S.flatMap(s => (s.legs || []).map(l => ({ ...l, stock: s })));
@@ -11125,7 +11097,7 @@ function ccOptionsView(d) {
   const sigT = ccTbl('signals', {
     title: 'Signals', hint: 'Act now first (most recent flip on top). Click a row for spot, RSI, lot size, expiry and strikes. BPS = bull put spread.',
     rows: S.filter(s => s.status !== 'NO_DATA'), search: s => s.symbol, empty: 'No stock data.', sort: [0, 1],
-    rowCls: s => (s.status === 'HOLD' ? 'cc-dim' : 'cc-act'), rowKey: s => s.symbol, detail: s => ccSigDetail(s, d), group: ccGroupOf, groups: ccSigGroups,
+    rowCls: s => (s.status === 'HOLD' ? 'cc-dim' : 'cc-act'), rowKey: s => s.symbol, detail: s => ccSigDetail(s, d),
     filters: ccSigFilters((d.rules || {}).rsi_override !== false),
     cols: ccSigCols(d),
   });
@@ -11134,7 +11106,7 @@ function ccOptionsView(d) {
   const legT = ccTbl('legs', {
     title: 'Open positions', hint: 'One row per trade. P&L = the whole trade including the hedge, with the share of the short option premium already earned underneath (profit exit at 60%). Events = the nearest results, ex-dividend or market date; red = inside the 15-day close window before this trade expires, * = estimated. Book profit at ' + (R0.profit_exit_decay_pct ?? 60) + '%; negative = losing. Click a row for its legs. BPS = bull put spread.',
     rows: trades, search: t => t.symbol, empty: 'No open option legs from the ND positions call.', sort: [-1, 1], defKey: t => t.prio,
-    rowKey: t => t.key, detail: ccTradeDetail, group: t => t.needs ? 'act' : 'ok', groups: ccTradeGroups, filters: ccTradeFilters, cols: ccTradeCols(), fixed: true,
+    rowKey: t => t.key, detail: ccTradeDetail, filters: ccTradeFilters, cols: ccTradeCols(), fixed: true,
   });
 
   const R = d.rules || {};
@@ -11155,7 +11127,7 @@ function ccOptionsView(d) {
   const foot = `<div class="d2-edge-foot" style="border:0">Market data ${dhFmtDate(d.market_data_date)} · deltas are estimates (Black-Scholes from the chain’s IV, no dividends) · option chains loaded: ${Object.keys(d.chains_loaded || {}).join(', ') || 'none'}.${other}</div>`;
   const bar = ccTopBar(window._ccSegs || [], trades.length, nAct);
   const allStocks = `<details class="cc-allstocks" style="margin-top:12px"><summary style="cursor:pointer;font-size:12.5px;color:var(--text-secondary)">All stocks (${CC_T.signals.def.rows.length}): trend, flip, open legs, events</summary>${sigT}</details>`;
-  return ccStrikeBanner(d) + ccBookCheck(d) + kpis + bar + `<div id="cc-ov-alerts" class="a2-view">${alertsT}</div><div id="cc-ov-legs" class="a2-view">${legT}${allStocks}</div><div id="cc-ov-rules" class="a2-view">${rulesPanel}${foot}</div>`;
+  return ccStrikeBanner(d) + kpis + bar + `<div id="cc-ov-alerts" class="a2-view">${alertsT}</div><div id="cc-ov-legs" class="a2-view">${legT}${allStocks}</div><div id="cc-ov-rules" class="a2-view">${rulesPanel}${foot}</div>`;
 }
 
 function ccSharesView(d) {
@@ -11280,7 +11252,7 @@ function ccZerodhaView(d) {
   const sigT = ccTbl('zsignals', {
     title: 'Signals', hint: 'Act now first (most recent flip on top). Click a row for spot, RSI, lot size and expiry. BPS = bull put spread. Strikes and premiums are not shown: pick the 0.10-delta strike in your broker app.',
     rows: S, search: s => s.symbol, empty: 'No stock data.', sort: [0, 1],
-    rowKey: s => s.symbol, detail: s => ccSigDetail(s, d), group: ccGroupOf, groups: ccSigGroups,
+    rowKey: s => s.symbol, detail: s => ccSigDetail(s, d),
     filters: ccSigFilters(true),
     cols: ccSigCols(d),
   });
@@ -11290,7 +11262,7 @@ function ccZerodhaView(d) {
   const legT = ccTbl('zlegs', {
     title: 'Open positions', hint: 'One row per trade, from the ' + who + ' positions' + (di ? ' (keyed from the ICICIdirect positions screen)' : ' call') + ' (expiries from ' + dhFmtDate((d.positions || {}).track_from) + ' onwards). P&L = the whole trade including the hedge, with the share of the short option premium already earned underneath (profit exit at 60%). Events = the nearest results, ex-dividend or market date; red = inside the 15-day close window before this trade expires, * = estimated. Book profit at ' + (R.profit_exit_decay_pct ?? 60) + '%; negative = losing. Click a row for its legs. BPS = bull put spread.',
     rows: trades, search: t => t.symbol, empty: `No open option legs with an expiry from ${dhFmtDate((d.positions || {}).track_from)} onwards in the ${who} positions.`, sort: [-1, 1], defKey: t => t.prio,
-    rowKey: t => t.key, detail: ccTradeDetail, group: t => t.needs ? 'act' : 'ok', groups: ccTradeGroups, filters: ccTradeFilters, cols: ccTradeCols(), fixed: true,
+    rowKey: t => t.key, detail: ccTradeDetail, filters: ccTradeFilters, cols: ccTradeCols(), fixed: true,
   });
   const rulesPanel = a2Panel('Option rules', 'Edit ' + dir + '/data/cc_config.json to change; shown here as applied',
     a2Rows((R.rsi_override === false || !di ? [
@@ -11312,7 +11284,7 @@ function ccZerodhaView(d) {
   const foot = `<div class="d2-edge-foot" style="border:0">Market data ${dhFmtDate(d.market_data_date)} · no option quotes are pulled, so strikes and premiums for new trades are not shown · positions fetched ${(d.positions || {}).fetched_at ? dhFmtDate(String(d.positions.fetched_at).slice(0, 10)) : (di ? 'never (upload not connected yet)' : 'never (run /refresh-zerodha)')}.</div>`;
   const bar = ccTopBar(window._ccSegs || [], trades.length, nAct);
   const allStocks = `<details class="cc-allstocks" style="margin-top:12px"><summary style="cursor:pointer;font-size:12.5px;color:var(--text-secondary)">All stocks (${S.length}): trend, flip, open legs, events</summary>${sigT}</details>`;
-  return ccStrikeBanner(d) + ccBookCheck(d) + kpis + bar + `<div id="cc-ov-alerts" class="a2-view">${alertsT}</div><div id="cc-ov-legs" class="a2-view">${legT}${allStocks}</div><div id="cc-ov-rules" class="a2-view">${rulesPanel}${foot}</div>`;
+  return ccStrikeBanner(d) + kpis + bar + `<div id="cc-ov-alerts" class="a2-view">${alertsT}</div><div id="cc-ov-legs" class="a2-view">${legT}${allStocks}</div><div id="cc-ov-rules" class="a2-view">${rulesPanel}${foot}</div>`;
 }
 
 function ccRender(d) {
