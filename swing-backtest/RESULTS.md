@@ -319,3 +319,17 @@ Entering one day later changes nothing (put 12% tail 21.5%). To match the ordina
 | Flat 1.0% | 32.0% | -21.9% | 1.84 | 1.46 | Rs8.1 Cr |
 
 Reading: the Rs5k ladder sits on the same return-per-drawdown frontier (1.8) as the Rs20L live ladder, at 2.5x the money; the Rs1k ladder under-deploys at Rs50L; higher rungs buy CAGR with drawdown (Rs10k: +3.8 CAGR points for -6.5 points of drawdown). Survivorship bias, no tax.
+
+## Option structure driven by a Supertrend on Heikin-Ashi candles (2026-11-30, user question)
+`ha_supertrend_study.py`: 216 F&O stocks, 6 years, bull put spread on green / call on red, 30 days to expiry, up to 20 days held, 0.15% cost, Black-Scholes proxy (1.1x realised volatility; the absolute P&L is negative because the proxy has no volatility premium, so read the difference).
+
+| | Normal Supertrend (live) | Supertrend on Heikin-Ashi |
+|---|---|---|
+| Flips per stock per year | 6.7 | 4.6 |
+| Median run | 28 days | 39 days |
+| Structures | 8,223 | 5,670 |
+| Average P&L per structure | -0.39% of price | -0.38% |
+| Win rate | 63% | 69% |
+| Short strike touched | 22% | 27% |
+
+Reading: the HA Supertrend is a slower Supertrend (fewer flips, later exits, more strike touches) with the same edge per structure, so the live rule keeps NORMAL candles. A TradingView chart set to Heikin-Ashi draws the Supertrend on HA candles (SHRIRAMFIN 27 Nov: line 897.8 there, 910.8 on normal candles in this repo): switch the chart to regular candles to compare. Related tests (same day): HA colour flips about 64 times a year; HA red within 2% of the Supertrend line makes a flip within 10 days 63% likely (29% with HA green); selling a 0.1-delta call on that signal lost about 0.2% of price per trade.
