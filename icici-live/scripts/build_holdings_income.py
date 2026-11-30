@@ -49,8 +49,11 @@ def main():
     target, refresh_days = cfg.get("target_annual_dividend_rs", 3000000), cfg.get("holdings_refresh_days", 14)
     cache = load(DATA / "holdings_dividends.json", {})
     today = datetime.now(IST).date()
+    excluded = set(cfg.get("excluded_holdings", []))          # not part of the DI dividend portfolio (user, 2026-11-30)
     rows = []
     for r in h["rows"]:
+        if r["symbol"] in excluded:
+            continue
         sym, qty, avg, cmp_ = r["symbol"], r["qty"], r["avg"], r["cmp"]
         s = sig.get(sym)
         price, src = (s["price"], "market") if s and s.get("price") else (cmp_, "paste")
