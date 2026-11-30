@@ -826,6 +826,10 @@ tbody tr:hover { filter: brightness(0.97); }
 #cc-root .p2-table.cc-fixed { table-layout:fixed; }
 #cc-root .p2-table th.ctr, #cc-root .p2-table td.ctr { text-align:center; font-family:inherit; }
 .cc-fl-n { font-size:10px; font-weight:700; color:var(--amber); margin-left:2px; }
+.cc-hapop { position:fixed; z-index:9999; display:none; pointer-events:none; background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 28px rgba(0,0,0,.45); padding:10px 12px 8px; }
+.cc-hapop .hd { display:flex; gap:10px; align-items:baseline; font-size:12px; margin-bottom:4px; }
+.cc-hapop .hd b { font-size:14px; }
+.cc-hapop svg { display:block; }
 .cc-lv { display:inline-block; margin-top:3px; font-size:10px; font-weight:600; border-radius:8px; padding:1px 6px; background:var(--amber-soft, rgba(255,176,32,.16)); color:var(--amber); white-space:nowrap; }
 .cc-stk-note{}
 #cc-root td b:not(.stk), #cc-root td strong { font-weight:inherit; }
@@ -9620,15 +9624,15 @@ const d2ReentryRule = () => WS.id === 'zerodha' ? 're-enter only when the Supert
 // Order status + cross-check, read from the committed snapshots (a browser cannot call the Dhan MCP)
 function dhCopy() { return (WORKSPACES[WS.id] || {}).copy || {}; }
 function dhExtras(force) {
-  const wsCfg = WORKSPACES[WS.id] || {}, DH_ORD_URL = wsCfg.ordersUrl, DH_XC_URL = wsCfg.crosscheckUrl, DH_GD_URL = wsCfg.guardUrl;
+  const wsCfg = WORKSPACES[WS.id] || {}, DH_ORD_URL = wsCfg.ordersUrl, DH_XC_URL = wsCfg.crosscheckUrl, DH_GD_URL = wsCfg.guardUrl, DH_CH_URL = ccUrlFor(WS.id).replace('covered_call_signals.json', 'data/ha_chart_asof.json');
   window._dhXs = window._dhXs || {};
   if (!force && window._dhXs[WS.id]) return window._dhXs[WS.id];
   const get = u => u ? fetch(u + '?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
-  window._dhXs[WS.id] = Promise.all([get(DH_ORD_URL), get(DH_XC_URL), get(DH_GD_URL)]).then(([o, x, gd]) => {
+  window._dhXs[WS.id] = Promise.all([get(DH_ORD_URL), get(DH_XC_URL), get(DH_GD_URL), get(DH_CH_URL)]).then(([o, x, gd, ch]) => {
     const orders = (o && o.orders) || [], amo = {}, blocked = {};
     orders.filter(r => r.status === 'PENDING' && r.amo !== false).forEach(r => { const k = r.symbol + '|' + r.side; amo[k] = (amo[k] || 0) + (r.qty || 0); });
     ((x && x.results) || []).filter(r => !r.ok).forEach(r => { blocked[r.symbol] = (r.reasons || []).join('; '); });
-    return { orders, amo, blocked, fetchedAt: o && o.fetched_at, hasOrders: !!o, guard: gd };
+    return { orders, amo, blocked, fetchedAt: o && o.fetched_at, hasOrders: !!o, guard: gd, chartAsOf: ch && ch.as_of, hasChartMeta: !!DH_CH_URL };
   });
   return window._dhXs[WS.id];
 }
@@ -9726,11 +9730,19 @@ function wsPaintFresh() {
     el.style.border = 'none'; el.style.padding = '0'; el.style.background = 'transparent'; el.style.color = ''; el.style.whiteSpace = 'normal'; });
 }
 setInterval(() => { try { wsPaintFresh(); } catch (e) {} }, 60000);
+// Heikin-Ashi hover-chart data (data/ha_chart_asof.json, written by each engine with the chart): after 5 pm IST on a weekday it must hold today's session, otherwise the last weekday's (user, 2026-11-30).
+// Exchange holidays are not known here (same limit as the other stale checks).
+function ccChartAlert(asOf) {
+  const now = dhNowIst(), need = (![0, 6].includes(now.dow) && now.mins >= 17 * 60) ? now.iso : dhPrevWeekday(now.iso);
+  if (asOf && asOf >= need) return null;
+  return { sev: 'warn', title: 'Heikin-Ashi chart data not updated', text: asOf ? `It is from ${dhFmtDate(asOf)} but should hold ${dhFmtDate(need)}'s close (due by 5 pm IST).` : 'The chart file has not been built yet.' };
+}
 function dhStaleAlerts(d, ex) {
   const now = dhNowIst(), out = [], exp = dhExpectedSession(now), md = d.meta.marketDate;
   const fmt = iso => dhFmtDate(iso);
   if (md && md < exp) out.push({ sev: 'warn', title: 'Signals are out of date', text: `The data is from ${fmt(md)}, but the market has closed since (${fmt(exp)}).` });
   { const f = wsFresh(d.meta); if (f.stale) out.push({ sev: 'warn', title: 'Refresh overdue: the market is open', text: f.text + '. Prices, positions and strike alerts may be out of date.' }); }
+  if (ex && ex.hasChartMeta) { const ca = ccChartAlert(ex.chartAsOf); if (ca) out.push(ca); }   // ex is null until the extra files have loaded
   const hf = d.meta.fetchedAt ? String(d.meta.fetchedAt).slice(0, 10) : null;
   if (hf && hf < exp) out.push({ sev: 'warn', title: 'Holdings not pulled since ' + fmt(hf), text: 'Quantities, average costs and P&L may be wrong.' });
   // Orders that should have executed at a session open since they were placed, with no refresh after that open
@@ -10303,7 +10315,8 @@ function diRender(d) {
   if (S.some(s => /\.BO$/.test(s.yahoo_symbol || ''))) notes.push(`${S.filter(s => /\.BO$/.test(s.yahoo_symbol || '')).map(s => s.symbol).join(', ')}: priced from BSE (no NSE price on Yahoo)`);
   if ((d.failed || []).length) notes.push('no data: ' + d.failed.join(', '));
   const foot = `<div class="d2-edge-foot" style="border:0">Signal rule: today's close is the lowest close of the last ${R.window_sessions || 252} sessions (unadjusted prices), at most one ₹${diNum(tier, 0)} buy per stock per ${R.cooldown_days || 7} days. Source: Yahoo Finance (daily bars and dividend history)${notes.length ? ' · ' + dhEsc(notes.join(' · ')) : ''}. Holdings and tradebook uploads are not connected yet, so positions and the weekly cooldown are not tracked automatically.</div>`;
-  root.innerHTML = diHoldingsBlock(window._diH) + banner + kpis + tbl + cal + foot;
+  root.innerHTML = '<div id="di-chart-alert"></div>' + diHoldingsBlock(window._diH) + banner + kpis + tbl + cal + foot;
+  fetch('icici-live/data/ha_chart_asof.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { const a = ccChartAlert(j && j.as_of), el = document.getElementById('di-chart-alert'); if (el && a) el.innerHTML = `<div class="dh-stale" role="alert" style="padding:8px 14px;margin-bottom:10px;font-size:12.5px"><b>⚠ ${dhEsc(a.title)}</b> <span style="color:var(--text-secondary)">${dhEsc(a.text)} Run <code>/refresh-icici</code> after the close.</span></div>`; });
   if (CC_T.di_hold) ccTblApply('di_hold');
   ccTblApply('di_uni');
 }
@@ -10739,6 +10752,59 @@ function ccCrispAction(r) {
   }
 }
 
+
+// Heikin-Ashi hover chart (user, 2026-11-30): hover a stock symbol on any options table to see its last year (end of day) of Heikin-Ashi candles, the Supertrend(10,3) line on normal candles and the immediate HA resistance / support.
+// Data: <broker>-live/data/ha_chart.json (written by that broker's compute_covered_call.py), fetched once per workspace on the first hover.
+window._ccChartData = window._ccChartData || {};
+function ccChartLoad(id) {
+  if (window._ccChartData[id]) return window._ccChartData[id];
+  const url = ccUrlFor(id).replace('covered_call_signals.json', 'data/ha_chart.json');
+  window._ccChartData[id] = url ? fetch(url + '?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
+  return window._ccChartData[id];
+}
+function ccChartSvg(sym, b) {
+  const W = 700, H = 300, ml = 8, mr = 56, mt = 8, mb = 20, n = b.t.length, h = (window._ccHa || {})[sym] || {};
+  const lv = [h.res, h.sup].filter(v => v != null), vals = b.h.concat(b.l, b.s.filter(v => v != null), lv), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.04;
+  const y = v => mt + (H - mt - mb) * (1 - (v - (lo - pad)) / ((hi + pad) - (lo - pad))), step = (W - ml - mr) / n, x = i => ml + step * (i + 0.5), bw = Math.max(1, step * 0.72);
+  const G = 'var(--green)', R = 'var(--red)', M = 'var(--text-muted)';
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, yy = y(v); g += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="var(--border)" stroke-width="0.5"/><text x="${W - mr + 4}" y="${yy + 3}" font-size="10" fill="${M}">${v >= 1000 ? v.toFixed(0) : v.toFixed(1)}</text>`; }
+  let pm = null;
+  for (let i = 0; i < n; i++) { const m = Math.floor(b.t[i] / 100) % 100; if (m !== pm) { if (pm !== null) g += `<text x="${x(i)}" y="${H - 6}" font-size="10" fill="${M}" text-anchor="middle">${['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m]}</text>`; pm = m; } }
+  for (let i = 0; i < n; i++) {
+    const up = b.c[i] > b.o[i], col = up ? G : R, top = y(Math.max(b.o[i], b.c[i])), bot = y(Math.min(b.o[i], b.c[i]));
+    g += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(b.h[i])}" y2="${y(b.l[i])}" stroke="${col}" stroke-width="1"/><rect x="${x(i) - bw / 2}" y="${top}" width="${bw}" height="${Math.max(1, bot - top)}" fill="${col}"/>`;
+  }
+  let seg = '', cur = null;                                                                  // Supertrend line, one polyline per colour run
+  const flush = () => { if (seg) g += `<polyline points="${seg.trim()}" fill="none" stroke="${cur === 'g' ? G : R}" stroke-width="1.6" opacity=".9"/>`; seg = ''; };
+  for (let i = 0; i < n; i++) { if (b.s[i] == null) continue; if (b.d[i] !== cur) { const prev = seg.trim().split(' ').pop(); flush(); cur = b.d[i]; if (prev) seg = prev + ' '; } seg += `${x(i)},${y(b.s[i])} `; }
+  flush();
+  [[h.res, 'R', R], [h.sup, 'S', G]].forEach(([v, t, c]) => { if (v == null) return; g += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1" stroke-dasharray="5 4"/><text x="${W - mr + 4}" y="${y(v) + 3}" font-size="10" font-weight="700" fill="${c}">${t} ${v}</text>`; });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+}
+(function ccChartInit() {
+  let pop = null, timer = null, shown = null;
+  const el = () => pop || (pop = Object.assign(document.body.appendChild(document.createElement('div')), { className: 'cc-hapop' }));
+  const hide = () => { clearTimeout(timer); shown = null; if (pop) pop.style.display = 'none'; };
+  document.addEventListener('mouseover', e => {
+    const t = e.target && e.target.closest ? e.target.closest('b.stk') : null;
+    if (!t || !t.closest('[id^="cc-tb-"]')) return;
+    const sym = t.textContent.trim(), id = WS.id; if (shown === sym) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => ccChartLoad(id).then(j => {
+      const b = j && j.bars && j.bars[sym]; if (!b || !t.isConnected) return;
+      if (b.i != null) b.t = j.t.slice(b.i, b.i + b.o.length);   // dates are stored once for all stocks
+      const h = (window._ccHa || {})[sym] || {}, st = b.d[b.d.length - 1] === 'g' ? 'green' : 'red', p = el();
+      p.innerHTML = `<div class="hd"><b>${dhEsc(sym)}</b><span>Heikin-Ashi daily · last ${b.t.length} sessions</span><span style="color:var(--${h.c === 'green' ? 'green' : 'red'})">HA ${h.c || ''}</span><span style="color:var(--${st === 'green' ? 'green' : 'red'})">Supertrend ${st}</span><span style="color:var(--text-muted)">end of day, as of ${String(b.t[b.t.length - 1]).replace(/(\d\d)(\d\d)(\d\d)/, '20$1-$2-$3')}</span></div>` + ccChartSvg(sym, b);
+      p.style.display = 'block'; shown = sym;
+      const r = t.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
+      p.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.right + 12)) + 'px';
+      p.style.top = Math.max(8, Math.min(window.innerHeight - ph - 8, r.top - 20)) + 'px';
+    }), 180);
+  });
+  document.addEventListener('mouseout', e => { const t = e.target && e.target.closest ? e.target.closest('b.stk') : null; if (t) hide(); });
+  document.addEventListener('scroll', hide, true);
+})();
 // BPS / CS columns (user, 2026-11-30): 'Yes' or blank from the open positions, no strikes. Stock rows read window._ccOF (built in ccActionsBox), trade rows (Open positions) read their own legs.
 const ccOF = r => r.shorts_n != null ? { ps: r.type === 'PE' && r.shorts_n > 0, cs: r.type === 'CE' && r.shorts_n > 0, psPnl: r.type === 'PE' ? r.shortPnl : 0, csPnl: r.type === 'CE' ? r.shortPnl : 0, hedged: r.type !== 'PE' || !/^Short put/.test(r.label) } : ((window._ccOF || {})[r.symbol] || {});
 const ccYes = (on, tip) => on ? `<b title="${dhEsc(tip)}">Yes</b>` : '';

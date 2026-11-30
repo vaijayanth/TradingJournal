@@ -74,6 +74,10 @@ def alerts(now):
         out.append(f"signals are from {sig['market_data_date']} but the market has closed since ({expected})")
     if hold and hold.get("fetched_at") and date.fromisoformat(hold["fetched_at"][:10]) < expected:
         out.append(f"holdings were last pulled {hold['fetched_at'][:10]} (quantities and P&L may be wrong)")
+    cao = load("data/ha_chart_asof.json")
+    need = today if (today.weekday() < 5 and mins >= 17 * 60) else prev_weekday(today)
+    if not cao or not cao.get("as_of") or date.fromisoformat(cao["as_of"]) < need:
+        out.append(f"the Heikin-Ashi hover-chart data is {'from ' + cao['as_of'] if cao and cao.get('as_of') else 'not built yet'} but should hold {need}'s close (due by 5 pm IST): run /refresh-zerodha after 15:45 IST")
     return out
 
 

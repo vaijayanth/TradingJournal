@@ -91,6 +91,10 @@ def alerts(now):
                 out.append(f"{k} after-market orders placed {placed} have probably executed at today's open; the Dhan tradebook is today-only, so /refresh-dhan must run TODAY or the fills are not recorded")
             else:
                 out.append(f"{k} orders placed {placed} filled at the {n} open and were NOT recorded (the tradebook only covers the current day); rebuild dh252 fills from a Global Transaction Report and ask the user for investment-share buy/sell dates and prices")
+    cao = load("data/ha_chart_asof.json")
+    need = today if (today.weekday() < 5 and mins >= 17 * 60) else prev_weekday(today)
+    if not cao or not cao.get("as_of") or date.fromisoformat(cao["as_of"]) < need:
+        out.append(f"the Heikin-Ashi hover-chart data is {'from ' + cao['as_of'] if cao and cao.get('as_of') else 'not built yet'} but should hold {need}'s close (due by 5 pm IST): run /refresh-dhan after 15:45 IST")
     return out
 
 

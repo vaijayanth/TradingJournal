@@ -150,6 +150,46 @@ def _res_lvl(r):
     return r["res"] if r.get("res") and r["res"] > (r.get("price") or 0) else r["high5"]   # a resistance the price already broke is no level to sell above: fall back to the 5-day high
 
 
+def _ha_chart(op, hi, lo, cl, hc, ho, idx, keep=252):
+    """Last `keep` sessions (1 year, end of day) of Heikin-Ashi candles plus the Supertrend(10,3) line on NORMAL candles, for the hover chart on the Options page (user, 2026-11-30).
+    HA high / low = max / min of the real high / low and the HA open / close. Compact arrays, prices to 2 decimals, `t` = yymmdd, `d` = one letter per bar for the Supertrend colour (g / r). Information only."""
+    n = len(cl)
+    tr = [hi[0] - lo[0]] + [max(hi[i] - lo[i], abs(hi[i] - cl[i - 1]), abs(lo[i] - cl[i - 1])) for i in range(1, n)]
+    atr = [tr[0]]
+    for i in range(1, n):
+        atr.append(atr[-1] * 0.9 + tr[i] * 0.1)
+    ub = [(hi[i] + lo[i]) / 2 + 3 * atr[i] for i in range(n)]
+    lb = [(hi[i] + lo[i]) / 2 - 3 * atr[i] for i in range(n)]
+    fu, fl, dr, line = ub[:], lb[:], [1] * n, [None] * n
+    for i in range(1, n):
+        fu[i] = ub[i] if (ub[i] < fu[i - 1] or cl[i - 1] > fu[i - 1]) else fu[i - 1]
+        fl[i] = lb[i] if (lb[i] > fl[i - 1] or cl[i - 1] < fl[i - 1]) else fl[i - 1]
+        dr[i] = (-1 if cl[i] < fl[i] else 1) if dr[i - 1] == 1 else (1 if cl[i] > fu[i] else -1)
+        line[i] = fl[i] if dr[i] == 1 else fu[i]
+    k = min(n, keep); a = n - k
+    r2 = lambda v: round(float(v)) if v >= 1000 else round(float(v), 1) if v >= 100 else round(float(v), 2)   # chart precision: whole rupees above 1,000, one decimal above 100
+    return {"t": [int(idx[i].strftime("%y%m%d")) for i in range(a, n)], "o": [r2(ho[i]) for i in range(a, n)], "c": [r2(hc[i]) for i in range(a, n)],
+            "h": [r2(max(hi[i], ho[i], hc[i])) for i in range(a, n)], "l": [r2(min(lo[i], ho[i], hc[i])) for i in range(a, n)],
+            "s": [None if line[i] is None else r2(line[i]) for i in range(a, n)], "d": "".join("g" if dr[i] == 1 else "r" for i in range(a, n))}
+
+
+def _ha_chart_pack(chart):
+    """Compact the hover-chart data (user, 2026-11-30: 'compact it'): one shared date list `t` and per stock only the index `i` of its first bar into it (a stock whose dates are not a consecutive
+    slice of the shared list keeps its own `t`); no timestamp, `as_of` = last bar date, so the file only changes when a new session closes (one commit per trading day)."""
+    shared = sorted({d for v in chart.values() for d in v["t"]})
+    pos = {d: i for i, d in enumerate(shared)}
+    bars = {}
+    for s, v in chart.items():
+        i = pos[v["t"][0]]
+        b = {k: v[k] for k in ("o", "h", "l", "c", "s", "d")}
+        if shared[i:i + len(v["t"])] == v["t"]:
+            b["i"] = i
+        else:
+            b["t"] = v["t"]
+        bars[s] = b
+    return {"as_of": shared[-1] if shared else None, "t": shared, "bars": bars}
+
+
 def _ha_state(symbols, data_dir, ttl_minutes=30):
     """Heikin-Ashi daily state per stock (user, 2026-11-30): colour of the last completed HA candle, how many days it has lasted, tomorrow's HA open (known today: the candle turns the other
     colour if the day's average price ends past it), the 5-day high / low (the immediate pivot) and the price. HA close = (O+H+L+C)/4, HA open = (previous HA open + previous HA close)/2.
@@ -173,7 +213,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
     except Exception:  # noqa: BLE001
         return rows
     t_ist = datetime.now(timezone(timedelta(hours=5, minutes=30)))
-    out = {}
+    out, chart = {}, {}
     for s in symbols:
         try:
             x = df[s + ".NS"].dropna(subset=["Close"]) if len(symbols) > 1 else df.dropna(subset=["Close"])
@@ -191,11 +231,17 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
             days = 1
             while days < n and col[n - 1 - days] == col[-1]:
                 days += 1
+            chart[s] = _ha_chart(op, hi, lo, cl, hc, ho, x.index)
             out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
                       "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 2, **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:
+        try:
+            (Path(data_dir) / "ha_chart.json").write_text(json.dumps(_ha_chart_pack(chart), separators=(",", ":")), encoding="utf-8")
+            (Path(data_dir) / "ha_chart_asof.json").write_text(json.dumps({"as_of": max(r["bar"] for r in out.values())}), encoding="utf-8")   # tiny file for the dashboard alert (chart not updated by 5 pm IST)
+        except Exception:  # noqa: BLE001
+            pass
         try:
             cache.write_text(json.dumps({"fetched_at": now.isoformat(timespec="seconds"), "rows": out}, separators=(",", ":")), encoding="utf-8")
         except Exception:  # noqa: BLE001
