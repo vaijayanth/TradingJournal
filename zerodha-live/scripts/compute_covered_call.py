@@ -108,6 +108,86 @@ def _st_distances(symbols, data_dir, ttl_minutes=30, flips=None):
     return rows
 
 
+def _ha_state(symbols, data_dir, ttl_minutes=30):
+    """Heikin-Ashi daily state per stock (user, 2026-11-30): colour of the last completed HA candle, how many days it has lasted, tomorrow's HA open (known today: the candle turns the other
+    colour if the day's average price ends past it), the 5-day high / low (the immediate pivot) and the price. HA close = (O+H+L+C)/4, HA open = (previous HA open + previous HA close)/2.
+    Yahoo daily candles, today's still-forming bar is dropped before 15:45 IST; cached in data/ha_state.json for ttl_minutes. A failure returns the cache; information only."""
+    cache = Path(data_dir) / "ha_state.json"
+    now = datetime.now(timezone.utc)
+    rows = {}
+    try:
+        c0 = json.loads(cache.read_text(encoding="utf-8"))
+        rows = c0.get("rows", {})
+        age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
+        if age <= ttl_minutes and all(s in rows for s in symbols):
+            return rows
+    except Exception:  # noqa: BLE001
+        pass
+    if not symbols:
+        return rows
+    try:
+        import yfinance as yf
+        df = yf.download([s + ".NS" for s in symbols], period="1y", interval="1d", auto_adjust=False, progress=False, group_by="ticker", threads=True)
+    except Exception:  # noqa: BLE001
+        return rows
+    t_ist = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+    out = {}
+    for s in symbols:
+        try:
+            x = df[s + ".NS"].dropna(subset=["Close"]) if len(symbols) > 1 else df.dropna(subset=["Close"])
+            if len(x) and str(x.index[-1].date()) == str(t_ist.date()) and (t_ist.hour, t_ist.minute) < (15, 45):
+                x = x.iloc[:-1]                                   # today's bar is still forming
+            op, hi, lo, cl = (x[k].astype(float).tolist() for k in ("Open", "High", "Low", "Close"))
+            n = len(cl)
+            if n < 30:
+                continue
+            hc = [(op[i] + hi[i] + lo[i] + cl[i]) / 4 for i in range(n)]
+            ho = [(op[0] + cl[0]) / 2]
+            for i in range(1, n):
+                ho.append((ho[i - 1] + hc[i - 1]) / 2)
+            col = ["green" if hc[i] > ho[i] else "red" for i in range(n)]
+            days = 1
+            while days < n and col[n - 1 - days] == col[-1]:
+                days += 1
+            out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
+                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date())}
+        except Exception:  # noqa: BLE001
+            continue
+    if out:
+        try:
+            cache.write_text(json.dumps({"fetched_at": now.isoformat(timespec="seconds"), "rows": out}, separators=(",", ":")), encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+        return out
+    return rows
+
+
+def _ha_alerts(stocks, ha):
+    """Two prompts for the user's DISCRETION (user, 2026-11-30), no rule and no order: (1) `HA red on put spread`: a short put is open and the Heikin-Ashi candle is red, so a call sale above the
+    5-day pivot high is possible; (2) `HA green on call`: a short call is open against a GREEN Supertrend and the Heikin-Ashi candle is green again, so the pullback looks over and the call can be closed."""
+    out = []
+    for s in stocks:
+        r = ha.get(s.get("symbol"))
+        legs = s.get("legs") or []
+        if not r or not legs:
+            continue
+        sym, st = s["symbol"], s.get("colour") or s.get("st_colour")
+        shorts = [l for l in legs if l.get("side") == "SHORT"]
+        puts = [l for l in shorts if l.get("type") == "PE"]
+        calls = [l for l in shorts if l.get("type") == "CE"]
+        if puts and r["colour"] == "red":
+            p = puts[0]
+            out.append({"level": "WARN", "type": "HA red on put spread", "symbol": sym, "expiry": p.get("expiry"), "strike": p.get("strike"), "opt_type": "PE",
+                        "concern": f"Heikin-Ashi is red ({r['days']}d) while a bull put spread is open (Supertrend {st}): pivot high of the last 5 days {r['high5']:g}, price {r['price']:g}; the candle turns green if tomorrow's average price is above {r['next_open']:g} (bar {r['bar']})",
+                        "action": f"Your call: sell a call above the pivot high {r['high5']:g}, or hold the put spread", "text": f"{sym}: Heikin-Ashi red {r['days']}d with a put spread open"})
+        if calls and r["colour"] == "green" and st == "green":
+            c0 = calls[0]
+            out.append({"level": "WARN", "type": "HA green on call", "symbol": sym, "expiry": c0.get("expiry"), "strike": c0.get("strike"), "opt_type": "CE",
+                        "concern": f"Heikin-Ashi is green again ({r['days']}d) while a call is sold against a green Supertrend: the pullback looks over (price {r['price']:g}, pivot high {r['high5']:g}; the candle turns red if tomorrow's average price is below {r['next_open']:g}, bar {r['bar']})",
+                        "action": "Consider closing the call", "text": f"{sym}: Heikin-Ashi green {r['days']}d with a call sold against a green Supertrend"})
+    return out
+
+
 def _near_flip_alerts(stocks, edge_pct):
     """WARN `Near flip` for a stock with open option legs whose Supertrend is within edge_pct of flipping: a feed difference of a few points could already change the colour."""
     out = []
@@ -484,6 +564,12 @@ def main():
     except Exception:  # noqa: BLE001
         pass
     alerts.extend(_near_flip_alerts(stocks, rules.get("near_flip_pct", 1.5)))
+    _ha = _ha_state(sorted({s_["symbol"] for s_ in stocks if s_.get("legs") and s_.get("symbol")}), DATA)   # Heikin-Ashi prompts (user, 2026-11-30)
+    for s_ in stocks:
+        r_ = _ha.get(s_.get("symbol"))
+        if r_ and s_.get("legs"):
+            s_["ha_colour"], s_["ha_days"], s_["ha_next_open"], s_["ha_high5"] = r_["colour"], r_["days"], r_["next_open"], r_["high5"]
+    alerts.extend(_ha_alerts(stocks, _ha))
     result = {"generated_at": datetime.now(timezone.utc).isoformat(), "market_data_date": market_date, "live_prices_at": live.get("fetched_at") if live_px else None, "gtt_scan_at": scan.get("fetched_at") if scan_ok else None, "gtt_checked_at": load_json(gf).get("fetched_at") if gtt_active is not None else None, "rules": rules,
               "show_expiries": expiries, "stocks": stocks, "ivp_as_of": ivp_asof, "alerts": alerts, "events_file_at": events.get("generated_at"), "events_missing": events.get("missing", []), "no_data": no_data, "excluded": sorted(excluded),
               "positions": {"fetched_at": pos.get("fetched_at"), "track_from": cfg.get("track_from"), "legs": sum(len(s["legs"]) for s in stocks),

@@ -9899,10 +9899,10 @@ function d2RenderActions(d) {
   };
   const drawCc = cc => {
     const al = cc.alerts || [], rows = (cc.shares || {}).rows || [];
-    const enter = al.filter(a => a.level === 'ENTER'), risk = al.filter(a => ['EXIT', 'FLIP', 'WARN'].includes(a.level)), avg = rows.filter(r => r.avg_status === 'ADD');
+    const enter = al.filter(a => a.level === 'ENTER'), risk = al.filter(a => ['EXIT', 'FLIP', 'WARN'].includes(a.level) && !CC_HA_TYPES.includes(a.type)), haN = al.filter(a => CC_HA_TYPES.includes(a.type)).length, avg = rows.filter(r => r.avg_status === 'ADD');
     const shEnt = (cc.shares || {}).entries || [];
     set('d2-r-opt', enter.length + risk.length ? enter.map(a => chip('', a.symbol, a.text, "d2Go('covcall','options-alerts')")).join('') + risk.map(a => chip('blk', a.symbol + ' ' + a.level.toLowerCase(), a.text, "d2Go('covcall','options-alerts')")).join('') : none('No option actions'));
-    set('d2-r-opt-s', `${enter.length} to open${risk.length ? ' · ' + risk.length + ' exit, flip or warning' : ' · no exit or warning'}`);
+    set('d2-r-opt-s', `${enter.length} to open${risk.length ? ' · ' + risk.length + ' exit, flip or warning' : ' · no exit or warning'}${haN ? ' · ' + haN + ' Heikin-Ashi prompts (Options)' : ''}`);
     Object.assign(window._d2Sum, { opt: enter.length + risk.length, optNote: enter.length + risk.length ? `${enter.length} to open, ${risk.length} to watch` : '' }); d2ActSummary();
     const shx = (cc.shares || {}).exits || [];
     const shDraw = ex => {
@@ -10495,7 +10495,8 @@ const ccTabBar = (id, tabs, extra) => `<div class="dhm-tabs" id="${id}" role="ta
   `<button class="dhm-tab" data-tab="${k}" onclick="${extra}('${k}')">${l}${n == null ? '' : `<span class="dhm-count">${n}</span>`}</button>`).join('') + '</div>';
 
 // Alert type pill: the label is the alert's own type (3× premium, Near strike, Beyond strike, No GTT placed ...), the colour follows its severity
-const CC_TYPE_ORDER = ['Exit', 'F&O ban', 'Near flip', '3× premium', 'Near 3× stop', 'Through hedge', 'Beyond strike', 'Expiry risk', 'Event close', 'Near strike', 'Profit Exit', 'Invalid GTT', 'Invalid stop order', 'No GTT placed', 'No stop placed', 'No hedge', 'Partly hedged', 'Over-hedged', 'Leftover hedge', 'New trade'];
+const CC_HA_TYPES = ['HA red on put spread', 'HA green on call'];   // Heikin-Ashi prompts for the user's discretion (user, 2026-11-30)
+const CC_TYPE_ORDER = ['Exit', 'F&O ban', 'Near flip', 'HA green on call', 'HA red on put spread', '3× premium', 'Near 3× stop', 'Through hedge', 'Beyond strike', 'Expiry risk', 'Event close', 'Near strike', 'Profit Exit', 'Invalid GTT', 'Invalid stop order', 'No GTT placed', 'No stop placed', 'No hedge', 'Partly hedged', 'Over-hedged', 'Leftover hedge', 'New trade'];
 function ccTypePill(a) {
   const m = { EXIT: ['var(--red-soft)', 'var(--red)'], BREACH: ['var(--red)', '#fff'], WARN: ['var(--amber-soft, var(--surface2))', 'var(--amber)'], ENTER: ['rgba(76,134,255,.16)', 'var(--accent)'], PROFIT: ['var(--green-soft)', 'var(--green)'] };
   const [bg, fg] = m[a.level] || ['var(--surface2)', 'var(--text-muted)'];
@@ -10514,6 +10515,8 @@ function ccShortAlert0(r) {
     case 'Beyond strike': x = m(/price ([\d.]+)% past the strike, Rs([\d,]+)/); return [x ? `${x[1]}% in the money · ₹${x[2]}` : 'In the money', 'Roll, close or hold'];
     case 'Through hedge': x = m(/Rs([\d,]+) intrinsic/); return [x ? `Past hedge · max loss ₹${x[1]}` : 'Past hedge', 'Close or roll'];
     case 'Near flip': x = m(/is only ([\d.]+)% from turning (\w+)/); return [x ? `${x[1]}% from turning ${x[2]}` : 'Near a Supertrend flip', 'Watch the close'];
+    case 'HA red on put spread': x = m(/red \((\d+)d\)/); return [x ? `HA red ${x[1]}d · put spread open` : 'HA red · put spread open', 'Your call: sell a call?'];
+    case 'HA green on call': x = m(/green again \((\d+)d\)/); return [x ? `HA green ${x[1]}d · call open vs green trend` : 'HA green · call open vs green trend', 'Consider closing the call'];
     case 'F&O ban': return ['In F&O ban: close only', 'Close the structure'];
     case 'Near strike': x = m(/([\d.]+)% from/); return [x ? `${x[1]}% from strike` : 'Near strike', 'Watch'];
     case 'No hedge': case 'Partly hedged': x = m(/(\d+) of (\d+) qty uncovered/); return [x ? `${x[1]} of ${x[2]} uncovered` : 'Not fully hedged', /shares/i.test(a) ? 'Buy hedge or hold shares' : 'Buy hedge'];
@@ -10565,8 +10568,8 @@ const ccAlertCols = withType => (withType ? [{ h: 'Alert type', v: r => ccTypeOr
 // Exit = close or watch an open leg; Fix = stop / GTT / hedge problems; Entry = new trades (the 5 tiers become a Tier column + filter).
 const CC_EXIT_TYPES = ['Exit', 'F&O ban', 'Near flip', '3× premium', 'Near 3× stop', 'Through hedge', 'Beyond strike', 'Expiry risk', 'Event close', 'Near strike', 'Profit Exit'];
 const CC_FIX_TYPES = ['Invalid GTT', 'Invalid stop order', 'No GTT placed', 'No stop placed', 'No hedge', 'Partly hedged', 'Over-hedged', 'Leftover hedge'];
-const ccKind = t => CC_EXIT_TYPES.includes(t) ? 'exit' : CC_FIX_TYPES.includes(t) ? 'fix' : 'entry';
-const CC_SEG_LABEL = { exit: 'Exit', fix: 'Fix', entry: 'Entry', all: 'All' };
+const ccKind = t => CC_HA_TYPES.includes(t) ? 'ha' : CC_EXIT_TYPES.includes(t) ? 'exit' : CC_FIX_TYPES.includes(t) ? 'fix' : 'entry';   // Heikin-Ashi prompts get their own segment (user, 2026-11-30)
+const CC_SEG_LABEL = { exit: 'Exit', fix: 'Fix', entry: 'Entry', ha: 'Heikin-Ashi', all: 'All' };
 const CC_SEG_KEY = 'tj_cc_seg';
 window._ccSeg = window._ccSeg || null;
 function ccSegShow(k) {
@@ -10655,7 +10658,7 @@ function ccActionsBox(d, pfx, tierRows, showEntry) {
   const all = ccActRows(d, tierRows);
   window._ccSegs = []; window._ccSegN = {};
   if (!all.length) return `<div class="d2-panel"><div class="d2-panel-head"><div><div class="d2-title">Actions</div></div></div><div class="d2-edge-foot" style="border:0">Nothing to act on: no alerts on the open option legs${showEntry ? ' and no entry signals' : ''}.</div></div>`;
-  const segs = ['exit', 'fix'].concat(showEntry ? ['entry', 'all'] : []);
+  const segs = ['exit', 'fix'].concat(showEntry ? ['entry', 'ha', 'all'] : ['ha']);
   const n = k => k === 'all' ? all.length : all.filter(r => r.kind === k).length;
   const first = segs.find(k => k !== 'all' && n(k) > 0);
   let stored = null; try { stored = localStorage.getItem(CC_SEG_KEY); } catch (e) {}
@@ -10671,7 +10674,8 @@ function ccActionsBox(d, pfx, tierRows, showEntry) {
     exit: { title: 'Exit', hint: 'Close or watch an open leg, most urgent first (3× premium, through hedge, beyond strike, colour flipped, expiry or event close, profit exit).', empty: 'Nothing to exit: no open leg has an exit alert.' },
     fix: { title: 'Fix', hint: 'Open positions that are not properly protected: stop or GTT problems, missing or partial hedge, leftover long legs.', empty: 'Nothing to fix: every short has its stop and hedge.' },
     entry: { title: 'Entry', hint: tierIntro, empty: 'No entry signals: no stock has flipped without already having open option legs.' },
-    all: { title: 'All actions', hint: 'Exit first, then Fix, then Entry.', empty: 'None.' },
+    ha: { title: 'Heikin-Ashi prompts', hint: 'For your discretion, no rule: (1) HA red on put spread = a bull put spread is open and the Heikin-Ashi candle is red, so you may sell a call above the 5-day pivot high; (2) HA green on call = a call is sold against a green Supertrend and the HA candle is green again, so the pullback looks over and the call can be closed.', empty: 'No Heikin-Ashi prompts: no put spread has a red HA candle and no call sold against a green Supertrend has a green one.' },
+    all: { title: 'All actions', hint: 'Exit first, then Fix, then Entry, then Heikin-Ashi.', empty: 'None.' },
   };
   const body = segs.map(k => {
     const rs = k === 'all' ? all : all.filter(r => r.kind === k), m = meta[k];
@@ -10679,7 +10683,7 @@ function ccActionsBox(d, pfx, tierRows, showEntry) {
       title: m.title, hint: m.hint, rows: rs, search: r => r.symbol + ' ' + (r.concern || r.text || ''), empty: m.empty, sort: [0, 1],
       rowKey: r => ccIsTier(r) ? r.symbol : null, detail: ccTierDetail,
       filters: k === 'entry' ? entryFilters(rs) : typeFilters(rs),
-      group: k === 'all' ? (r => r.kind) : undefined, groups: k === 'all' ? [{ key: 'exit', label: 'Exit' }, { key: 'fix', label: 'Fix' }, { key: 'entry', label: 'Entry' }] : undefined,
+      group: k === 'all' ? (r => r.kind) : undefined, groups: k === 'all' ? [{ key: 'exit', label: 'Exit' }, { key: 'fix', label: 'Fix' }, { key: 'entry', label: 'Entry' }, { key: 'ha', label: 'Heikin-Ashi' }] : undefined,
       cols: ccActCols() }) + '</div>'; }).join('');
   return body;
 }

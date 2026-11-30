@@ -110,6 +110,9 @@ Run from the repo root of TradingJournal on branch `claude/beautiful-hamilton-fw
 5. **At the end of a good run** (no BLOCK, verify passed) run `python dhan-live/scripts/refresh_delta.py --save`. Never save after a failed or half-done run, so the next one redoes it. `data/last_run.json` is committed with the data.
 6. **When in doubt, run the full step.** If the user says 'full refresh', 'force' or anything was edited by hand since the last run, ignore the delta and run every step. The fingerprints are a heuristic; a missing or unreadable `last_run.json` means a full run.
 
+## Heikin-Ashi prompts (user, 2026-11-30)
+After the options book check After the options book check add one line: the stocks with an `HA red on put spread` prompt (a put spread is open and the Heikin-Ashi candle is red: the user may sell a call above the 5-day pivot high) and the stocks with an `HA green on call` prompt (a call is sold against a green Supertrend and HA is green again: consider closing it), from the engine's alerts (Options page > Heikin-Ashi). Information for the user's discretion only: never suggest a rule change or place anything.
+
 ## Refresh run table (user, 2026-11-23; applies to the start and end of every run, overrides the report order below)
 1. **At the very start**, before any tool call, print ONE table of every step this run will take: `# | Step | What I do | Tool | Status` with every Status = ⏳. Steps for this skill: 1 Prep (git) | 2 Login (Dhan) | 3 Holdings | 4 Fills and order snapshot | 5 Option positions and super orders | 6 Live prices | 7 Rebuild (signals, covered call, guardrails) | 8 Price cross-check and overlay | 9 Scans (options, super orders, tickets, entry tiers) | 10 Insights | 11 Push.
 2. **Run the steps** in that order. A step that fails shows ❌ with the reason and the run stops there (no silent skips); a step with nothing new still gets its line.
