@@ -333,7 +333,8 @@ def main():
     master = load_json(DATA / "nfo_options.json")["symbols"] if (DATA / "nfo_options.json").exists() else {}
     excluded = set(load_json(DATA / "excluded_symbols.json")["symbols"])
     uni = [s for s in load_json(DATA / "fno_universe.json")["symbols"] if s not in excluded]
-    # Expiry shown on each signal: the first monthly expiry at least `expiry_min_days` away (user's book trades the next-month
+    # Expiry shown on each signal: the first monthly expiry at least `expiry_min_days` (15, user 2026-11-30: 'my rule uses both Dec and Jan till 15 Dec') away,
+    # so the December series stays the one shown until 14 Dec and January takes over from 15 Dec (user's book trades the next-month
     # contract: on 9 Nov that is December). Rolls forward by itself; a stock without that expiry listed falls back to its
     # nearest later listed expiry, else its last one.
     mdate = datetime.strptime(market_date, "%Y-%m-%d").date()
