@@ -103,6 +103,53 @@ def _st_distances(symbols, data_dir, ttl_minutes=30):
     return rows
 
 
+def _flip_pivots(hi, lo, hc, ho, col, dates):
+    """Immediate Heikin-Ashi pivots (user, 2026-11-30): ONE resistance and ONE support. At every HA colour flip the run that just ended leaves a swing level: the highest HA high of a green run
+    (resistance) or the lowest HA low of a red run (support). Resistance = the top of the LATEST completed green run, raised to any older flip top within 1% above it and no more than 20 sessions
+    old (a cluster of tops is one line, drawn at its highest); support = the floor of the LATEST completed red run, lowered the same way. Only flips within the last 60 sessions count.
+    Returns (res, res_date, sup, sup_date); a missing side is None. HA high = max(high, HA open, HA close), HA low = min(low, HA open, HA close)."""
+    n = len(col)
+    hh = [max(hi[i], ho[i], hc[i]) for i in range(n)]
+    ll = [min(lo[i], ho[i], hc[i]) for i in range(n)]
+    res, sup, i = [], [], 0
+    while i < n:
+        j = i
+        while j + 1 < n and col[j + 1] == col[i]:
+            j += 1
+        if j + 1 < n and n - 1 - j <= 60:                       # a COMPLETED run (a flip followed it)
+            d, age = str(dates[j + 1])[:10], n - 1 - j
+            if col[i] == "green":
+                res.append((max(hh[i:j + 2]), d, age))
+            else:
+                sup.append((min(ll[i:j + 2]), d, age))
+        i = j + 1
+    r = s = (None, None)
+    if res:
+        lv, d, _ = res[-1]
+        top = max([lv] + [a for a, _, ag in res[:-1] if ag <= 20 and lv <= a <= lv * 1.01])
+        r = (round(top, 2), d)
+    if sup:
+        lv, d, _ = sup[-1]
+        bot = min([lv] + [a for a, _, ag in sup[:-1] if ag <= 20 and lv * 0.99 <= a <= lv])
+        s = (round(bot, 2), d)
+    return r[0], r[1], s[0], s[1]
+
+
+def _pv_txt(r):
+    """Resistance / support wording for the HA prompts (one number each, with the distance from the price)."""
+    out = []
+    px = r.get("price") or 0
+    if r.get("res"):
+        out.append(f"resistance {r['res']:g} ({(r['res'] / px - 1) * 100:+.1f}% from the price, flip {r['res_date']})" + (", price is already through it" if px > r["res"] else "")) if px else None
+    if r.get("sup"):
+        out.append(f"support {r['sup']:g} ({(r['sup'] / px - 1) * 100:+.1f}% from the price, flip {r['sup_date']})" + (", price is already through it" if px < r["sup"] else "")) if px else None
+    return "; ".join(out) or f"5-day high {r['high5']:g}"
+
+
+def _res_lvl(r):
+    return r["res"] if r.get("res") and r["res"] > (r.get("price") or 0) else r["high5"]   # a resistance the price already broke is no level to sell above: fall back to the 5-day high
+
+
 def _ha_state(symbols, data_dir, ttl_minutes=30):
     """Heikin-Ashi daily state per stock (user, 2026-11-30): colour of the last completed HA candle, how many days it has lasted, tomorrow's HA open (known today: the candle turns the other
     colour if the day's average price ends past it), the 5-day high / low (the immediate pivot) and the price. HA close = (O+H+L+C)/4, HA open = (previous HA open + previous HA close)/2.
@@ -114,7 +161,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows for s in symbols):
+        if age <= ttl_minutes and all(s in rows and "pv" in rows[s] for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -145,7 +192,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
             while days < n and col[n - 1 - days] == col[-1]:
                 days += 1
             out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date())}
+                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 1, **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index)))}
         except Exception:  # noqa: BLE001
             continue
     if out:
@@ -173,12 +220,12 @@ def _ha_alerts(stocks, ha):
         if puts and r["colour"] == "red":
             p = puts[0]
             out.append({"level": "WARN", "type": "HA red on put spread", "symbol": sym, "expiry": p.get("expiry"), "strike": p.get("strike"), "opt_type": "PE",
-                        "concern": f"Heikin-Ashi is red ({r['days']}d) while a bull put spread is open (Supertrend {st}): pivot high of the last 5 days {r['high5']:g}, price {r['price']:g}; the candle turns green if tomorrow's average price is above {r['next_open']:g} (bar {r['bar']})",
-                        "action": f"Your call: sell a call above the pivot high {r['high5']:g}, or hold the put spread", "text": f"{sym}: Heikin-Ashi red {r['days']}d with a put spread open"})
+                        "concern": f"Heikin-Ashi is red ({r['days']}d) while a bull put spread is open (Supertrend {st}): {_pv_txt(r)}; price {r['price']:g}; the candle turns green if tomorrow's average price is above {r['next_open']:g} (bar {r['bar']})",
+                        "action": f"Your call: sell a call above {_res_lvl(r):g}, or hold the put spread", "text": f"{sym}: Heikin-Ashi red {r['days']}d with a put spread open"})
         if calls and r["colour"] == "green" and st == "green":
             c0 = calls[0]
             out.append({"level": "WARN", "type": "HA green on call", "symbol": sym, "expiry": c0.get("expiry"), "strike": c0.get("strike"), "opt_type": "CE",
-                        "concern": f"Heikin-Ashi is green again ({r['days']}d) while a call is sold against a green Supertrend: the pullback looks over (price {r['price']:g}, pivot high {r['high5']:g}; the candle turns red if tomorrow's average price is below {r['next_open']:g}, bar {r['bar']})",
+                        "concern": f"Heikin-Ashi is green again ({r['days']}d) while a call is sold against a green Supertrend: the pullback looks over (price {r['price']:g}, {_pv_txt(r)}; the candle turns red if tomorrow's average price is below {r['next_open']:g}, bar {r['bar']})",
                         "action": "Consider closing the call", "text": f"{sym}: Heikin-Ashi green {r['days']}d with a call sold against a green Supertrend"})
     return out
 
@@ -536,6 +583,7 @@ def main():
         r_ = _ha.get(s_.get("symbol"))
         if r_ and s_.get("legs"):
             s_["ha_colour"], s_["ha_days"], s_["ha_next_open"], s_["ha_high5"] = r_["colour"], r_["days"], r_["next_open"], r_["high5"]
+            s_["ha_res"], s_["ha_sup"] = r_.get("res"), r_.get("sup")
     alerts.extend(_ha_alerts(stocks, _ha))
     result = {"generated_at": datetime.now(timezone.utc).isoformat(), "market_data_date": market_date, "live_prices_at": None, "gtt_scan_at": None, "gtt_checked_at": None, "rules": rules,
               "show_expiries": expiries, "stocks": stocks, "ivp_as_of": ivp_asof, "alerts": alerts, "events_file_at": events.get("generated_at"), "events_missing": events.get("missing", []), "no_data": no_data,
