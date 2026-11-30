@@ -10998,6 +10998,7 @@ function ccBookCheck(d) {
     });
     al.filter(a => a.symbol === s.symbol).forEach(a => {
       const sa = ccShortAlert(a);
+      if (CC_HA_TYPES.includes(a.type)) iss.push({ sev: a.type === 'HA green on call' ? 1 : 2, t: (a.type === 'HA green on call' ? '⚠ ' : '👁 ') + sa[0], a: sa[1] });   // Heikin-Ashi prompts for the user's discretion (user, 2026-11-30)
       if (a.type === 'Over-hedged') iss.push({ sev: 1, t: '⚠ over-hedged', a: 'Sell the extra long' });
       if (a.type === 'No hedge' || a.type === 'Partly hedged') iss.push({ sev: 1, t: '⚠ ' + (a.type === 'No hedge' ? 'no hedge' : 'part-hedged') + (a.strike ? ' ' + ccStrike(a.strike) + (a.opt_type || '') : ''), a: 'Hedge or close' });
       else if (hasStops && (a.type === 'No stop placed' || a.type === 'No GTT placed')) iss.push({ sev: 0, t: '❌ no stop' + (a.strike ? ' ' + ccStrike(a.strike) + (a.opt_type || '') : ''), a: sa[1] || 'Place a stop' });
