@@ -7,7 +7,7 @@ Levels
   INFO  : context.
 
 Groups (ids)
-  F  freshness     F1 market data lag, F2 holdings age, F3 signals older than holdings, F4 order snapshot age,
+  F  freshness     F1 market data lag, F6 provisional screens, F2 holdings age, F3 signals older than holdings, F4 order snapshot age,
                    F5 cross-check (independent Yahoo recompute) disagrees with most signals = suspect prices / partial same-day bar
   I  integrity     I1 NaN/inf/None numerics, I2 position rows sane, I3 holdings vs fill ledger (settlement lag vs real drift),
                    I4 a stock in two signal lists, I5 hedge / out-of-scope stock in a signal list, I6 fills sanity, I8 unrecorded split / bonus after your buys,
@@ -120,6 +120,9 @@ def evaluate(ctx, now):
             out.append(f("BLOCK", "F1", f"market data {md} is {lag} sessions behind the last published session ({exp}) - run the refresh"))
         elif lag >= cfg["max_market_lag_warn_days"]:
             out.append(f("WARN", "F1", f"market data {md} is {lag} session behind the last published session ({exp})"))
+    _prov = ctx.get("provisional")   # F6: screens rolled forward from Yahoo bars (set by build_ctx)
+    if _prov:
+        out.append(f("WARN", "F6", f"signals for {_prov.get('to')} are PROVISIONAL (Yahoo bars for {_prov.get('symbols_rolled')} stocks; the backtester's last publish is {_prov.get('from')}). Re-run the refresh after it publishes."))
     hf = to_date(sig.get("holdings_fetched_at") or ctx.get("holdings_fetched_at"))
     if hf is None:
         out.append(f("WARN", "F2", "holdings snapshot has no fetched_at"))
@@ -361,6 +364,13 @@ def load(p, default=None):
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else default
 
 
+def _provisional():
+    try:
+        return (json.load(open(DATA / "cache" / "market_screens_full.json")) or {}).get("provisional")
+    except Exception:
+        return None
+
+
 def build_ctx():
     sig = load(ROOT / "dhan_live_signals.json")
     hs = load(DATA / "holdings_snapshot.json", {"holdings": []})
@@ -370,7 +380,7 @@ def build_ctx():
     inv = set(cc_cfg.get("universe", {}))
     cfg = load(DATA / "guardrails_config.json", {})
     return {
-        "signals": sig, "signals_generated_at": sig.get("generated_at"), "holdings": hs["holdings"], "holdings_fetched_at": hs.get("fetched_at"),
+        "provisional": _provisional(), "signals": sig, "signals_generated_at": sig.get("generated_at"), "holdings": hs["holdings"], "holdings_fetched_at": hs.get("fetched_at"),
         "orders": osn.get("orders", []), "orders_fetched_at": osn.get("fetched_at"), "fills": adjust_fills(log.get("fills", [])), "split_check": load(DATA / "split_check.json"),
         "crosscheck": load(DATA / "signal_crosscheck.json"), "cc": load(ROOT / "covered_call_signals.json"), "config": cfg, "halt": load(DATA / "trading_halt.json", {}),
         "sectors": load(DATA / "equity_sectors.json", {}), "excluded": [], "is_inv_stock": lambda s: s in inv,

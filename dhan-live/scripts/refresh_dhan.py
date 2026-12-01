@@ -66,6 +66,10 @@ def main():
         print("fetching", url)
         urllib.request.urlretrieve(url, tmp / name)
 
+    try:   # roll the screens to the newest session from Yahoo when the backtester has not published it yet (guardrail F6 warns)
+        run([py, SCRIPTS / "provisional_screens.py"])
+    except subprocess.CalledProcessError:
+        print("WARNING: provisional_screens.py failed - using the screens as the backtester published them")
     run([py, SCRIPTS / "dh252_entry_screener.py", "--market-screens", tmp / "market_screens_full.json",
          "--supertrend", tmp / "supertrend_full.json", "--out", tmp / "dh252_entry_signals.json"])
     if not args.skip_closes:
