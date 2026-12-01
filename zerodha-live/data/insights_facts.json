@@ -1,22 +1,22 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-01T20:34:52+05:30",
+ "generated_at": "2026-12-01T22:11:32+05:30",
  "as_of": "2026-11-30",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
-  "signals_total": 16,
+  "signals_total": 13,
   "by_kind": {
    "entry": {
-    "signals": 13,
-    "filled": 8,
+    "signals": 10,
+    "filled": 5,
     "missed": 4,
     "pending": 1,
-    "fill_rate_pct": 66.7,
-    "decided_n": 12,
-    "tier": "weak",
+    "fill_rate_pct": 55.6,
+    "decided_n": 9,
+    "tier": "anecdote",
     "avg_slippage_pct": null,
-    "median_delay_days": 1.5,
+    "median_delay_days": 3.0,
     "missed_symbols": [
      "ENRIN",
      "ICICIGI",
@@ -55,6 +55,15 @@
    }
   },
   "ledger_tail": [
+   {
+    "date": "2026-11-12",
+    "kind": "entry",
+    "symbol": "ENRIN",
+    "side": "BUY",
+    "ref_price": 3037.7,
+    "signal_qty": 6,
+    "outcome": "missed"
+   },
    {
     "date": "2026-11-12",
     "kind": "entry",
@@ -192,48 +201,6 @@
    {
     "date": "2026-11-30",
     "kind": "entry",
-    "symbol": "GODFRYPHLP",
-    "side": "BUY",
-    "ref_price": 1930.0,
-    "signal_qty": 10,
-    "outcome": "filled",
-    "fill_date": "2026-12-01",
-    "fill_price": null,
-    "fill_qty": null,
-    "slip_pct": null,
-    "delay_days": 1
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "entry",
-    "symbol": "HAL",
-    "side": "BUY",
-    "ref_price": 5274.2,
-    "signal_qty": 3,
-    "outcome": "filled",
-    "fill_date": "2026-12-01",
-    "fill_price": null,
-    "fill_qty": null,
-    "slip_pct": null,
-    "delay_days": 1
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "entry",
-    "symbol": "LUPIN",
-    "side": "BUY",
-    "ref_price": 2111.0,
-    "signal_qty": 9,
-    "outcome": "filled",
-    "fill_date": "2026-12-01",
-    "fill_price": null,
-    "fill_qty": null,
-    "slip_pct": null,
-    "delay_days": 1
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "entry",
     "symbol": "SOLARINDS",
     "side": "BUY",
     "ref_price": 20100.0,
@@ -241,8 +208,8 @@
     "outcome": "pending"
    }
   ],
-  "overall_fill_rate_pct": 66.7,
-  "overall_decided_n": 15,
+  "overall_fill_rate_pct": 58.3,
+  "overall_decided_n": 12,
   "note": "Signals come from the git history of the signals file; a fill is a same-side fill within 6 calendar days after the signal date; slippage is positive when the fill was worse than the signal close. AZ has no per-fill ledger, so entry and add-on slippage is not available (exit slippage uses the recorded exit price). A 'missed' signal can also be a fill the ledger never captured (a day the refresh did not run), so check the symbol before calling it an execution miss."
  },
  "bootstrap": {
@@ -263,16 +230,16 @@
   "draws": 10000,
   "flag": "within_normal_range",
   "open_book": {
-   "n": 43,
-   "in_profit_pct": 79.1,
-   "avg_gain_pct": 6.42,
+   "n": 45,
+   "in_profit_pct": 80.0,
+   "avg_gain_pct": 6.1,
    "avg_loss_pct": -2.16
   },
   "note": "Matched comparison removes the young-book bias but still ignores that live trades are early exits only; bootstrap measures sampling noise only."
  },
  "openrisk": {
-  "open_positions": 43,
-  "invested_rs": 1215206.0,
+  "open_positions": 45,
+  "invested_rs": 1359073.0,
   "below_minus6_count": 0,
   "below_minus6_invested_rs": 0.0,
   "below_minus6_share_pct": 0.0,
@@ -299,20 +266,20 @@
     "pl_pct": -2.2
    }
   ],
-  "pnl_if_all_hit_line_rs": -59705,
-  "extra_loss_if_all_hit_line_rs": -99372,
+  "pnl_if_all_hit_line_rs": -70832,
+  "extra_loss_if_all_hit_line_rs": -111958,
   "top_sectors": [
    {
     "sector": "Financial Services",
-    "share_pct": 44.0
+    "share_pct": 48.5
    },
    {
     "sector": "Consumer Cyclical",
-    "share_pct": 16.5
+    "share_pct": 14.8
    },
    {
     "sector": "Industrials",
-    "share_pct": 11.1
+    "share_pct": 9.9
    }
   ],
   "note": "Stop-out figure = projection.json: loss if every open position exited on its own Supertrend line today."
@@ -323,7 +290,7 @@
   "green_share_pct": 78.6,
   "fresh_green_flips_today": 4,
   "fresh_red_flips_today": 2,
-  "holds": 43,
+  "holds": 45,
   "holds_green_share_pct": 100.0,
   "entries_today": 1,
   "exits_today": 0,
@@ -685,8 +652,8 @@
   },
   "improvement_vs_earlier": null,
   "process": {
-   "overall_fill_rate_pct": 66.7,
-   "decided_n": 15,
+   "overall_fill_rate_pct": 58.3,
+   "decided_n": 12,
    "entry_avg_slippage_pct": null
   },
   "today": {
@@ -713,10 +680,10 @@
    "exit_signals_open_pnl_rs": 0.0
   },
   "open_book": {
-   "positions": 43,
-   "in_profit": 34,
-   "in_profit_pct": 79.1,
-   "unrealised_pnl_rs": 55205.0,
+   "positions": 45,
+   "in_profit": 36,
+   "in_profit_pct": 80.0,
+   "unrealised_pnl_rs": 56664.0,
    "green_share_pct": 78.6
   },
   "robustness": {
@@ -1189,7 +1156,7 @@
    {
     "check": "no guardrail BLOCK",
     "pass": true,
-    "detail": "0 blocks, 4 warnings"
+    "detail": "0 blocks, 3 warnings"
    },
    {
     "check": "every exit signal has an order",
@@ -1198,8 +1165,8 @@
    },
    {
     "check": "every short option has a stop",
-    "pass": false,
-    "detail": "ADANIGREEN, ALKEM, BAJAJ-AUTO, BAJAJFINSV, BDL, BHEL"
+    "pass": true,
+    "detail": "all stopped"
    },
    {
     "check": "no option structure against its colour",
@@ -1217,23 +1184,22 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 4,
+  "checks_passed": 5,
   "checks_total": 6,
   "guardrail_status": "WARN",
   "guardrail_top": [
    "market data 2026-11-30 is 1 session behind the last published session (2026-12-01)",
-   "sector Financial Services is 44% of deployed capital (limit 40%)",
-   "5 open option exit / strike-breach alerts on 5 stocks (ABCAPITAL, AUROPHARMA, AXISBANK, COFORGE, SUNPHARMA) - see the Options alerts",
-   "4 invalid GTT orders (0 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
+   "sector Financial Services is 48% of deployed capital (limit 40%)",
+   "5 open option exit / strike-breach alerts on 5 stocks (ABCAPITAL, AUROPHARMA, AXISBANK, COFORGE, SUNPHARMA) - see the Options alerts"
   ],
   "swing_risk": {
    "deep_losers_n": 0,
    "deep_losers_share_pct": 0.0,
-   "pnl_if_all_hit_line_rs": -59705,
-   "extra_loss_if_all_hit_line_rs": -99372,
+   "pnl_if_all_hit_line_rs": -70832,
+   "extra_loss_if_all_hit_line_rs": -111958,
    "top_sector": {
     "sector": "Financial Services",
-    "share_pct": 44.0
+    "share_pct": 48.5
    }
   },
   "option_risk": {
