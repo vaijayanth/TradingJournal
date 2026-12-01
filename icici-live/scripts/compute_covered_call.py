@@ -176,6 +176,37 @@ def _ha_chart_pack(chart):
     return {"as_of": shared[-1] if shared else None, "t": shared, "bars": bars}
 
 
+HA_WICK_MAX, HA_BODY_MIN, HA_NEAR_PCT = 0.05, 0.20, 3.0   # user, 2026-12-01: clean Heikin-Ashi flip at support / resistance (wick on the flip side <= 5% of the HA range, body >= 20% so no doji, close within 3% of the level)
+
+
+def _ha_setups(hi, lo, cl, hc, ho, col, dates):
+    """HA flip setup (user, 2026-12-01, option 1 'update the Heikin-Ashi tab with these signals'): a clean HA flip at support (green candle with no lower wick: bull put spread idea, BPS) or at
+    resistance (red candle with no upper wick: call sale idea, CS) within the last 3 completed bars. The level = the lowest HA low (highest HA high) of the opposite-colour run that the flip ended,
+    including the flip candle; `dist` = how far the flip candle's real close is from it. Returns the newest qualifying setup {side, age (0 = last completed bar), wick %, body %, level, dist %, date} or None.
+    Information only: swing-backtest/ha_flip_rule_study.py (2026-12-01) found no edge in the rule on 3 years of F&O history, so nothing here is a rule, alert, guardrail or order."""
+    n = len(col)
+    hh = [max(hi[i], ho[i], hc[i]) for i in range(n)]
+    ll = [min(lo[i], ho[i], hc[i]) for i in range(n)]
+    for k in range(3):
+        i = n - 1 - k
+        if i < 2 or col[i] == col[i - 1]:
+            continue
+        j = i - 1
+        while j - 1 >= 0 and col[j - 1] == col[i - 1]:
+            j -= 1
+        rng = hh[i] - ll[i]
+        if rng <= 0:
+            continue
+        body = abs(hc[i] - ho[i]) / rng
+        if col[i] == "green":
+            lvl = min(ll[j:i + 1]); side, wick, dist = "BPS", (ho[i] - ll[i]) / rng, (cl[i] / lvl - 1) * 100
+        else:
+            lvl = max(hh[j:i + 1]); side, wick, dist = "CS", (hh[i] - ho[i]) / rng, (lvl / cl[i] - 1) * 100
+        if wick <= HA_WICK_MAX and body >= HA_BODY_MIN and 0 <= dist <= HA_NEAR_PCT:
+            return {"side": side, "age": k, "wick": round(wick * 100, 1), "body": round(body * 100), "level": round(lvl, 2), "dist": round(dist, 1), "date": str(dates[i])[:10]}
+    return None
+
+
 def _ha_state(symbols, data_dir, ttl_minutes=30):
     """Heikin-Ashi daily state per stock (user, 2026-11-30): colour of the last completed HA candle, how many days it has lasted, tomorrow's HA open (known today: the candle turns the other
     colour if the day's average price ends past it), the 5-day high / low (the immediate pivot) and the price. HA close = (O+H+L+C)/4, HA open = (previous HA open + previous HA close)/2.
@@ -187,7 +218,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 2 for s in symbols):
+        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 3 for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -219,7 +250,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
                 days += 1
             chart[s] = _ha_chart(op, hi, lo, cl, hc, ho, x.index)
             out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 2, **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
+                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 3, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:
@@ -679,6 +710,11 @@ def main():
             s_["hedge_window"] = {"side": "call", "dist": round(d_, 1), "level": r_.get("res"), "days": r_["days"]}
         elif c_ == "red" and r_["colour"] == "green":
             s_["hedge_window"] = {"side": "put", "dist": round(d_, 1), "level": r_.get("sup"), "days": r_["days"]}
+    # HA setups (user, 2026-12-01): clean flip at support / resistance, shown in the Heikin-Ashi tab. Information only.
+    for s_ in stocks:
+        r_ = _ha.get(s_.get("symbol"))
+        if r_ and r_.get("sig"):
+            s_["ha_setup"] = r_["sig"]
     result = {"generated_at": datetime.now(timezone.utc).isoformat(), "market_data_date": market_date, "live_prices_at": None, "gtt_scan_at": None, "gtt_checked_at": None, "rules": rules,
               "show_expiries": expiries, "stocks": stocks, "ivp_as_of": ivp_asof, "alerts": alerts, "events_file_at": events.get("generated_at"), "events_missing": events.get("missing", []), "no_data": no_data,
               "no_options": no_options, "excluded": [],

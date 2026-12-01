@@ -333,3 +333,14 @@ Reading: the Rs5k ladder sits on the same return-per-drawdown frontier (1.8) as 
 | Short strike touched | 22% | 27% |
 
 Reading: the HA Supertrend is a slower Supertrend (fewer flips, later exits, more strike touches) with the same edge per structure, so the live rule keeps NORMAL candles. A TradingView chart set to Heikin-Ashi draws the Supertrend on HA candles (SHRIRAMFIN 27 Nov: line 897.8 there, 910.8 on normal candles in this repo): switch the chart to regular candles to compare. Related tests (same day): HA colour flips about 64 times a year; HA red within 2% of the Supertrend line makes a flip within 10 days 63% likely (29% with HA green); selling a 0.1-delta call on that signal lost about 0.2% of price per trade.
+
+
+## HA flip option rule (2026-12-01, `ha_flip_rule_study.py`, `results/ha_flip_rule_summary.csv`)
+Clean Heikin-Ashi flip (no wick on the flip side, no doji) within 3% of the HA support (BPS) / resistance (CS); 218 F&O stocks, 3 years, Black-Scholes proxy (0.10-delta short, BPS long 4% lower, 21 sessions, 0.04% costs), P&L in % of spot.
+| Entries | Exits | BPS mean / PF | CS mean / PF |
+|---|---|---|---|
+| clean + near (the rule) | level stop + 60% target + 3x | -0.031% / 0.71 | -0.007% / 0.95 |
+| clean + near | 60% target + 3x | -0.019% / 0.86 | +0.021% / 1.11 |
+| every flip | 60% target + 3x | +0.028% / 1.26 | +0.065% / 1.32 |
+| no signal (every 10 sessions) | 60% target + 3x | +0.013% / 1.11 | +0.033% / 1.15 |
+The level stop fires on 42-45% of rule trades. No edge from the filters; shown as an information tag only (CLAUDE.md, 2026-12-01).
