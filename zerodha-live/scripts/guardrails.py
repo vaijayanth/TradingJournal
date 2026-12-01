@@ -118,6 +118,9 @@ def evaluate(ctx, now):
             out.append(f("BLOCK", "F1", f"market data {md} is {lag} sessions behind the last published session ({exp}) - run the refresh"))
         elif lag >= cfg["max_market_lag_warn_days"]:
             out.append(f("WARN", "F1", f"market data {md} is {lag} session behind the last published session ({exp})"))
+    _prov = ctx.get("provisional")   # F6: screens rolled forward from Yahoo bars (set by build_ctx)
+    if _prov:
+        out.append(f("WARN", "F6", f"signals for {_prov.get('to')} are PROVISIONAL (Yahoo bars for {_prov.get('symbols_rolled')} stocks; the backtester's last publish is {_prov.get('from')}). Re-run the refresh after it publishes."))
     hf = to_date(sig.get("holdings_fetched_at") or ctx.get("holdings_fetched_at"))
     if hf is None:
         out.append(f("WARN", "F2", "holdings snapshot has no fetched_at"))
@@ -351,6 +354,13 @@ def load(p, default=None):
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else default
 
 
+def _provisional():
+    try:
+        return (json.load(open(DATA / "cache" / "market_screens_full.json")) or {}).get("provisional")
+    except Exception:
+        return None
+
+
 def build_ctx():
     sig = load(ROOT / "zerodha_live_signals.json")
     hs = load(DATA / "holdings_snapshot.json", {"holdings": []})
@@ -358,7 +368,7 @@ def build_ctx():
     ex = load(DATA / "excluded_symbols.json", {"symbols": []})
     cfg = load(DATA / "guardrails_config.json", {})
     return {
-        "signals": sig, "signals_generated_at": sig.get("generated_at"), "holdings": hs["holdings"], "holdings_fetched_at": hs.get("fetched_at"),
+        "provisional": _provisional(), "signals": sig, "signals_generated_at": sig.get("generated_at"), "holdings": hs["holdings"], "holdings_fetched_at": hs.get("fetched_at"),
         "orders": osn.get("orders", []), "orders_fetched_at": osn.get("fetched_at"), "fills": None,   # no fill ledger: holdings (MCP) are the truth
         "crosscheck": load(DATA / "signal_crosscheck.json"), "cc": load(ROOT / "covered_call_signals.json"), "config": cfg, "halt": load(DATA / "trading_halt.json", {}),
         "sectors": load(DATA / "equity_sectors.json", {}), "excluded": ex.get("symbols", []), "is_inv_stock": lambda s: False,

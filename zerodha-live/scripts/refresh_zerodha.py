@@ -43,6 +43,10 @@ def main():
         url = RAW.format(branch=args.branch, name=name)
         print("fetching", url)
         urllib.request.urlretrieve(url, cache / name)
+    try:   # roll the screens to the newest session from Yahoo when the backtester has not published it yet (guardrail F6 warns)
+        run([py, SCRIPTS / "provisional_screens.py"])
+    except subprocess.CalledProcessError:
+        print("WARNING: provisional_screens.py failed - using the screens as the backtester published them")
     run([py, SCRIPTS / "compute_zerodha_live_signals.py",
          "--holdings", DATA / "holdings_snapshot.json",
          "--market-screens", cache / "market_screens_full.json",

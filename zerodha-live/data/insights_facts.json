@@ -1,7 +1,7 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-01T22:11:32+05:30",
- "as_of": "2026-11-30",
+ "generated_at": "2026-12-01T22:21:43+05:30",
+ "as_of": "2026-12-01",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
@@ -216,24 +216,24 @@
   "n_live_closed": 7,
   "tier": "anecdote",
   "pool_n_all": 1997,
-  "pool_n_matched": 463,
-  "window_days": 21,
-  "pool_note": "post-2022 AZ backtest trades (the walk-forward base case); matched pool = trades that closed within 21 days, like the live ones",
+  "pool_n_matched": 497,
+  "window_days": 22,
+  "pool_note": "post-2022 AZ backtest trades (the walk-forward base case); matched pool = trades that closed within 22 days, like the live ones",
   "live_mean_pct": -9.4,
   "live_win_rate_pct": 14.3,
-  "matched_pool_mean_pct": -8.4,
-  "matched_pool_win_rate_pct": 1.3,
+  "matched_pool_mean_pct": -8.37,
+  "matched_pool_win_rate_pct": 1.4,
   "full_pool_mean_pct": 3.28,
   "full_pool_win_rate_pct": 37.0,
-  "mean_percentile": 24.2,
-  "win_rate_percentile": 99.7,
+  "mean_percentile": 23.4,
+  "win_rate_percentile": 99.5,
   "draws": 10000,
   "flag": "within_normal_range",
   "open_book": {
    "n": 45,
-   "in_profit_pct": 80.0,
-   "avg_gain_pct": 6.1,
-   "avg_loss_pct": -2.16
+   "in_profit_pct": 71.1,
+   "avg_gain_pct": 6.79,
+   "avg_loss_pct": -1.94
   },
   "note": "Matched comparison removes the young-book bias but still ignores that live trades are early exits only; bootstrap measures sampling noise only."
  },
@@ -246,11 +246,11 @@
   "below_minus6_symbols": [],
   "worst_positions": [
    {
-    "symbol": "CROMPTON",
-    "pl_pct": -5.1
+    "symbol": "CHOLAFIN",
+    "pl_pct": -4.3
    },
    {
-    "symbol": "CHOLAFIN",
+    "symbol": "SAGILITY",
     "pl_pct": -4.2
    },
    {
@@ -258,16 +258,16 @@
     "pl_pct": -3.9
    },
    {
-    "symbol": "SAGILITY",
-    "pl_pct": -2.3
+    "symbol": "CROMPTON",
+    "pl_pct": -2.7
    },
    {
-    "symbol": "MPHASIS",
-    "pl_pct": -2.2
+    "symbol": "SUNPHARMA",
+    "pl_pct": -2.7
    }
   ],
   "pnl_if_all_hit_line_rs": -70832,
-  "extra_loss_if_all_hit_line_rs": -111958,
+  "extra_loss_if_all_hit_line_rs": -102734,
   "top_sectors": [
    {
     "sector": "Financial Services",
@@ -288,14 +288,14 @@
   "universe": 215,
   "green": 169,
   "green_share_pct": 78.6,
-  "fresh_green_flips_today": 4,
+  "fresh_green_flips_today": 2,
   "fresh_red_flips_today": 2,
   "holds": 45,
   "holds_green_share_pct": 100.0,
-  "entries_today": 1,
+  "entries_today": 3,
   "exits_today": 0,
   "addons_today": 0,
-  "history_days": 3,
+  "history_days": 4,
   "note": "Breadth = share of the F&O universe with a green Supertrend (covered_call_signals.json); percentiles against own history appear after 10 days."
  },
  "options": {
@@ -387,40 +387,40 @@
   "stress": {
    "capital_base_rs": 3000000,
    "grid_pct_of_capital": {
-    "market_-8pct": -10.33,
-    "market_-5pct": -3.57,
-    "market_-3pct": -0.84,
-    "market_+3pct": -3.69,
-    "market_+5pct": -8.96,
-    "market_+10pct": -32.56,
-    "market_-5pct_iv_x1.25": -9.52,
-    "market_-8pct_iv_x1.5": -17.64
+    "market_-8pct": -10.63,
+    "market_-5pct": -3.79,
+    "market_-3pct": -0.99,
+    "market_+3pct": -3.36,
+    "market_+5pct": -8.22,
+    "market_+10pct": -30.16,
+    "market_-5pct_iv_x1.25": -9.69,
+    "market_-8pct_iv_x1.5": -17.81
    },
    "grid_pnl_rs": {
-    "market_-8pct": -309840.0,
-    "market_-5pct": -107124.0,
-    "market_-3pct": -25078.0,
-    "market_+3pct": -110817.0,
-    "market_+5pct": -268860.0,
-    "market_+10pct": -976760.0,
-    "market_-5pct_iv_x1.25": -285581.0,
-    "market_-8pct_iv_x1.5": -529096.0
+    "market_-8pct": -318872.0,
+    "market_-5pct": -113695.0,
+    "market_-3pct": -29679.0,
+    "market_+3pct": -100666.0,
+    "market_+5pct": -246733.0,
+    "market_+10pct": -904943.0,
+    "market_-5pct_iv_x1.25": -290844.0,
+    "market_-8pct_iv_x1.5": -534310.0
    },
    "single_stock_gap_worst": [
     {
      "symbol": "SUNPHARMA",
      "move": "up 20%",
-     "pnl_rs": -199294.0
-    },
-    {
-     "symbol": "BAJAJ-AUTO",
-     "move": "up 20%",
-     "pnl_rs": -180610.0
+     "pnl_rs": -153855.0
     },
     {
      "symbol": "BAJFINANCE",
      "move": "up 20%",
-     "pnl_rs": -167408.0
+     "pnl_rs": -152221.0
+    },
+    {
+     "symbol": "BAJAJ-AUTO",
+     "move": "up 20%",
+     "pnl_rs": -134856.0
     }
    ],
    "method": "Black-Scholes repricing of every open leg, implied vol solved from the live option price (fallback stock IV or 30%), all underlyings shocked together (beta 1), expiry unchanged, risk-free 0.065.",
@@ -617,8 +617,12 @@
   "note": "Judge the book against these rules only. After the add-on off date any BUY on an already-open swing stock is a deviation; do not suggest averaging a swing loser. Investment-share averaging (ND) is a separate, unchanged rule."
  },
  "swing": {
-  "month": "2026-11",
+  "month": "2026-12",
   "month_trades": {
+   "n": 0,
+   "tier": "anecdote"
+  },
+  "earlier_trades": {
    "n": 7,
    "tier": "anecdote",
    "wins": 1,
@@ -630,10 +634,6 @@
    "expectancy_pct": -9.4,
    "profit_factor": 0.07,
    "avg_hold_days": 66.0
-  },
-  "earlier_trades": {
-   "n": 0,
-   "tier": "anecdote"
   },
   "by_month": {
    "2026-11": {
@@ -657,8 +657,10 @@
    "entry_avg_slippage_pct": null
   },
   "today": {
-   "entries_signalled": 1,
+   "entries_signalled": 3,
    "entry_names": [
+    "BHEL",
+    "NHPC",
     "SOLARINDS"
    ],
    "exits_signalled": 0,
@@ -681,28 +683,28 @@
   },
   "open_book": {
    "positions": 45,
-   "in_profit": 36,
-   "in_profit_pct": 80.0,
-   "unrealised_pnl_rs": 56664.0,
+   "in_profit": 32,
+   "in_profit_pct": 71.1,
+   "unrealised_pnl_rs": 47440.0,
    "green_share_pct": 78.6
   },
   "robustness": {
    "regime": {
-    "nifty_close": 26151.0,
-    "nifty_vs_50dma_pct": 10.2,
-    "nifty_vs_200dma_pct": 8.9,
-    "nifty_20d_return_pct": 14.0,
+    "nifty_close": 25893.0,
+    "nifty_vs_50dma_pct": 8.9,
+    "nifty_vs_200dma_pct": 7.9,
+    "nifty_20d_return_pct": 12.3,
     "trend_label": "uptrend (above both the 50 and 200 day averages)",
-    "vix": 16.16,
+    "vix": 15.77,
     "vix_chg_pct": -2.4,
-    "vix_1y_percentile_pct": 70.0,
+    "vix_1y_percentile_pct": 69.0,
     "vix_1y_low": 9.15,
     "vix_1y_high": 27.89
    },
-   "live_month_expectancy_pct": -9.4,
+   "live_month_expectancy_pct": null,
    "backtest_expectancy_per_trade_pct": 8.26,
    "backtest_post_2022_cagr_pct": "about 20 to 23 (walk-forward 2026-11-24)",
-   "bootstrap_percentile_mean": 24.2,
+   "bootstrap_percentile_mean": 23.4,
    "note": "A trend-following book earns in trends: judge the month against the regime above, not in isolation. A low win rate (backtest 41%) is normal; the avg win / avg loss ratio is what carries it."
   }
  },
@@ -768,9 +770,9 @@
    }
   },
   "vix": {
-   "vix": 16.16,
+   "vix": 15.77,
    "vix_chg_pct": -2.4,
-   "vix_1y_percentile_pct": 70.0,
+   "vix_1y_percentile_pct": 69.0,
    "vix_1y_low": 9.15,
    "vix_1y_high": 27.89
   },
@@ -1104,9 +1106,9 @@
   }
  },
  "events": {
-  "as_of": "2026-11-30",
-  "this_month_season": "Q2 results tail (to mid-Nov), interim-dividend ex-dates",
-  "next_month_season": "quiet; year-end positioning",
+  "as_of": "2026-12-01",
+  "this_month_season": "quiet; year-end positioning",
+  "next_month_season": "Q3 results season (mid-Jan to mid-Feb)",
   "exposed_open_positions": [],
   "exposed_open_positions_n": 0,
   "next_21_days_n": 2,
@@ -1115,7 +1117,7 @@
     "symbol": "PATANJALI",
     "kind": "ex-dividend",
     "date": "2026-12-11",
-    "days": 11,
+    "days": 10,
     "estimated": false,
     "open_option_legs": 0,
     "short_legs": 0,
@@ -1126,7 +1128,7 @@
     "symbol": "IOC",
     "kind": "ex-dividend",
     "date": "2026-12-18",
-    "days": 18,
+    "days": 17,
     "estimated": true,
     "open_option_legs": 0,
     "short_legs": 0,
@@ -1171,7 +1173,7 @@
    {
     "check": "no option structure against its colour",
     "pass": false,
-    "detail": "ABCAPITAL, AUROPHARMA, AXISBANK, COFORGE, SUNPHARMA"
+    "detail": "ABCAPITAL, AUROPHARMA, AXISBANK, BHEL, COFORGE, NAM-INDIA"
    },
    {
     "check": "no add-on deviation",
@@ -1188,15 +1190,15 @@
   "checks_total": 6,
   "guardrail_status": "WARN",
   "guardrail_top": [
-   "market data 2026-11-30 is 1 session behind the last published session (2026-12-01)",
+   "signals for 2026-12-01 are PROVISIONAL (Yahoo bars for 309 stocks; the backtester's last publish is 2026-11-30). Re-run the refresh after it publishes.",
    "sector Financial Services is 48% of deployed capital (limit 40%)",
-   "5 open option exit / strike-breach alerts on 5 stocks (ABCAPITAL, AUROPHARMA, AXISBANK, COFORGE, SUNPHARMA) - see the Options alerts"
+   "8 open option exit / strike-breach alerts on 8 stocks (ABCAPITAL, AUROPHARMA, AXISBANK, BHEL, COFORGE, NAM-INDIA, NHPC, SUNPHARMA) - see the Options alerts"
   ],
   "swing_risk": {
    "deep_losers_n": 0,
    "deep_losers_share_pct": 0.0,
    "pnl_if_all_hit_line_rs": -70832,
-   "extra_loss_if_all_hit_line_rs": -111958,
+   "extra_loss_if_all_hit_line_rs": -102734,
    "top_sector": {
     "sector": "Financial Services",
     "share_pct": 48.5
@@ -1204,19 +1206,19 @@
   },
   "option_risk": {
    "stress_pct_of_capital": {
-    "market_-8pct": -10.33,
-    "market_-5pct": -3.57,
-    "market_-3pct": -0.84,
-    "market_+3pct": -3.69,
-    "market_+5pct": -8.96,
-    "market_+10pct": -32.56,
-    "market_-5pct_iv_x1.25": -9.52,
-    "market_-8pct_iv_x1.5": -17.64
+    "market_-8pct": -10.63,
+    "market_-5pct": -3.79,
+    "market_-3pct": -0.99,
+    "market_+3pct": -3.36,
+    "market_+5pct": -8.22,
+    "market_+10pct": -30.16,
+    "market_-5pct_iv_x1.25": -9.69,
+    "market_-8pct_iv_x1.5": -17.81
    },
    "worst_single_stock_gap": {
     "symbol": "SUNPHARMA",
     "move": "up 20%",
-    "pnl_rs": -199294.0
+    "pnl_rs": -153855.0
    },
    "naked_call_stocks": 55
   },
