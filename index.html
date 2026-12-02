@@ -10653,26 +10653,29 @@ const ccV2Rows = d => { const out = []; (d.stocks || []).forEach(x => { if (!x.v
 const ccV2Action = r => { const v = r.v2, e = v.ema_x;
   if (r.isEma) return e.blocks.length ? 'Skip: ' + e.blocks.join(', ') : `${e.side === 'CS' ? 'Sell call' : 'Sell BPS'}: HA crossed ${e.side === 'CS' ? 'below' : 'above'} its 21 EMA${e.age ? ' (' + e.age + ' bar' + (e.age > 1 ? 's' : '') + ' ago)' : ''}`;
   return v.blocks.length ? 'Skip: ' + v.blocks.join(', ') : v.size === 'none' ? 'Skip: size none' : `${v.side === 'CS' ? 'Sell call' : 'Sell BPS'}, ${v.size} size`; };
-const ccV2Sig = r => { const h = (window._ccHa || {})[r.symbol]; if (!h) return ccDash; const e = r.isEma ? ((window._ccV2 || {})[r.symbol] || {}).ema_x : null;
-  const tag = e ? `<div><span class="cc-lv" style="color:var(--${e.side === 'CS' ? 'red' : 'green'})" title="${dhEsc('Heikin-Ashi closed ' + (e.side === 'CS' ? 'below' : 'above') + ' its 21-day EMA ' + (e.age === 0 ? 'on the last bar' : e.age + ' bar(s) ago') + '. EMA ' + e.ema + ', price ' + (e.dist_pct > 0 ? '+' : '') + e.dist_pct + '% from it')}">21 EMA ${e.side === 'CS' ? '↓' : '↑'}</span></div>` : '';
-  return ccDot(h.d == null ? null : ccAgo(h.d - 1, h.b), h.c, 'Heikin-Ashi ' + h.c + ' for ' + h.d + ' day(s)', true) + tag; };
+const ccEmaOf = r => ((window._ccV2 || {})[r.symbol] || {}).ema_x || null;
+const ccEmaCol = () => ({ h: '21 EMA', v: r => { const e = ccEmaOf(r); return e ? (e.side === 'BPS' ? 1 : -1) * (10 - e.age) : 0; }, ctr: true, w: 84, c: r => { const e = ccEmaOf(r); if (!e) return ccDash; const h = (window._ccHa || {})[r.symbol] || {}, n = ccAgo(e.age, h.b), up = e.side === 'BPS';
+  return `<span style="color:var(--${up ? 'green' : 'red'});font-weight:700;white-space:nowrap" title="${dhEsc('Heikin-Ashi closed ' + (up ? 'above' : 'below') + ' its 21-day EMA ' + ccAgoTxt(n) + '. EMA ' + e.ema + ', price ' + (e.dist_pct > 0 ? '+' : '') + e.dist_pct + '% from it')}">${up ? '↑' : '↓'} ${ccAgoTxt(n)}</span>`; } });   // fresh HA x 21 EMA cross (last 3 bars), user 2026-12-03
+const ccV2Sig = r => { const h = (window._ccHa || {})[r.symbol]; if (!h) return ccDash;
+  return ccDot(h.d == null ? null : ccAgo(h.d - 1, h.b), h.c, 'Heikin-Ashi ' + h.c + ' for ' + h.d + ' day(s)', true); };
 const ccV2Of = r => r.v2 || (window._ccV2 || {})[r.symbol] || null;
-const ccScoreCell = v => { const p = v.parts, cs = v.side === 'CS', col = v.score >= 70 ? 'var(--green)' : v.score >= 50 ? 'var(--amber)' : 'var(--text-muted)', lvw = cs ? 'resistance' : 'support', clr = cs ? 'red' : 'green';
+const ccScoreCell = (v, hover) => { const p = v.parts, cs = v.side === 'CS', col = v.score >= 70 ? 'var(--green)' : v.score >= 50 ? 'var(--amber)' : 'var(--text-muted)', lvw = cs ? 'resistance' : 'support', clr = cs ? 'red' : 'green';
   const f = p.flip >= 30 ? 'The candle has just turned ' + clr + ': a fresh signal' : p.flip >= 20 ? 'The candle turned ' + clr + ' a day ago: still fresh' : p.flip >= 10 ? 'The candle turned ' + clr + ' two days ago: getting old' : 'No recent colour change: the signal is old';
   const l = p.loc >= 25 ? 'Price is right at ' + lvw : p.loc >= 18 ? 'Price is close to ' + lvw : p.loc >= 8 ? 'Price is approaching ' + lvw : 'Price is far from ' + lvw;
   const s = v.stru === 'double top' ? 'Double top formed' : v.stru === 'double bottom' ? 'Double bottom formed' : v.stru === 'lower high' ? 'Lower high formed' : v.stru === 'higher low' ? 'Higher low formed' : 'No clear chart pattern';
   const tip = (v.score >= 70 ? 'Strong' : v.score >= 50 ? 'Decent' : 'Weak') + ' ' + (cs ? 'call-sale' : 'put-spread') + ' setup\n' + f + '\n' + l + '\n' + s + '\n' + (cs ? 'Strong setups can be sold full size, decent ones half size.' : 'Size depends on how expensive the options are (IVP).');
-  return `<b style="color:${col};font-size:15px;cursor:help" title="${dhEsc(tip)}">${v.score}</b>`; };
-const ccScoreCol = get => ({ h: 'Score', v: r => (get(r) || {}).score ?? -1, ctr: true, w: 64, c: r => { const v = get(r); return v ? ccScoreCell(v) : ccDash; } });
+  return hover ? `<b style="color:${col};font-size:15px;cursor:help" title="${dhEsc(tip)}">${v.score}</b>` : `<b style="color:${col};font-size:15px">${v.score}</b>`; };
+const ccScoreCol = (get, hover) => ({ h: 'Score', v: r => (get(r) || {}).score ?? -1, ctr: true, w: 64, c: r => { const v = get(r); return v ? ccScoreCell(v, hover) : ccDash; } });   // the score breakdown hover is shown on the Entry tab only (user, 2026-12-03)
 // Slim column set shared by every Options tab (user, 2026-12-03): Stock, IVP, HA Signal, BPS, [P/L], CS, Score, Events (15d), Action.
-const ccSlimCols = o => { const b = ccBaseCols(o.stock || ccStockCell), a = [b[0], ccScoreCol(ccV2Of), b[1], { h: 'HA Signal', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccV2Sig, txt: true, ctr: true, w: 100 }, b[6]];
+const ccSlimCols = o => { const b = ccBaseCols(o.stock || ccStockCell), a = [b[0], ccScoreCol(ccV2Of, false), b[1], { h: 'HA Signal', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccV2Sig, txt: true, ctr: true, w: 100 }, ccEmaCol(), b[6]];
   a.push(b[7]);
   if (o.pnl) a.push(o.pnl);
   a.push({ h: 'Events (15d)', v: r => ((window._ccEv || {})[r.symbol] || []).map(e => e.date).sort()[0] || '9999', txt: true, w: 150, c: r => ccEventsCell(r.symbol, o.ex ? o.ex(r) : r.expiry, 15) }, o.action);
   return a; };
 const ccV2Cols = () => [
-  ccBaseCols(ccStockCell)[0], ccScoreCol(r => r.v2), ccBaseCols(ccStockCell)[1],
+  ccBaseCols(ccStockCell)[0], ccScoreCol(r => r.v2, true), ccBaseCols(ccStockCell)[1],
   { h: 'HA Signal', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccV2Sig, txt: true, ctr: true, w: 130 },
+  ccEmaCol(),
   ccBaseCols(ccStockCell)[6], ccBaseCols(ccStockCell)[7],
   { h: 'Events (15d)', v: r => ((window._ccEv || {})[r.symbol] || []).map(e => e.date).sort()[0] || '9999', txt: true, w: 150, c: r => ccEventsCell(r.symbol, r.v2.expiry, 15) },
   { h: 'Action', v: r => ccV2Action(r), txt: true, nw: 200, c: r => `<b style="color:var(--${r.v2.blocks.length ? 'text-muted' : r.v2.side === 'CS' ? 'red' : 'green'})" title="${dhEsc(r.v2.structure + (r.v2.expiry ? ' · expiry ' + r.v2.expiry + ' (' + r.v2.dte + 'd)' : '') + (r.v2.cautions.length ? ' · ' + r.v2.cautions.join(', ') : ''))}">${dhEsc(ccV2Action(r))}</b>` },
@@ -10806,7 +10809,8 @@ function ccChartLoad(id) {
 }
 function ccChartSvg(sym, b) {
   const W = Math.max(560, Math.min(1040, window.innerWidth - 100)), H = Math.max(300, Math.min(480, window.innerHeight - 160, Math.round(W * 0.46))), ml = 8, mr = 60, mt = 8, mb = 22, n = b.t.length, h = (window._ccHa || {})[sym] || {};
-  const lv = [h.res, h.sup].filter(v => v != null), vals = b.h.concat(b.l, lv), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.04;
+  const ema = []; b.c.forEach((c, i) => ema.push(i ? c * (2 / 22) + ema[i - 1] * (20 / 22) : c));   // 21-day EMA of the Heikin-Ashi close (user, 2026-12-03)
+  const lv = [h.res, h.sup].filter(v => v != null), vals = b.h.concat(b.l, lv, ema.slice(1)), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.04;
   const y = v => mt + (H - mt - mb) * (1 - (v - (lo - pad)) / ((hi + pad) - (lo - pad))), step = (W - ml - mr) / n, x = i => ml + step * (i + 0.5), bw = Math.max(1, step * 0.72);
   const G = 'var(--green)', R = 'var(--red)', M = 'var(--text-muted)';
   let g = '';
@@ -10817,6 +10821,7 @@ function ccChartSvg(sym, b) {
     const up = b.c[i] > b.o[i], col = up ? G : R, top = y(Math.max(b.o[i], b.c[i])), bot = y(Math.min(b.o[i], b.c[i]));
     g += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(b.h[i])}" y2="${y(b.l[i])}" stroke="${col}" stroke-width="1"/><rect x="${x(i) - bw / 2}" y="${top}" width="${bw}" height="${Math.max(1, bot - top)}" fill="${col}"/>`;
   }
+  g += `<polyline points="${ema.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.6"/><text x="${W - mr - 6}" y="${y(ema[n - 1]) - 7}" text-anchor="end" font-size="10" font-weight="700" fill="var(--accent)">21 EMA ${ema[n - 1] >= 1000 ? Math.round(ema[n - 1]) : ema[n - 1].toFixed(1)}</text>`;
   [[h.res, 'R', R], [h.sup, 'S', G]].forEach(([v, t, c]) => { if (v == null) return; g += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1" stroke-dasharray="5 4"/><text x="${W - mr + 4}" y="${y(v) + 3}" font-size="10" font-weight="700" fill="${c}">${t} ${v}</text>`; });
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
@@ -10833,7 +10838,7 @@ function ccChartSvg(sym, b) {
       const b = j && j.bars && j.bars[sym]; if (!b || !t.isConnected) return;
       if (b.i != null) b.t = j.t.slice(b.i, b.i + b.o.length);   // dates are stored once for all stocks
       const h = (window._ccHa || {})[sym] || {}, p = el();
-      p.innerHTML = `<div class="hd"><b>${dhEsc(sym)}</b><span>Heikin-Ashi daily · last ${b.t.length} sessions</span><span style="color:var(--${h.c === 'green' ? 'green' : 'red'})">HA ${h.c || ''}</span><span style="color:var(--text-muted)">end of day, as of ${String(b.t[b.t.length - 1]).replace(/(\d\d)(\d\d)(\d\d)/, '20$1-$2-$3')}</span></div>` + ccChartSvg(sym, b);
+      p.innerHTML = `<div class="hd"><b>${dhEsc(sym)}</b><span>Heikin-Ashi daily · last ${b.t.length} sessions · <b style="color:var(--accent)">blue line = 21 EMA</b></span><span style="color:var(--${h.c === 'green' ? 'green' : 'red'})">HA ${h.c || ''}</span><span style="color:var(--text-muted)">end of day, as of ${String(b.t[b.t.length - 1]).replace(/(\d\d)(\d\d)(\d\d)/, '20$1-$2-$3')}</span></div>` + ccChartSvg(sym, b);
       p.style.display = 'block'; shown = sym;
       const r = t.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
       p.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.right + 12)) + 'px';
