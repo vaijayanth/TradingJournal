@@ -247,7 +247,10 @@ def _v2_raw(hi, lo, cl, hc, ho, col, dates):
     hr = None
     if n >= 40:
         fi = n - 1 - fl_age if fl_age is not None else None
-        hr = {"pos": "above" if hc[-1] > ema[-1] else "below", "ema": round(ema[-1], 2), "fl_pos": (("above" if hc[fi] > ema[fi] else "below") if fi is not None else None)}
+        fw = None   # wick on the flip candle's far side (user, 2026-12-03: a red flip needs no head = no upper wick, a green flip needs no tail = no lower wick), share of the HA range
+        if fi is not None and hh[fi] - ll[fi] > 0:
+            fw = round(((hh[fi] - ho[fi]) if fl_col == "red" else (ho[fi] - ll[fi])) / (hh[fi] - ll[fi]) * 100, 1)
+        hr = {"pos": "above" if hc[-1] > ema[-1] else "below", "ema": round(ema[-1], 2), "fl_pos": (("above" if hc[fi] > ema[fi] else "below") if fi is not None else None), "fl_wick": fw}
     return {"atr": round(atr, 4), "sma50": round(sum(cl[-50:]) / 50, 2) if n >= 50 else None, "fl_age": fl_age, "fl_col": fl_col, "fl_doji": fl_doji, "sh": sh, "sl": sl, "ema_x": ex, "hr": hr}
 
 
@@ -330,7 +333,7 @@ def _v2_signal(s_, r_, ban, mdate, lots):
     # HA x 21 EMA rule (user, 2026-12-03): a fresh HA flip (last 3 bars) to RED -> call sale, half size when the flip bar closed ABOVE its 21 EMA, full size when BELOW; a flip to GREEN -> bull put spread, half size
     # when the flip bar closed BELOW its EMA, full size when ABOVE. Shown even when that side is already open (the page notes it). Exit side: see _ha_alerts. Information only.
     hr, hrule = raw.get("hr"), None
-    if hr and raw.get("fl_col") and hr.get("fl_pos"):
+    if hr and raw.get("fl_col") and hr.get("fl_pos") and hr.get("fl_wick") is not None and hr["fl_wick"] <= HA_WICK_MAX * 100:   # only a clean flip candle (no head on red, no tail on green) counts
         rs_ = raw["fl_col"] == "red"
         sz = ("half" if hr["fl_pos"] == "above" else "full") if rs_ else ("half" if hr["fl_pos"] == "below" else "full")
         rb = []
@@ -356,7 +359,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 8 for s in symbols):
+        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 9 for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -388,7 +391,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
                 days += 1
             chart[s] = _ha_chart(op, hi, lo, cl, hc, ho, x.index)
             out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 8, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
+                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 9, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:

@@ -19,16 +19,22 @@ def check(name, ok):
         fails.append(name)
 
 
-def raw(hc):
+def raw(hc, spike=0):
     n = len(hc)
     ho = [hc[0]] + list(hc[:-1])
     col = ["green" if hc[i] > ho[i] else "red" for i in range(n)]
     dates = [f"2026-{1 + i // 28:02d}-{(i % 28) + 1:02d}" for i in range(n)]
-    return cc._v2_raw([h + 1 for h in hc], [h - 1 for h in hc], list(hc), list(hc), ho, col, dates), col
+    hi, lo = [h + 1 for h in hc], [h - 1 for h in hc]
+    if spike:   # a wick on the last bar's far side: head on a red candle (high above its open), tail on a green one (low below its open)
+        if col[-1] == "red":
+            hi[-1] = ho[-1] + spike
+        else:
+            lo[-1] = ho[-1] - spike
+    return cc._v2_raw(hi, lo, list(hc), list(hc), ho, col, dates), col
 
 
-def sig(hc, legs=(), ban=(), event=False):
-    r, col = raw(hc)
+def sig(hc, legs=(), ban=(), event=False, spike=0):
+    r, col = raw(hc, spike)
     s_ = {"symbol": "TST", "spot": hc[-1], "legs": list(legs), "ivp": 60, "event_block": event}
     return cc._v2_signal(s_, {"colour": col[-1], "v2raw": r, "res": hc[-1] + 5, "sup": hc[-1] - 5}, set(ban), date(2026, 12, 3), {"2027-01-27": 100})
 
@@ -50,6 +56,8 @@ h = sig(up + [158], legs=[ce])["ha_rule"]
 check("call already open: the call-sale signal is still given (open_same flagged, not blocked)", h and h["open_same"] is True and h["blocks"] == [])
 check("F&O ban blocks it", sig(up + [158], ban=["TST"])["ha_rule"]["blocks"] == ["F&O ban"])
 check("results window blocks it", sig(up + [158], event=True)["ha_rule"]["blocks"] == ["results / ex-dividend window"])
+check("red flip WITH a head (upper wick) = no signal", sig(up + [158], spike=6)["ha_rule"] is None)
+check("green flip WITH a tail (lower wick) = no signal", sig(up + [158, 170], spike=6)["ha_rule"] is None)
 # exit alerts
 ha = {}
 
