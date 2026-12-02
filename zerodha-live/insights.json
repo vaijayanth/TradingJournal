@@ -1,47 +1,47 @@
 {
- "as_of": "1 Dec evening (30 Nov signals; the 1 Dec close is not published yet; facts computed by code)",
- "written_at": "2026-12-01T23:35:44+05:30",
+ "as_of": "2 Dec evening (2 Dec close; facts computed by code)",
+ "written_at": "2026-12-02T21:12:40+05:30",
  "confidence": "low",
  "maturity": "7 closed trades (tier anecdote): process and risk numbers are the signal, outcome statistics are descriptive only.",
- "headline": "Three entries are ordered for tomorrow's open; closing the flipped option structures is what is left.",
+ "headline": "All three entries filled at the open; two new shorts still lack a stop and six option structures sit against the trend.",
  "points": [
   {
    "label": "Swing",
+   "text": "BHEL, NHPC and SOLARINDS filled at the open and are now in the book. There are no exits and add-ons stay off. Do not order them again: the holdings feed has not caught up yet and still lists them as open signals.",
    "facts": [
     "swing.month_trades",
     "swing.today",
     "swing.open_book",
     "swing.robustness"
-   ],
-   "text": "GODFRYPHLP, HAL and LUPIN filled at the open. SOLARINDS, BHEL and NHPC are ordered as after-market limit orders for tomorrow's open, and the BHEL and NHPC flips are provisional because the backtester has not published today's close. There are no exits and add-ons stay off."
+   ]
   },
   {
    "label": "Options",
+   "text": "Four option contracts closed today for a net gain of Rs4,365. Three winners earned it, led by the DIVISLAB 10600 put at Rs8,665, and the NAM-INDIA 940 put lost Rs9,375. The 3x stop did not fire today, which is what you want to see.",
    "facts": [
     "options_today",
     "options_today.exit_reasons"
-   ],
-   "text": "The options book closed 12 contracts today for a net loss of Rs3,873. Six profit targets earned Rs21,080, but three closes at about three times the sold price cost Rs26,959: the BAJAJ-AUTO 9800 put and the HAL 5700 and LUPIN 2240 calls, which had flipped against the trend. A close like that means the earlier layers did not catch it, so look at those rolls."
+   ]
   },
   {
    "label": "Events",
+   "text": "Nothing you hold is exposed to results or dividends. PATANJALI goes ex-dividend on 11 Dec and IOC around 18 Dec, and you hold no option on either. January brings a heavy results season, so plan the closes early.",
    "facts": [
     "events.exposed_open_positions",
     "events.next_21_days",
     "events.calendar_next_90d"
-   ],
-   "text": "Nothing you hold is exposed to results or dividends. PATANJALI goes ex-dividend on 11 Dec and IOC around 18 Dec, and you hold no option on either. January brings a heavy results season, so plan the closes early."
+   ]
   },
   {
    "label": "Risk management",
+   "text": "You pass 4 of 6 discipline checks. The misses: ADANIENT, ASIANPAINT and DIVISLAB shorts have no protective GTT, and AUROPHARMA, AXISBANK, BHEL, CONCOR, HINDZINC and NHPC are structures against their trend. Financial Services is 48.0% of deployed capital, above your 40% limit.",
    "facts": [
     "risk_daily.discipline_checks",
     "risk_daily.swing_risk",
     "risk_daily.option_risk",
     "risk_daily.guardrail_top"
-   ],
-   "text": "You pass 5 of 6 discipline checks. The one miss is five calls against a green trend (ABCAPITAL, AUROPHARMA, AXISBANK, COFORGE, SUNPHARMA): close them at the open. Every short option now has a protective GTT. Financial Services is 48.0% of deployed capital, above your 40% limit."
+   ]
   }
  ],
- "action": "Close the BHEL and NHPC short calls, the NAM-INDIA put spread and the five calls against green in Kite at the open."
+ "action": "Place the three missing GTTs with /zerodha-gtt-order and close the structures that sit against the trend in Kite at the open."
 }

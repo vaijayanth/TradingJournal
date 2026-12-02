@@ -1,32 +1,35 @@
 {
  "fired_ok_today": [
-  "BAJAJ-AUTO26DEC9800PE",
-  "ASTRAL26DEC1440CE",
-  "HAL26DEC5700CE",
-  "ENRIN26DEC2600PE",
-  "KALYANKJIL26DEC560PE",
-  "BDL26DEC920PE",
-  "ALKEM26DEC4750PE",
-  "LUPIN26DEC2240CE",
-  "TIINDIA26DEC2000PE"
+  "SAIL26DEC200CE",
+  "MUTHOOTFIN26DEC3000CE",
+  "DIVISLAB26DEC10600PE",
+  "NAM-INDIA26DEC940PE"
  ],
- "fetched_at": "2026-12-01T22:11:35+05:30",
+ "fetched_at": "2026-12-02T21:12:13+05:30",
  "inputs": {
-  "positions": "2026-12-01T16:40:39.490532+00:00",
-  "gtts": "2026-12-01T22:10:39+05:30",
-  "orders": "2026-12-01T22:10:39+05:30",
-  "gtt_scan": "2026-12-01T22:10:39+05:30"
+  "positions": "2026-12-02T15:40:34.492243+00:00",
+  "gtts": "2026-12-02T21:10:34+05:30",
+  "orders": "2026-12-02T21:10:34+05:30",
+  "gtt_scan": "2026-12-02T21:10:34+05:30"
  },
  "stale_inputs": [],
- "open_legs": 222,
- "triggered_gtts": 10,
+ "open_legs": 223,
+ "triggered_gtts": 4,
  "findings": [
+  {
+   "section": "A",
+   "severity": "WARN",
+   "symbol": "NAM-INDIA",
+   "tradingsymbol": "NAM-INDIA26DEC900PE",
+   "concern": "Long 900PE (1250 qty) no short against it; P&L Rs8,562, expiry 2026-12-29",
+   "action": "In profit: book it or let it run"
+  },
   {
    "section": "A",
    "severity": "WARN",
    "symbol": "TORNTPHARM",
    "tradingsymbol": "TORNTPHARM26DEC4500PE",
-   "concern": "Long 4500PE (500 qty) no short against it; P&L Rs-1,988, expiry 2026-12-29",
+   "concern": "Long 4500PE (500 qty) no short against it; P&L Rs-2,562, expiry 2026-12-29",
    "action": "Sell it or let it expire"
   },
   {
@@ -43,6 +46,14 @@
    "symbol": "ADANIENSOL",
    "tradingsymbol": "ADANIENSOL26DEC1640CE",
    "concern": "Short 1640CE (675 qty) is a naked call (by design; covered only by shares you hold)",
+   "action": "Watch the 3x stop and the Supertrend colour"
+  },
+  {
+   "section": "B",
+   "severity": "INFO",
+   "symbol": "ADANIENT",
+   "tradingsymbol": "ADANIENT26DEC3000CE",
+   "concern": "Short 3000CE (618 qty) is a naked call (by design; covered only by shares you hold)",
    "action": "Watch the 3x stop and the Supertrend colour"
   },
   {
@@ -75,6 +86,14 @@
    "symbol": "ASHOKLEY",
    "tradingsymbol": "ASHOKLEY26DEC180CE",
    "concern": "Short 180CE (5000 qty) is a naked call (by design; covered only by shares you hold)",
+   "action": "Watch the 3x stop and the Supertrend colour"
+  },
+  {
+   "section": "B",
+   "severity": "INFO",
+   "symbol": "ASIANPAINT",
+   "tradingsymbol": "ASIANPAINT26DEC2740CE",
+   "concern": "Short 2740CE (500 qty) is a naked call (by design; covered only by shares you hold)",
    "action": "Watch the 3x stop and the Supertrend colour"
   },
   {
@@ -256,14 +275,6 @@
   {
    "section": "B",
    "severity": "INFO",
-   "symbol": "MUTHOOTFIN",
-   "tradingsymbol": "MUTHOOTFIN26DEC3000CE",
-   "concern": "Short 3000CE (275 qty) is a naked call (by design; covered only by shares you hold)",
-   "action": "Watch the 3x stop and the Supertrend colour"
-  },
-  {
-   "section": "B",
-   "severity": "INFO",
    "symbol": "NAM-INDIA",
    "tradingsymbol": "NAM-INDIA26DEC1180CE",
    "concern": "Short 1180CE (625 qty) is a naked call (by design; covered only by shares you hold)",
@@ -384,14 +395,6 @@
   {
    "section": "B",
    "severity": "INFO",
-   "symbol": "SAIL",
-   "tradingsymbol": "SAIL26DEC200CE",
-   "concern": "Short 200CE (4700 qty) is a naked call (by design; covered only by shares you hold)",
-   "action": "Watch the 3x stop and the Supertrend colour"
-  },
-  {
-   "section": "B",
-   "severity": "INFO",
    "symbol": "SHRIRAMFIN",
    "tradingsymbol": "SHRIRAMFIN26DEC1060CE",
    "concern": "Short 1060CE (825 qty) is a naked call (by design; covered only by shares you hold)",
@@ -478,12 +481,28 @@
    "action": "Watch the 3x stop and the Supertrend colour"
   },
   {
-   "section": "D",
-   "severity": "HIGH",
-   "symbol": "ADANIGREEN",
-   "tradingsymbol": "ADANIGREEN26DEC1160PE",
-   "concern": "GTT 346526906 fired at 09:40 but its buy-back order 261201150332532 was CANCELLED",
-   "action": "Check the position"
+   "section": "C",
+   "severity": "WARN",
+   "symbol": "ADANIENT",
+   "tradingsymbol": "ADANIENT26DEC3000CE",
+   "concern": "No active buy-back GTT (premium 11.25, sold 10.95)",
+   "action": "Place the protective GTT (zerodha-gtt-order)"
+  },
+  {
+   "section": "C",
+   "severity": "WARN",
+   "symbol": "ASIANPAINT",
+   "tradingsymbol": "ASIANPAINT26DEC2740CE",
+   "concern": "No active buy-back GTT (premium 18.1, sold 13.5)",
+   "action": "Place the protective GTT (zerodha-gtt-order)"
+  },
+  {
+   "section": "C",
+   "severity": "WARN",
+   "symbol": "DIVISLAB",
+   "tradingsymbol": "DIVISLAB26DEC11000PE",
+   "concern": "No active buy-back GTT (premium 43.95, sold 56.4)",
+   "action": "Place the protective GTT (zerodha-gtt-order)"
   }
  ]
 }
