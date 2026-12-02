@@ -73,6 +73,16 @@ check("B short put with no hedge = HIGH", has(run([leg("CCC", 100, "PE", "SHORT"
 check("B naked call is INFO only", has(run([leg("DDD", 100, "CE", "SHORT", 100, 5, 4)], [gtt(3, "DDD26DEC100CE", [2, 15])]), "B", "INFO") and not has(run([leg("DDD", 100, "CE", "SHORT", 100, 5, 4)], [gtt(3, "DDD26DEC100CE", [2, 15])]), "B", "HIGH"))
 # C no stop GTT
 check("C short with no GTT = WARN", has(run([leg("EEE", 100, "CE", "SHORT", 100, 5, 4)]), "C", "WARN"))
+sp_nogtt = [leg("SPA", 100, "PE", "SHORT", 100, 5, 4), leg("SPA", 90, "PE", "LONG", 100, 2, 1.5)]
+check("C (V2 phase 2) a hedged short (put spread) with no GTT needs none", not has(run(sp_nogtt), "C"))
+check("C (V2 phase 2) a hedged call spread with no GTT needs none", not has(run([leg("SPB", 100, "CE", "SHORT", 100, 5, 4), leg("SPB", 110, "CE", "LONG", 100, 2, 1.5)]), "C"))
+check("C (V2 phase 2) a half-hedged short still needs its GTT", has(run([leg("SPC", 100, "PE", "SHORT", 100, 5, 4), leg("SPC", 90, "PE", "LONG", 50, 2, 1.5)]), "C", "WARN"))
+check("C (V2 phase 2) a long on the wrong side is not a hedge: the short needs its GTT", has(run([leg("SPD", 100, "PE", "SHORT", 100, 5, 4), leg("SPD", 110, "PE", "LONG", 100, 2, 1.5)]), "C", "WARN"))
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location("bgt", HERE / "build_gtt_tickets.py"); _bg = _iu.module_from_spec(_sp); _sp.loader.exec_module(_bg)
+_L = lambda s, k, ty, sd, q: {"symbol": s, "expiry": "2026-12-29", "strike": float(k), "type": ty, "side": sd, "qty": q}
+check("GTT ticket builder: a spread short is skipped", _bg.is_spread_short(_L("X", 100, "PE", "SHORT", 10), [_L("X", 100, "PE", "SHORT", 10), _L("X", 90, "PE", "LONG", 10)]))
+check("GTT ticket builder: a naked short is ticketed", not _bg.is_spread_short(_L("X", 100, "CE", "SHORT", 10), [_L("X", 100, "CE", "SHORT", 10)]))
 check("C short past 3x with no GTT = HIGH", has(run([leg("EEE", 100, "CE", "SHORT", 100, 5, 20)]), "C", "HIGH"))
 # D fired GTTs
 fired = [{"id": 7, "type": "two-leg", "tradingsymbol": "FFF26DEC100CE", "triggers": [2, 15], "triggered_at": TS, "orders": [{"side": "BUY", "qty": 100, "price": 15}]}]
