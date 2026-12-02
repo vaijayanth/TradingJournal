@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-02T17:49:28.569391+00:00",
+  "generated_at": "2026-12-02T18:26:52.480165+00:00",
   "market_data_date": "2026-12-02",
   "live_prices_at": "2026-12-02T23:18:59+05:30",
-  "super_scan_at": "2026-12-02T23:18:48+05:30",
+  "super_scan_at": "2026-12-02T23:37:16+05:30",
   "as_of": "2026-12-02",
   "rules": {
     "short_call_delta": 0.1,
@@ -157,7 +157,8 @@
           "same side already open"
         ],
         "cautions": [],
-        "ema_x": null
+        "ema_x": null,
+        "ha_rule": null
       }
     },
     {
@@ -234,6 +235,10 @@
       "st_dist_pct": 1.1,
       "st_bar": "2026-12-02",
       "st_flip_move_3d": 11.7,
+      "stop_fired": {
+        "date": "2026-12-02",
+        "type": "PE"
+      },
       "ha_colour": "red",
       "ha_days": 5,
       "ha_next_open": 927.98,
@@ -265,8 +270,11 @@
         "blocks": [
           "same side already open"
         ],
-        "cautions": [],
-        "ema_x": null
+        "cautions": [
+          "3x stop fired recently"
+        ],
+        "ema_x": null,
+        "ha_rule": null
       }
     },
     {
@@ -443,7 +451,8 @@
           "blocks": [
             "same side already open"
           ]
-        }
+        },
+        "ha_rule": null
       }
     },
     {
@@ -621,7 +630,8 @@
           "IVP under 30"
         ],
         "cautions": [],
-        "ema_x": null
+        "ema_x": null,
+        "ha_rule": null
       }
     },
     {
@@ -754,7 +764,16 @@
           "IVP under 30"
         ],
         "cautions": [],
-        "ema_x": null
+        "ema_x": null,
+        "ha_rule": {
+          "side": "BPS",
+          "size": "full",
+          "age": 2,
+          "flip_pos": "above",
+          "ema": 12870.94,
+          "blocks": [],
+          "open_same": true
+        }
       }
     },
     {
@@ -915,7 +934,16 @@
           "same side already open"
         ],
         "cautions": [],
-        "ema_x": null
+        "ema_x": null,
+        "ha_rule": {
+          "side": "CS",
+          "size": "half",
+          "age": 0,
+          "flip_pos": "above",
+          "ema": 1393.6,
+          "blocks": [],
+          "open_same": true
+        }
       }
     },
     {
@@ -1024,7 +1052,16 @@
           "same side already open"
         ],
         "cautions": [],
-        "ema_x": null
+        "ema_x": null,
+        "ha_rule": {
+          "side": "CS",
+          "size": "half",
+          "age": 0,
+          "flip_pos": "above",
+          "ema": 1141.98,
+          "blocks": [],
+          "open_same": true
+        }
       }
     },
     {
@@ -1151,7 +1188,8 @@
           "same side already open"
         ],
         "cautions": [],
-        "ema_x": null
+        "ema_x": null,
+        "ha_rule": null
       }
     },
     {
@@ -1227,7 +1265,7 @@
       "st_price": 290.95,
       "st_dist_pct": 10.2,
       "st_bar": "2026-12-02",
-      "st_flip_move_3d": 8.2,
+      "st_flip_move_3d": -5.7,
       "ha_colour": "red",
       "ha_days": 2,
       "ha_next_open": 301.47,
@@ -1269,6 +1307,15 @@
           "blocks": [
             "same side already open"
           ]
+        },
+        "ha_rule": {
+          "side": "CS",
+          "size": "full",
+          "age": 1,
+          "flip_pos": "below",
+          "ema": 304.61,
+          "blocks": [],
+          "open_same": true
         }
       }
     },
@@ -1459,7 +1506,8 @@
           "blocks": [
             "same side already open"
           ]
-        }
+        },
+        "ha_rule": null
       }
     }
   ],
@@ -1497,39 +1545,6 @@
       "concern": "Supertrend RED but the short put / put spread is still open",
       "action": "Close it and sell the call",
       "text": "CUMMINSIND: Supertrend is RED: the open short put / put spread (4000PE 2026-12-29) is the opposite of the colour rule - close it and sell the call."
-    },
-    {
-      "level": "BREACH",
-      "type": "Invalid stop order",
-      "symbol": "BPCL",
-      "expiry": null,
-      "strike": null,
-      "opt_type": null,
-      "concern": "Orphan: Likely orphaned: sold 1975 @ 1.3 but no open short matches; stop_loss 3.95 + target 0.5 still pending: a stop firing would BUY a new long",
-      "action": "Check the position; if closed, cancel the legs (order 2432612013506773)",
-      "text": "BPCL: Likely orphaned: sold 1975 @ 1.3 but no open short matches; stop_loss 3.95 + target 0.5 still pending: a stop firing would BUY a new long"
-    },
-    {
-      "level": "BREACH",
-      "type": "Invalid stop order",
-      "symbol": "BPCL",
-      "expiry": null,
-      "strike": null,
-      "opt_type": null,
-      "concern": "Orphan: Likely orphaned: sold 7900 @ 2.15 but no open short matches; stop_loss 6.45 + target 0.85 still pending: a stop firing would BUY a new long",
-      "action": "Check the position; if closed, cancel the legs (order 3132611232029873)",
-      "text": "BPCL: Likely orphaned: sold 7900 @ 2.15 but no open short matches; stop_loss 6.45 + target 0.85 still pending: a stop firing would BUY a new long"
-    },
-    {
-      "level": "BREACH",
-      "type": "Invalid stop order",
-      "symbol": "BPCL",
-      "expiry": null,
-      "strike": null,
-      "opt_type": null,
-      "concern": "Orphan: Likely orphaned: sold 1975 @ 2.7 but no open short matches; stop_loss 8.35 + target 1.1 still pending: a stop firing would BUY a new long",
-      "action": "Check the position; if closed, cancel the legs (order 3132611132160573)",
-      "text": "BPCL: Likely orphaned: sold 1975 @ 2.7 but no open short matches; stop_loss 8.35 + target 1.1 still pending: a stop firing would BUY a new long"
     },
     {
       "level": "WARN",
@@ -1608,15 +1623,26 @@
       "text": "SHRIRAMFIN: Supertrend within 1.1% of flipping red"
     },
     {
-      "level": "WARN",
-      "type": "HA green on call",
+      "level": "EXIT",
+      "type": "HA exit",
+      "symbol": "CGPOWER",
+      "expiry": "2026-12-29",
+      "strike": 900.0,
+      "opt_type": "CE",
+      "concern": "Heikin-Ashi is green (4d) and above its 21 EMA while a call is sold: the uptrend is confirmed (price 818; bar 2026-12-02)",
+      "action": "Close the call",
+      "text": "CGPOWER: Heikin-Ashi green above its 21 EMA with a call sold"
+    },
+    {
+      "level": "EXIT",
+      "type": "HA exit",
       "symbol": "BSE",
       "expiry": "2026-12-29",
       "strike": 4450.0,
       "opt_type": "CE",
-      "concern": "Heikin-Ashi is green again (6d) while a call is sold against a green Supertrend: the pullback looks over (price 3970, resistance 4003.3 (+0.8% from the price, flip 2026-11-18); support 3694 (-7.0% from the price, flip 2026-11-25); the candle turns red if tomorrow's average price is below 4022.52, bar 2026-12-02)",
-      "action": "Consider closing the call",
-      "text": "BSE: Heikin-Ashi green 6d with a call sold against a green Supertrend"
+      "concern": "Heikin-Ashi is green (6d) and above its 21 EMA while a call is sold: the uptrend is confirmed (price 3970; bar 2026-12-02)",
+      "action": "Close the call",
+      "text": "BSE: Heikin-Ashi green above its 21 EMA with a call sold"
     },
     {
       "level": "WARN",
@@ -1628,6 +1654,17 @@
       "concern": "Heikin-Ashi is red (1d) while a bull put spread is open (Supertrend green): resistance 1469 (+5.3% from the price, flip 2026-12-02); support 1309.4 (-6.1% from the price, flip 2026-11-23); price 1395; the candle turns green if tomorrow's average price is above 1417.4 (bar 2026-12-02)",
       "action": "Your call: sell a call above 1469, or hold the put spread",
       "text": "HCLTECH: Heikin-Ashi red 1d with a put spread open"
+    },
+    {
+      "level": "EXIT",
+      "type": "HA exit",
+      "symbol": "CUMMINSIND",
+      "expiry": "2026-12-29",
+      "strike": 4650.0,
+      "opt_type": "CE",
+      "concern": "Heikin-Ashi is green (6d) and above its 21 EMA while a call is sold: the uptrend is confirmed (price 4282; bar 2026-12-02)",
+      "action": "Close the call",
+      "text": "CUMMINSIND: Heikin-Ashi green above its 21 EMA with a call sold"
     }
   ],
   "events_file_at": "2026-12-02T17:44:47.222012+00:00",
