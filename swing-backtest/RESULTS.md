@@ -344,3 +344,11 @@ Clean Heikin-Ashi flip (no wick on the flip side, no doji) within 3% of the HA s
 | every flip | 60% target + 3x | +0.028% / 1.26 | +0.065% / 1.32 |
 | no signal (every 10 sessions) | 60% target + 3x | +0.013% / 1.11 | +0.033% / 1.15 |
 The level stop fires on 42-45% of rule trades. No edge from the filters; shown as an information tag only (CLAUDE.md, 2026-12-01).
+
+## Options Strategy V2 score study (2026-12-02, `v2_score_study.py`, `results/v2_score_summary.csv`, `results/v2_score_trend_summary.csv`)
+V2 score (flip 30 + location in ATR 25 + structure 25 + candle quality 20) at a clean HA flip, 218 F&O stocks, 4 years, Black-Scholes proxy (31 sessions to expiry, exit at 16 bars, 0.12 delta, call side naked, put side a 4%-wide spread), P&L in % of spot.
+- Direction (16-session move in the structure's favour): BPS flat across score buckets (+1.72 / +1.78 / +1.67 / +1.47% against a +1.78% baseline, i.e. market drift); CS improves with score (stock rose 2.29 / 2.04 / 1.45 / 1.48% against 1.78% baseline). Candle quality shows no information; double top / lower high helps the call side only.
+- Option P&L, exits 60% target + 3x backstop (X3): BPS profit factor 1.39 / 1.47 / 1.39 / 1.06 by bucket (baseline 1.28); naked CS 0.81 / 0.89 / 0.99 / 0.92 (baseline 0.88), p1 loss about -3.5% of spot.
+- Level-break exit (close beyond the frozen level + 0.5 ATR, exit next close) lowers profit factor on both sides (BPS 1.47 -> 1.16, CS 0.89 -> 0.83); no buffer is worse still. A 2x-credit stop on the spread halves the 1% tail (-2.05% -> -0.96% of spot) and costs about 0.03% of spot per trade (PF 1.47 -> 1.17).
+- Trend split: naked CS with score >= 60 and the close below its SMA50 reaches profit factor 0.97 (baseline below SMA50: 0.80); BPS signals add nothing over always selling (baseline PF 1.2-1.35).
+Reading: the market drift (about +1.8% per 16 sessions in this sample) decides most outcomes; V2 as a score helps the call side modestly and the put side not at all.
