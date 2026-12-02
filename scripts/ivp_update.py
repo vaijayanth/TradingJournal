@@ -30,7 +30,20 @@ from fetch_bhavcopy import KEEP, get, rows_of  # noqa: E402
 
 HIST = ROOT / "market-data" / "iv_history.json"
 CACHE = ROOT / "options-backtest" / "data" / "fo_ivp"
-OUTS = [ROOT / b / "data" / "ivp.json" for b in ("dhan-live", "zerodha-live", "icici-live")]
+BROKERS = {"dhan": "dhan-live", "zerodha": "zerodha-live", "icici": "icici-live"}
+OUTS = [ROOT / b / "data" / "ivp.json" for b in BROKERS.values()]
+
+
+def write_if_changed(path, text):
+    """Write text to path only when it differs from what is stored. Returns True when written."""
+    try:
+        if path.read_text() == text:
+            return False
+    except OSError:
+        pass
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    return True
 KEEP_DAYS = 300
 WINDOW = 252
 
@@ -142,6 +155,7 @@ def tiers(days, min_days=150):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--broker", choices=sorted(BROKERS), help="write only this broker's ivp.json (default: all)")
     a = ap.parse_args()
     hist = json.loads(HIST.read_text()) if HIST.exists() and not a.rebuild else {"days": {}, "holidays": []}
     days, hol = hist["days"], set(hist.get("holidays", []))
@@ -181,17 +195,16 @@ def main():
     keep = sorted(days)[-KEEP_DAYS:]
     days = {k: days[k] for k in keep}
     HIST.parent.mkdir(parents=True, exist_ok=True)
-    HIST.write_text(json.dumps({"as_of": keep[-1], "method": "ATM IV from NSE F&O bhavcopy settlement prices, expiry 20-60d, BS inversion", "holidays": sorted(hol), "days": days}, separators=(",", ":")))
+    write_if_changed(HIST, json.dumps({"as_of": keep[-1], "method": "ATM IV from NSE F&O bhavcopy settlement prices, expiry 20-60d, BS inversion", "holidays": sorted(hol), "days": days}, separators=(",", ":")))
     asof, rows = stats(days)
     for s_, t_ in tiers(days).items():
         if s_ in rows:
             rows[s_].update(t_)
     payload = json.dumps({"as_of": asof, "window_sessions": WINDOW, "source": "NSE F&O bhavcopy (end-of-day settlement prices)", "rows": rows}, indent=0, separators=(",", ":"))
-    for p in OUTS:
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(payload)
+    outs = [ROOT / BROKERS[a.broker] / "data" / "ivp.json"] if a.broker else OUTS
+    wrote = [p.parent.parent.name for p in outs if write_if_changed(p, payload)]
     age = (today - datetime.strptime(asof, "%Y-%m-%d").date()).days
-    print(f"IVP as of {asof} for {len(rows)} stocks (written to {', '.join(p.parent.parent.name for p in OUTS)})" + (f"; newest bhavcopy is {age} days old (weekend/holiday or not published yet)" if age > 1 else ""))
+    print(f"IVP as of {asof} for {len(rows)} stocks (written: {', '.join(wrote) or 'nothing, unchanged'})" + (f"; newest bhavcopy is {age} days old (weekend/holiday or not published yet)" if age > 1 else ""))
 
 
 if __name__ == "__main__":
