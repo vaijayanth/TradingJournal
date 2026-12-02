@@ -10641,15 +10641,35 @@ function ccAlertSub(type) {
     if (sel) sel.value = type;
   }
 }
+// ── Options Strategy V2 (OPTIONS_STRATEGY_V2.md, phase 1: read-only entry list) ──
+// Each stock carries `v2` from the engine: side (CS / BPS from the HA colour), score 0-100 (flip event + location in ATR from the immediate HA level + structure: double top / lower high or the put mirror), size, the
+// proposed structure and a 0.12-delta strike proxy, and blocks (ban, results window, same side open, IVP under 30). Rows with score 50+ are listed, best first; blocked rows sort after the clear ones. Information only.
+const ccV2Rows = d => (d.stocks || []).filter(x => x.v2 && x.v2.score >= 50).map(x => { const v = x.v2; return { symbol: x.symbol, kind: 'entry', type: 'V2 ' + v.side, level: 'ENTER', v2: v, v2blocked: v.blocks.length > 0, ord: (v.blocks.length ? 1000 : 0) + (100 - v.score) }; });
+const ccV2Action = r => { const v = r.v2, ce = v.side === 'CS', t = (ce ? 'CE' : 'PE'); return v.blocks.length ? 'Blocked: ' + v.blocks.join(', ') : v.size === 'none' ? 'Skip: size none' : `Sell ${v.structure}${v.strike ? ' ~' + v.strike + t : ''}, ${v.size} size`; };
+const ccV2Cols = () => [].concat(ccBaseCols(ccStockCell), [
+  { h: 'Score', v: r => r.v2.score, ctr: true, w: 104, c: r => { const v = r.v2, col = v.score >= 70 ? 'var(--green)' : v.score >= 50 ? 'var(--amber)' : 'var(--text-muted)', p = v.parts;
+    return `<div style="white-space:nowrap"><b style="color:${col};font-size:15px">${v.score}</b></div><div style="color:var(--text-muted);font-size:10px;white-space:nowrap" title="Flip ${p.flip} + location ${p.loc} + structure ${p.stru}${v.stru ? ' (' + dhEsc(v.stru) + ')' : ''}, out of 80, scaled to 100">F${p.flip} L${p.loc} S${p.stru}${v.stru ? ' · ' + dhEsc(v.stru) : ''}</div>`; } },
+  { h: 'Side', v: r => r.v2.side, txt: true, ctr: true, w: 58, c: r => `<b style="color:var(--${r.v2.side === 'CS' ? 'red' : 'green'})" title="${r.v2.side === 'CS' ? 'Call sale: HA is red' : 'Bull put spread: HA is green'}">${r.v2.side}</b>` },
+  { h: 'Level', v: r => r.v2.dist_atr ?? 99, ctr: true, w: 92, c: r => { const v = r.v2; return v.level == null ? ccDash : `<div style="white-space:nowrap"><b>${ccP(v.level)}</b></div><div style="color:var(--text-muted);font-size:11px;white-space:nowrap" title="Distance of the price from the immediate HA ${v.side === 'CS' ? 'resistance' : 'support'}, in ATR(14) units${v.flip_age != null ? '; HA flipped ' + (v.flip_age === 0 ? 'on the last bar' : v.flip_age + ' bar(s) ago') : ''}">${v.dist_atr == null ? '' : (v.dist_atr < 0 ? 'through it' : v.dist_atr.toFixed(1) + ' ATR') + ' · ' + v.dist_pct + '%'}</div>`; } },
+  { h: 'Proposed', v: r => r.v2.structure, txt: true, nw: 170, c: r => { const v = r.v2, t = v.side === 'CS' ? 'CE' : 'PE';
+    return `<div style="white-space:nowrap"><b>${dhEsc(v.structure)}</b></div><div style="color:var(--text-muted);font-size:11px;white-space:nowrap" title="Short strike = a Black-Scholes proxy of 0.12 delta from the ATM IV, never inside the level; the real strike comes from the option chain at ticket time. Expiry: the first listed one at least 30 days out">${v.strike ? '~' + v.strike + t : ''}${v.expiry ? ' · ' + dhFmtDate(v.expiry) + ' · ' + v.dte + 'd' : ''}</div>`; } },
+  { h: 'Size / gates', v: r => (r.v2.blocks.length ? 9 : 0) + ({ full: 0, half: 1, none: 2 }[r.v2.size] || 0), txt: true, nw: 190, c: r => { const v = r.v2;
+    const size = `<b style="color:var(--${v.size === 'full' ? 'green' : v.size === 'half' ? 'amber' : 'text-muted'})">${v.size === 'none' ? 'skip' : v.size + ' size'}</b>`;
+    return size + (v.blocks.length ? `<div style="color:var(--red);font-size:11px">${dhEsc(v.blocks.join(' · '))}</div>` : '') + (v.cautions.length ? `<div style="color:var(--amber);font-size:11px">${dhEsc(v.cautions.join(' · '))}</div>` : ''); } },
+  ccEvCol(),
+  { h: 'Action', v: r => ccV2Action(r), txt: true, nw: 220, c: r => `<b>${dhEsc(ccV2Action(r))}</b>` },
+]);
 function ccActRows(d, tierRows) {
   const have = new Set(tierRows.map(r => r.symbol));
   const al = (d.alerts || []).filter(a => !(a.type === 'New trade' && have.has(a.symbol))).slice().sort(ccAlertSort)
     .map(a => Object.assign({}, a, { kind: ccKind(a.type), ord: ccTypeOrd(a) }));
-  const en = tierRows.slice().sort(ccEntryPrioCmp)
+  const enTier = tierRows.slice().sort(ccEntryPrioCmp)
     .map((r, i) => Object.assign({}, r, { kind: 'entry', type: 'Tier ' + r.tier, level: 'ENTER', ord: 100 + i }));   // default order = entry priority (clean, tier A first, IV percentile), see ccEntryClean
+  const v2mode = (d.stocks || []).some(x => x.v2), enV2 = ccV2Rows(d), en = v2mode ? enV2 : enTier;   // Options Strategy V2 (phase 1, user 2026-12-03): the Entry tab is the V2 ranked list; the Supertrend tier list is the fallback when the engine has no V2 block
   // BPS re-sell prompt (user, 2026-11-23): the short put was bought back (GTT target / profit exit) but its long PE hedge is still held
   // and the Supertrend is still green = the stock is moving up, so a NEW short PE can be sold above the hedge
   const rs = [], stk = Object.fromEntries((d.stocks || []).map(x => [x.symbol, x]));
+  if (v2mode) return al.concat(en);   // V2 mode: the Supertrend re-sell prompt is not part of the V2 list
   (d.alerts || []).filter(a => a.type === 'Leftover hedge' && a.opt_type === 'PE').forEach(a => {
     const s = stk[a.symbol];
     if (!s || s.colour !== 'green' || ccInBan(a.symbol)) return;
@@ -10881,6 +10901,7 @@ function ccActionsBox(d, pfx, tierRows, showEntry) {
   const all = ccActRows(d, tierRows);
   window._ccSegs = []; window._ccSegN = {};
   if (!all.length) return `<div class="d2-panel"><div class="d2-panel-head"><div><div class="d2-title">Actions</div></div></div><div class="d2-edge-foot" style="border:0">Nothing to act on: no alerts on the open option legs${showEntry ? ' and no entry signals' : ''}.</div></div>`;
+  const haveV2 = (d.stocks || []).some(x => x.v2);
   const segs = ['exit', 'fix'].concat(showEntry ? ['entry', 'ha', 'watch', 'all'] : ['ha', 'watch']);
   // Heikin-Ashi tab (user, 2026-11-30): every stock of this workspace's option universe with its HA colour, filtered Red / Green; a stock with an open position and a prompt shows it in Action
   const haPrompt = {}; all.filter(r => r.kind === 'ha').forEach(r => { if (!haPrompt[r.symbol]) haPrompt[r.symbol] = r; });
@@ -10894,24 +10915,26 @@ function ccActionsBox(d, pfx, tierRows, showEntry) {
   const typeFilters = rows => [['all', 'All types', () => true]].concat(CC_TYPE_ORDER.filter(t => rows.some(r => r.type === t)).map(t => [t, t, r => r.type === t]));
   const entryFilters = rows => [['all', 'All entry signals', () => true]].concat([1, 2, 3, 4, 5].filter(t => rows.some(r => r.tier === t)).map(t => ['t' + t, 'Tier ' + t, r => r.tier === t]),
     [['put', 'BPS', r => r.desired === 'PUT_SPREAD' || /BPS|bull put/i.test(r.action || '')], ['call', 'Sell call', r => r.desired === 'CALL'], ['clear', 'Clear to open (no alert)', r => !ccRowFlag(r)], ['alert', 'Has an alert (event, ban, stop cool-off)', r => ccRowFlag(r)]]);
+  const v2Filters = [['all', 'All V2 setups (score 50+)', () => true], ['s70', 'Score 70+ (full size for calls)', r => !r.v2 || r.v2.score >= 70], ['s50', 'Score 50 to 69', r => !r.v2 || (r.v2.score >= 50 && r.v2.score < 70)],
+    ['cs', 'Call sales (CS)', r => !r.v2 || r.v2.side === 'CS'], ['bps', 'Put spreads (BPS)', r => !r.v2 || r.v2.side === 'BPS'], ['clear', 'Clear to open (no block)', r => !r.v2 || !r.v2.blocks.length], ['blocked', 'Blocked', r => !!(r.v2 && r.v2.blocks.length)]];
   const R = d.rules || {};
   const tierIntro = 'Supertrend only, no RSI: green = BPS (bull put spread), red = sell call. Tier = when the current colour began: 1 today, 2 within a week, 3 within 30 days, 4 within 90 days, 5 older. Stocks with open option legs are not listed. The Issue column warns of results / ex-dividend dates and, in bold red, the NSE F&amp;O ban (no new position in a banned stock): <b>✕ Do not open</b> = inside the ' + (R.event_close_days ?? 15) + '-day close window now, <b>⚠ Close by</b> = the window opens before the expiry. Click a tier row for details. ' + (WS.id === 'zerodha' ? 'Place with /zerodha-option-order' : 'Place with /dhan-superorder (Part 3)') + ' (strikes and premiums come from live quotes there).';
   const meta = {
     exit: { title: 'Exit', hint: 'Confirmed exit signals only, most urgent first: colour flipped with the old leg open, 3× premium, through the hedge, beyond the strike, expiry or event close, F&O ban, profit exit. Watch items are in the Watch tab.', empty: 'No confirmed exit signal: nothing to close.' },
     fix: { title: 'Fix', hint: 'Open positions that are not properly protected: stop or GTT problems, missing or partial hedge, leftover long legs.', empty: 'Nothing to fix: every short has its stop and hedge.' },
-    entry: { title: 'Entry', hint: tierIntro, empty: 'No entry signals: no stock has flipped without already having open option legs.' },
+    entry: { title: 'Entry (Options Strategy V2)', hint: haveV2 ? 'Options Strategy V2, read-only. Direction = the Heikin-Ashi colour: red = call sale (CS), green = bull put spread (BPS). Score 0-100 = flip event (30, fading over 3 bars) + location (up to 25, the price within 0.5 / 1 / 2 ATR of the immediate HA level) + structure (up to 25: double top / bottom, or lower high / higher low), scaled from 80. Calls: 70+ full size, 50-69 half; puts: sized by IVP (50+ full, 30-49 half, under 30 skip). A naked call needs score 60+ and the close below the 50-day average, otherwise a bear call spread. The strike is a 0.12-delta proxy; the chain gives the real one. Blocks: F&O ban, results / ex-dividend window, the same side already open, IVP under 30. Information only; the Supertrend still drives the Exit and Fix tabs in phase 1.' : tierIntro, empty: haveV2 ? 'No V2 setup scores 50 or more today.' : 'No entry signals: no stock has flipped without already having open option legs.' },
     watch: { title: 'Watch', hint: 'Not exit signals, nothing to do yet: a Supertrend close to flipping, a premium nearing the 3× stop, a price near a short strike.', empty: 'Nothing to watch.' },
     ha: { title: 'Heikin-Ashi', hint: 'The daily Heikin-Ashi colour of every stock in the option universe (confirmed close; an arrow marks today\'s still-forming candle). Filter by red or green. Where you hold a position and HA gives a prompt, the Action column says what to consider; the call sale or the close stays your discretion.', empty: 'No Heikin-Ashi data yet: refresh to compute it.' },
     all: { title: 'All actions', hint: 'Exit first, then Fix, then Entry, then Heikin-Ashi.', empty: 'None.' },
   };
   const body = segs.map(k => {
     const rs = k === 'all' ? all : k === 'ha' ? haRows : all.filter(r => r.kind === k), m = meta[k];
-    return `<div class="cc-asub" data-k="${k}" style="${k === cur ? '' : 'display:none'}">` + (k === 'entry' ? ccOpenToday(rs) : '') + ccTbl(pfx + '_' + k, {
+    return `<div class="cc-asub" data-k="${k}" style="${k === cur ? '' : 'display:none'}">` + (k === 'entry' && !haveV2 ? ccOpenToday(rs) : '') + ccTbl(pfx + '_' + k, {
       title: m.title, hint: m.hint, rows: rs, search: r => r.symbol + ' ' + (r.concern || r.text || ''), empty: m.empty, sort: [-1, 1], defKey: r => r.ord, fixed: true,
       rowKey: r => ccIsTier(r) ? r.symbol : null, detail: ccTierDetail, filters2: ccSigFilters2,
-      filters: k === 'entry' ? entryFilters(rs) : k === 'ha' ? [['all', 'All stocks', () => true], ['red', 'HA red', r => r.haColour === 'red'], ['green', 'HA green', r => r.haColour === 'green'], ['fred', 'Flipped red in the last 3 days', r => r.haColour === 'red' && r.haAge <= 3], ['fgreen', 'Flipped green in the last 3 days', r => r.haColour === 'green' && r.haAge <= 3], ['fgcs', 'Flipped green, call (CS) open', r => r.haColour === 'green' && r.haAge <= 3 && /CS/.test(ccOpenOf(r.symbol))], ['frbps', 'Flipped red, put spread (BPS) open', r => r.haColour === 'red' && r.haAge <= 3 && /BPS|Short put/.test(ccOpenOf(r.symbol))]] : typeFilters(rs),
+      filters: k === 'entry' ? (haveV2 ? v2Filters : entryFilters(rs)) : k === 'ha' ? [['all', 'All stocks', () => true], ['red', 'HA red', r => r.haColour === 'red'], ['green', 'HA green', r => r.haColour === 'green'], ['fred', 'Flipped red in the last 3 days', r => r.haColour === 'red' && r.haAge <= 3], ['fgreen', 'Flipped green in the last 3 days', r => r.haColour === 'green' && r.haAge <= 3], ['fgcs', 'Flipped green, call (CS) open', r => r.haColour === 'green' && r.haAge <= 3 && /CS/.test(ccOpenOf(r.symbol))], ['frbps', 'Flipped red, put spread (BPS) open', r => r.haColour === 'red' && r.haAge <= 3 && /BPS|Short put/.test(ccOpenOf(r.symbol))]] : typeFilters(rs),
       group: k === 'all' ? (r => r.kind) : undefined, groups: k === 'all' ? [{ key: 'exit', label: 'Exit' }, { key: 'fix', label: 'Fix' }, { key: 'entry', label: 'Entry' }, { key: 'ha', label: 'Heikin-Ashi' }, { key: 'watch', label: 'Watch' }] : undefined,
-      cols: ccActCols() }) + '</div>'; }).join('');
+      cols: k === 'entry' && haveV2 ? ccV2Cols() : ccActCols() }) + '</div>'; }).join('');
   return body;
 }
 // Option entry priority: stocks that need an option trade (ENTER / FLIP), most recent Supertrend flip first

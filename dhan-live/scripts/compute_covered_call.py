@@ -220,6 +220,100 @@ def _ha_setups(hi, lo, cl, hc, ho, col, dates):
     return None
 
 
+V2_W_FLIP, V2_W_LOC, V2_W_STRU, V2_DBL_TOL_PCT, V2_N12 = 30, 25, 25, 1.0, 1.175   # Options Strategy V2 (user, 2026-12-02/03): weights (max 80, scaled to 100), double top / bottom tolerance, 0.12-delta z
+
+
+def _v2_raw(hi, lo, cl, hc, ho, col, dates):
+    """V2 raw inputs per stock (Options Strategy V2, OPTIONS_STRATEGY_V2.md): ATR(14), the 50-day average, the HA flip within the last 3 completed bars (age 0-2, colour after the flip, doji flag = body < 20% of
+    the HA range) and the last three confirmed real-price 3-bar swing highs / lows (price, bars ago, date) for the double top / lower high (double bottom / higher low) structure. Information only."""
+    n = len(cl)
+    pc = [cl[0]] + list(cl[:-1])
+    atr = max(hi[0] - lo[0], 0.0)
+    for i in range(1, n):
+        atr = (atr * 13 + max(hi[i] - lo[i], abs(hi[i] - pc[i]), abs(lo[i] - pc[i]))) / 14
+    hh = [max(hi[i], ho[i], hc[i]) for i in range(n)]
+    ll = [min(lo[i], ho[i], hc[i]) for i in range(n)]
+    fl_age = fl_col = fl_doji = None
+    for k in range(3):
+        i = n - 1 - k
+        if i >= 1 and col[i] != col[i - 1]:
+            rng = hh[i] - ll[i]
+            fl_age, fl_col, fl_doji = k, col[i], bool(rng > 0 and abs(hc[i] - ho[i]) / rng < 0.20)
+            break
+    f = 3
+    sh = [(round(hi[i], 2), n - 1 - i, str(dates[i])[:10]) for i in range(max(f, n - 130), n - f) if hi[i] == max(hi[i - f:i + f + 1])][-3:]
+    sl = [(round(lo[i], 2), n - 1 - i, str(dates[i])[:10]) for i in range(max(f, n - 130), n - f) if lo[i] == min(lo[i - f:i + f + 1])][-3:]
+    return {"atr": round(atr, 4), "sma50": round(sum(cl[-50:]) / 50, 2) if n >= 50 else None, "fl_age": fl_age, "fl_col": fl_col, "fl_doji": fl_doji, "sh": sh, "sl": sl}
+
+
+def _v2_signal(s_, r_, ban, mdate, lots):
+    """Options Strategy V2 signal for one stock (user, 2026-12-02 'defaults', 2026-12-03 'approve phase 1'; swing-backtest/v2_score_study.py): direction = the HA colour (red -> call sale CS, green -> bull put spread BPS).
+    Score = (flip event 30 [age 0 / 1 / 2 = 30 / 20 / 10] + location up to 25 [distance of the price from the IMMEDIATE HA level in ATR: <= 0.5 -> 25, <= 1 -> 18, <= 2 -> 8] + structure up to 25 [double top / bottom = 25,
+    lower high / higher low = 15, on real-price swings within 20 bars]) / 80 x 100. Candle quality is NOT scored (no information in the test); a doji flip candle is a caution. Size: calls follow the score (>= 70 full, 50-69 half,
+    below 50 none), puts follow the IVP gate (>= 50 full, 30-49 half), IVP < 30 skips both; naked call only with score >= 60 AND the close below the 50-day average, otherwise a bear call spread. The short strike is a
+    Black-Scholes proxy of 0.12 delta from the stock's ATM IV, never inside the level; the real strike comes from the option chain at ticket time. Blocks: F&O ban, results / ex-dividend close window, the same side already open, IVP < 30.
+    Information only: no rule, alert, guardrail or order reads it (phase 1)."""
+    raw = (r_ or {}).get("v2raw")
+    if not raw or not raw.get("atr"):
+        return None
+    colour, px, atr = r_["colour"], s_["spot"], raw["atr"]
+    cs = colour == "red"
+    side = "CS" if cs else "BPS"
+    flip = {0: V2_W_FLIP, 1: 20, 2: 10}.get(raw["fl_age"], 0) if raw.get("fl_col") == colour else 0
+    level = r_.get("res") if cs else r_.get("sup")
+    dist = ((level - px) if cs else (px - level)) / atr if level else None
+    loc = 0 if dist is None or dist < 0 else (V2_W_LOC if dist <= 0.5 else 18 if dist <= 1 else 8 if dist <= 2 else 0)
+    sw = raw["sh"] if cs else raw["sl"]
+    stru, stru_txt = 0, None
+    if len(sw) >= 2:
+        (p1, a1, _), (p2, a2, _) = sw[-2], sw[-1]
+        gap = a1 - a2
+        if a2 <= 20 and 5 <= gap <= 40 and abs(p2 - p1) / p1 * 100 <= V2_DBL_TOL_PCT:
+            stru, stru_txt = V2_W_STRU, "double top" if cs else "double bottom"
+        elif a2 <= 20 and gap <= 60 and ((p2 <= p1 * 0.995) if cs else (p2 >= p1 * 1.005)):
+            stru, stru_txt = 15, "lower high" if cs else "higher low"
+    tot = flip + loc + stru
+    score = round(tot / 80 * 100)
+    ivp = s_.get("ivp")
+    size = ("full" if score >= 70 else "half" if score >= 50 else "none") if cs else ("none" if ivp is None else "full" if ivp >= 50 else "half" if ivp >= 30 else "none")
+    if ivp is not None and ivp < 30:
+        size = "none"
+    exps = sorted(lots or {})
+    ok = [e for e in exps if (datetime.strptime(e, "%Y-%m-%d").date() - mdate).days >= 30]
+    expiry = ok[0] if ok else (exps[-1] if exps else None)
+    dte = (datetime.strptime(expiry, "%Y-%m-%d").date() - mdate).days if expiry else None
+    iv = s_.get("iv")
+    sig = (iv / 100 if iv and iv > 3 else iv) if iv else None
+    strike = None
+    if sig and dte:
+        k = px * (2.718281828 ** ((1 if cs else -1) * V2_N12 * sig * (dte / 365) ** 0.5))
+        if level:
+            k = max(k, level) if cs else min(k, level)
+        strike = round(k, 2) if k < 100 else round(k)
+    sma50 = raw.get("sma50")
+    naked = bool(cs and score >= 60 and sma50 and px < sma50)
+    shorts = [l for l in s_.get("legs", []) if l["side"] == "SHORT"]
+    blocks = []
+    if s_["symbol"] in ban:
+        blocks.append("F&O ban")
+    if s_.get("event_block"):
+        blocks.append("results / ex-dividend window")
+    if any(l["type"] == ("CE" if cs else "PE") for l in shorts):
+        blocks.append("same side already open")
+    if ivp is not None and ivp < 30:
+        blocks.append("IVP under 30")
+    cautions = []
+    if raw.get("fl_doji") and flip:
+        cautions.append("doji flip candle")
+    if dist is not None and dist < 0:
+        cautions.append("price already through the level")
+    if s_.get("stop_fired"):
+        cautions.append("3x stop fired recently")
+    return {"side": side, "score": score, "parts": {"flip": flip, "loc": loc, "stru": stru}, "stru": stru_txt, "size": size, "level": level, "dist_atr": round(dist, 2) if dist is not None else None,
+            "dist_pct": round(abs(level - px) / px * 100, 1) if level else None, "structure": ("naked call" if naked else "bear call spread") if cs else "bull put spread", "strike": strike, "expiry": expiry, "dte": dte,
+            "below_sma50": bool(sma50 and px < sma50), "flip_age": raw.get("fl_age") if flip else None, "blocks": blocks, "cautions": cautions}
+
+
 def _ha_state(symbols, data_dir, ttl_minutes=30):
     """Heikin-Ashi daily state per stock (user, 2026-11-30): colour of the last completed HA candle, how many days it has lasted, tomorrow's HA open (known today: the candle turns the other
     colour if the day's average price ends past it), the 5-day high / low (the immediate pivot) and the price. HA close = (O+H+L+C)/4, HA open = (previous HA open + previous HA close)/2.
@@ -231,7 +325,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 5 for s in symbols):
+        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 6 for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -263,7 +357,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
                 days += 1
             chart[s] = _ha_chart(op, hi, lo, cl, hc, ho, x.index)
             out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 5, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
+                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 6, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:
@@ -1002,6 +1096,15 @@ def main():
         r_ = _ha.get(s_.get("symbol"))
         if r_ and r_.get("sig"):
             s_["ha_setup"] = r_["sig"]
+    # Options Strategy V2 signals (phase 1, read-only): the ranked entry list of the Options page and the -v2-signal skills. Information only.
+    _bans = _ban_symbols(DATA)[0]
+    for s_ in stocks:
+        try:
+            v_ = _v2_signal(s_, _ha.get(s_.get("symbol")), _bans, datetime.strptime(market_date, "%Y-%m-%d").date(), {e: None for e in expiries})
+        except Exception:  # noqa: BLE001
+            v_ = None
+        if v_:
+            s_["v2"] = v_
     result = {
         "generated_at": datetime.now(timezone.utc).isoformat(), "market_data_date": market_date, "live_prices_at": live.get("fetched_at") if live_px else None, "super_scan_at": scan.get("fetched_at") if scan_ok else None, "as_of": today.isoformat(),
         "rules": rules, "show_expiries": show_exp, "stocks": stocks, "ivp_as_of": ivp_asof, "alerts": alerts, "events_file_at": events.get("generated_at"), "events_missing": events.get("missing", []),
