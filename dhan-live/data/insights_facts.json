@@ -1,6 +1,6 @@
 {
  "broker": "ND",
- "generated_at": "2026-12-02T23:37:17+05:30",
+ "generated_at": "2026-12-03T00:04:36+05:30",
  "as_of": "2026-12-02",
  "scope": "ND swing shares and ND stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
@@ -621,14 +621,14 @@
   },
   "robustness": {
    "regime": {
-    "nifty_close": 25670.0,
-    "nifty_vs_50dma_pct": 7.8,
-    "nifty_vs_200dma_pct": 6.9,
-    "nifty_20d_return_pct": 9.5,
+    "nifty_close": 25893.0,
+    "nifty_vs_50dma_pct": 8.9,
+    "nifty_vs_200dma_pct": 7.9,
+    "nifty_20d_return_pct": 12.3,
     "trend_label": "uptrend (above both the 50 and 200 day averages)",
-    "vix": 16.09,
-    "vix_chg_pct": 2.1,
-    "vix_1y_percentile_pct": 69.0,
+    "vix": 15.77,
+    "vix_chg_pct": -2.4,
+    "vix_1y_percentile_pct": 68.0,
     "vix_1y_low": 9.15,
     "vix_1y_high": 27.89
    },
@@ -673,9 +673,9 @@
    }
   },
   "vix": {
-   "vix": 16.09,
-   "vix_chg_pct": 2.1,
-   "vix_1y_percentile_pct": 69.0,
+   "vix": 15.77,
+   "vix_chg_pct": -2.4,
+   "vix_1y_percentile_pct": 68.0,
    "vix_1y_low": 9.15,
    "vix_1y_high": 27.89
   },
@@ -855,8 +855,8 @@
    },
    {
     "check": "every exit signal has an order",
-    "pass": false,
-    "detail": "TECHM"
+    "pass": true,
+    "detail": "all ordered"
    },
    {
     "check": "every short option has a stop",
@@ -879,14 +879,14 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 3,
+  "checks_passed": 4,
   "checks_total": 6,
   "guardrail_status": "WARN",
   "guardrail_top": [
    "the cross-check flagged 1 of 9 signals (advisory only, the backtester signal stands and they are not blocked): TECHM",
    "8 stocks were bought in the last 3 days and are not in Dhan holdings yet (settlement timing); positions and P&L exclude them until holdings catch up: RUBICON (0->2), SYNCOMF (0->180), AETHER (0->2), KRISHNADEF (0->3), METROPOLIS (0->8), RAYMOND (0->3), WOCKPHARMA (0->2), JYOTICNC (0->4)",
-   "3 open option exit / strike-breach alerts on 3 stocks (BSE, CGPOWER, CUMMINSIND) - see the Options alerts",
-   "7 super order stop findings (3 high: likely orphaned stop legs that could BUY a new long) - see Options > Alerts; the dhan-superorder skill can cancel them"
+   "6 open option exit / strike-breach alerts on 3 stocks (BSE, CGPOWER, CUMMINSIND) - see the Options alerts",
+   "4 super order stop findings (0 high: likely orphaned stop legs that could BUY a new long) - see Options > Alerts; the dhan-superorder skill can cancel them"
   ],
   "swing_risk": {
    "deep_losers_n": 4,
