@@ -10656,15 +10656,14 @@ const ccScoreCell = v => { const p = v.parts, cs = v.side === 'CS', col = v.scor
   return `<b style="color:${col};font-size:15px;cursor:help" title="${dhEsc(tip)}">${v.score}</b>`; };
 const ccScoreCol = get => ({ h: 'Score', v: r => (get(r) || {}).score ?? -1, ctr: true, w: 64, c: r => { const v = get(r); return v ? ccScoreCell(v) : ccDash; } });
 // Slim column set shared by every Options tab (user, 2026-12-03): Stock, IVP, HA Signal, BPS, [P/L], CS, Score, Events (15d), Action.
-const ccSlimCols = o => { const b = ccBaseCols(o.stock || ccStockCell), a = [b[0], b[1], { h: 'HA Signal', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccV2Sig, txt: true, ctr: true, w: 100 }, b[6]];
+const ccSlimCols = o => { const b = ccBaseCols(o.stock || ccStockCell), a = [b[0], ccScoreCol(ccV2Of), b[1], { h: 'HA Signal', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccV2Sig, txt: true, ctr: true, w: 100 }, b[6]];
   if (o.pnl) a.push(o.pnl);
-  a.push(b[7], ccScoreCol(ccV2Of), { h: 'Events (15d)', v: r => ((window._ccEv || {})[r.symbol] || []).map(e => e.date).sort()[0] || '9999', txt: true, w: 150, c: r => ccEventsCell(r.symbol, o.ex ? o.ex(r) : r.expiry, 15) }, o.action);
+  a.push(b[7], { h: 'Events (15d)', v: r => ((window._ccEv || {})[r.symbol] || []).map(e => e.date).sort()[0] || '9999', txt: true, w: 150, c: r => ccEventsCell(r.symbol, o.ex ? o.ex(r) : r.expiry, 15) }, o.action);
   return a; };
 const ccV2Cols = () => [
-  ccBaseCols(ccStockCell)[0], ccBaseCols(ccStockCell)[1],
+  ccBaseCols(ccStockCell)[0], ccScoreCol(r => r.v2), ccBaseCols(ccStockCell)[1],
   { h: 'HA Signal', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccV2Sig, txt: true, ctr: true, w: 130 },
   ccBaseCols(ccStockCell)[6], ccBaseCols(ccStockCell)[7],
-  ccScoreCol(r => r.v2),
   { h: 'Events (15d)', v: r => ((window._ccEv || {})[r.symbol] || []).map(e => e.date).sort()[0] || '9999', txt: true, w: 150, c: r => ccEventsCell(r.symbol, r.v2.expiry, 15) },
   { h: 'Action', v: r => ccV2Action(r), txt: true, nw: 200, c: r => `<b style="color:var(--${r.v2.blocks.length ? 'text-muted' : r.v2.side === 'CS' ? 'red' : 'green'})" title="${dhEsc(r.v2.structure + (r.v2.expiry ? ' · expiry ' + r.v2.expiry + ' (' + r.v2.dte + 'd)' : '') + (r.v2.cautions.length ? ' · ' + r.v2.cautions.join(', ') : ''))}">${dhEsc(ccV2Action(r))}</b>` },
 ];
