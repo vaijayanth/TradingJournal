@@ -1,74 +1,40 @@
 {
- "generated_at": "2026-12-01T21:54:29+05:30",
+ "generated_at": "2026-12-02T23:19:28+05:30",
  "broker": "dhan",
- "market_data_date": "2026-12-01",
- "signals_generated_at": "2026-12-01T16:12:38.741572+00:00",
- "status": "BLOCK_SYMBOLS",
+ "market_data_date": "2026-12-02",
+ "signals_generated_at": "2026-12-02T17:49:26.342767+00:00",
+ "status": "WARN",
  "global_block": false,
  "counts": {
-  "block": 1,
-  "warn": 8,
+  "block": 0,
+  "warn": 4,
   "info": 0
  },
- "per_symbol_blocks": {
-  "TECHM": [
-   "I8: TECHM: a 2-for-1 split / bonus on 2026-11-30 came after your buys and is not recorded in data/corporate_actions.json (Dhan still shows the OLD share count, so the broker may not have applied it yet); cost, quantity and P&L would be wrong, so no order for this stock until it is resolved"
-  ]
- },
+ "per_symbol_blocks": {},
  "findings": [
-  {
-   "id": "F6",
-   "level": "WARN",
-   "symbol": null,
-   "msg": "signals for 2026-12-01 are PROVISIONAL (Yahoo bars for 278 stocks; the backtester's last publish is 2026-11-30). Re-run the refresh after it publishes."
-  },
   {
    "id": "F5",
    "level": "WARN",
    "symbol": null,
-   "msg": "the cross-check flagged 1 of 14 signals (advisory only, the backtester signal stands and they are not blocked): TIMEX"
-  },
-  {
-   "id": "I8",
-   "level": "BLOCK",
-   "symbol": "TECHM",
-   "msg": "TECHM: a 2-for-1 split / bonus on 2026-11-30 came after your buys and is not recorded in data/corporate_actions.json (Dhan still shows the OLD share count, so the broker may not have applied it yet); cost, quantity and P&L would be wrong, so no order for this stock until it is resolved"
-  },
-  {
-   "id": "I3",
-   "level": "WARN",
-   "symbol": "KARURVYSYA",
-   "msg": "KARURVYSYA: trade log says 0, Dhan holdings say 3. Holdings are used; it usually clears after the next refresh (a recent sale or buy not yet settled)."
-  },
-  {
-   "id": "I3",
-   "level": "WARN",
-   "symbol": "SHREEPUSHK",
-   "msg": "SHREEPUSHK: trade log says 0, Dhan holdings say 3. Holdings are used; it usually clears after the next refresh (a recent sale or buy not yet settled)."
-  },
-  {
-   "id": "I3",
-   "level": "WARN",
-   "symbol": "KTKBANK",
-   "msg": "KTKBANK: trade log says 0, Dhan holdings say 6. Holdings are used; it usually clears after the next refresh (a recent sale or buy not yet settled)."
+   "msg": "the cross-check flagged 1 of 9 signals (advisory only, the backtester signal stands and they are not blocked): TECHM"
   },
   {
    "id": "I3",
    "level": "WARN",
    "symbol": null,
-   "msg": "17 stocks were bought in the last 3 days and are not in Dhan holdings yet (settlement timing); positions and P&L exclude them until holdings catch up: CUPID (0->11), OBEROIRLTY (0->2), PGIL (0->3), RADICO (0->1), DELTACORP (0->58), FILATEX (0->44), IDFCFIRSTB (0->56), PETRONET (0->14), URBANCO (0->26), ABCAPITAL (0->11), BEML (0->2), DBOL (0->32) ..."
+   "msg": "8 stocks were bought in the last 3 days and are not in Dhan holdings yet (settlement timing); positions and P&L exclude them until holdings catch up: RUBICON (0->2), SYNCOMF (0->180), AETHER (0->2), KRISHNADEF (0->3), METROPOLIS (0->8), RAYMOND (0->3), WOCKPHARMA (0->2), JYOTICNC (0->4)"
   },
   {
    "id": "P3",
    "level": "WARN",
    "symbol": null,
-   "msg": "5 open option exit / strike-breach alerts on 5 stocks (BSE, CGPOWER, CUMMINSIND, HCLTECH, INFY) - see the Options alerts"
+   "msg": "3 open option exit / strike-breach alerts on 3 stocks (BSE, CGPOWER, CUMMINSIND) - see the Options alerts"
   },
   {
    "id": "P5",
    "level": "WARN",
    "symbol": null,
-   "msg": "8 super order stop findings (0 high: likely orphaned stop legs that could BUY a new long) - see Options > Alerts; the dhan-superorder skill can cancel them"
+   "msg": "7 super order stop findings (3 high: likely orphaned stop legs that could BUY a new long) - see Options > Alerts; the dhan-superorder skill can cancel them"
   }
  ]
 }

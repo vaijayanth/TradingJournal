@@ -1,44 +1,47 @@
 {
- "as_of": "1 Dec evening (fills recorded; market data still 30 Nov)",
- "written_at": "2026-12-01T21:59:25+05:30",
+ "as_of": "2 Dec night (2 Dec close; facts computed by code)",
+ "written_at": "2026-12-02T23:20:14+05:30",
  "confidence": "low",
- "maturity": "18 closed trades (tier weak): outcome statistics are descriptive only, process and risk are the signal. Closed trades are the stopped-out losers so far; the open book is the other half.",
- "headline": "Nine new swing entries are ordered for tomorrow's open; closing the five structures against the colour and protecting the shorts are what is left.",
+ "maturity": "21 closed swing trades (tier weak): process and risk numbers are the signal, outcome statistics are descriptive only.",
+ "headline": "Eight entries filled at the open, but the TECHM exit signal looks like a split artifact and four option shorts have no stop.",
  "points": [
   {
    "label": "Swing",
+   "text": "Eight new swing entries filled at the open: RUBICON, SYNCOMF, AETHER, KRISHNADEF, METROPOLIS, RAYMOND, WOCKPHARMA and JYOTICNC. Dhan's holdings feed has not caught up with them yet. The only exit signal is TECHM, but it split 2:1 on 30 Nov and Yahoo still shows it green, so treat that red as suspect until you confirm it.",
    "facts": [
     "swing.month_trades",
     "swing.today",
     "swing.open_book",
     "swing.robustness"
-   ],
-   "text": "Nine new entries are ordered as after-market limit orders for tomorrow's open, sized at your tier, and four stocks above it are held back. The signals are provisional because the backtester has not published today's close, so recheck them once it does. TECHM still shows its old share count. Add-ons stay off."
+   ]
   },
   {
    "label": "Options",
+   "text": "Five option contracts closed today for a net loss of Rs20,332. The SHRIRAMFIN 900 put took most of it, Rs17,408, when its 3x stop fired. A stop firing means the earlier layers failed, so look at that structure before re-entering SHRIRAMFIN.",
    "facts": [
     "options_today",
     "options_today.exit_reasons"
-   ],
-   "text": "Three contracts closed today for a net loss of Rs15,950. The BSE 4200 call lost Rs18,240 after the stop leg fired, the INFY 1014 put lost Rs2,240, and the BSE 3500 put made Rs4,530. You also rolled CGPOWER and CUMMINSIND and sold new calls on INFY and HCLTECH against a green trend. Eight shorts have no stop right now."
+   ]
   },
   {
    "label": "Events",
+   "text": "Nothing you hold is exposed to results or dividends in the next three weeks. The January results season is the next thing to plan around.",
    "facts": [
-    "events"
-   ],
-   "text": "Nothing you hold is exposed to results or dividends in the coming weeks. The next window is January, so plan the closes early."
+    "events.exposed_open_positions",
+    "events.next_21_days",
+    "events.calendar_next_90d"
+   ]
   },
   {
    "label": "Risk management",
+   "text": "You pass 3 of 6 discipline checks. The misses: the TECHM exit has no order, the BPCL, BSE, HCLTECH and INFY shorts have no stop, and BSE, CGPOWER and CUMMINSIND are structures against their trend. Three old BPCL stop orders are still pending and could buy a new long if triggered.",
    "facts": [
-    "risk_daily",
-    "openrisk",
-    "options.stress"
-   ],
-   "text": "You pass 2 of 6 discipline checks. The misses are the TECHM block, the TECHM exit signal, the shorts with no stop and five structures against the colour (BSE, CGPOWER, CUMMINSIND, HCLTECH, INFY). Fix the colour mismatches and the stops first."
+    "risk_daily.discipline_checks",
+    "risk_daily.swing_risk",
+    "risk_daily.option_risk",
+    "risk_daily.guardrail_top"
+   ]
   }
  ],
- "action": "Close the structures against the colour, protect the shorts with stops in the app, and tell me when TECHM shows four shares."
+ "action": "Cancel the three orphaned BPCL stop orders, put stops on the four naked calls, and confirm TECHM before any order."
 }
