@@ -139,11 +139,11 @@ def _flip_pivots(hi, lo, hc, ho, col, dates):
     r = s = (None, None)
     if res:
         lv, d, _ = res[-1]
-        top = max([lv] + [a for a, _, ag in res[:-1] if ag <= 20 and lv <= a <= lv * 1.01])
+        top = max([lv] + [a for a, _, ag in res[:-1] if ag <= 20 and lv <= a <= lv * 1.005])
         r = (round(top, 2), d)
     if sup:
         lv, d, _ = sup[-1]
-        bot = min([lv] + [a for a, _, ag in sup[:-1] if ag <= 20 and lv * 0.99 <= a <= lv])
+        bot = min([lv] + [a for a, _, ag in sup[:-1] if ag <= 20 and lv * 0.995 <= a <= lv])
         s = (round(bot, 2), d)
     return r[0], r[1], s[0], s[1]
 
@@ -231,7 +231,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 3 for s in symbols):
+        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 5 for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -263,7 +263,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
                 days += 1
             chart[s] = _ha_chart(op, hi, lo, cl, hc, ho, x.index)
             out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 3, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
+                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 5, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:
