@@ -61,6 +61,15 @@ def build(holdings, uni, week52, stmap, rsimap, baseline, trades, today, market_
             if old in m and new not in m:
                 m[new] = m[old]
     all_held = {h["symbol"] for h in holdings if h.get("qty", 0) > 0}          # anything held in the account blocks a new entry
+    # A buy recorded in the trades file within the last 7 days counts as held even when Zerodha's holdings feed has not caught up yet (it lags same-day buys), so a stock
+    # that filled at today's open is not listed again as an entry signal (user, 2026-12-03: BHEL, NHPC and SOLARINDS showed "Not ordered" after they had filled).
+    _md = date.fromisoformat(market_date)
+    for _s, _d in trades.get("entry_dates", {}).items():
+        try:
+            if 0 <= (_md - date.fromisoformat(str(_d)[:10])).days <= 7 and not any(c.get("symbol") == _s and str(c.get("exit_date") or "") >= str(_d)[:10] for c in trades.get("closed", [])):
+                all_held.add(_s)
+        except ValueError:
+            pass
     scope = None if moved["symbols"] is None else set(moved["symbols"]) | set(trades.get("entry_dates", {}))
     held = {h["symbol"]: h for h in holdings if h["symbol"] in uni and h.get("qty", 0) > 0 and (scope is None or h["symbol"] in scope)}
     cutoff = baseline["cutoff_date"]
