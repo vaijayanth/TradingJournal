@@ -7,7 +7,7 @@ Needs, from the SAME day (the script says so when one is stale):
 Sections (A-G):
   A  ORPHANED LONG       a long (bought) leg that hedges no short: same stock / expiry / type, protective side (put: below the short, call: above it)
   B  UNHEDGED SHORT PUT  a short put with no long put below it (a bull put spread is the user's put structure). Short CALLS are naked by design: listed as INFO
-  C  NO ACTIVE STOP GTT  a short leg with no active buy-back GTT on its contract
+  C  NO ACTIVE STOP GTT  a NAKED short leg with no active buy-back GTT (spread shorts need none since V2 phase 2, 2026-12-03)
   D  GTT FIRED, NOT FIXED a GTT that triggered but the position is still open / its buy-back order was rejected, cancelled or is unfilled / no order is found
   E  TRIGGER PASSED      a short leg whose premium is already at or above its active GTT's stop trigger (or at / below the profit trigger) but the GTT is still active
   F  GTT HYGIENE         stale / wrong-side / wrong-quantity / duplicate / off-rule GTTs from scan_gtts.py (G1-G7)
@@ -27,6 +27,15 @@ IST = timezone(timedelta(hours=5, minutes=30))
 RX = re.compile(r"^(.+?)(\d\d)([A-Z]{3})(\d+(?:\.\d+)?)(CE|PE)$")
 TITLES = {"A": "ORPHANED LONG (bought leg that hedges nothing)", "B": "UNHEDGED SHORT PUT / NAKED CALL", "C": "SHORT WITH NO ACTIVE STOP GTT", "D": "GTT FIRED BUT NOT FIXED",
           "E": "TRIGGER ALREADY PASSED, GTT STILL ACTIVE", "F": "GTT HYGIENE (stale / wrong / off-rule)", "G": "STOP GTT BUT NO PROFIT TARGET"}
+
+
+def is_spread_short(l, legs):
+    """V2 phase 2 (user, 2026-12-03): a short whose same-stock, same-expiry, same-type long legs on the protective side (put: lower strike, call: higher) cover its
+    whole group's short quantity is part of a SPREAD and takes no GTT (the spread alerts replace it); a naked short keeps its GTT."""
+    grp = [x for x in legs if x["symbol"] == l["symbol"] and x["expiry"] == l["expiry"] and x["type"] == l["type"]]
+    shorts = [x for x in grp if x["side"] == "SHORT"]
+    longs = [x for x in grp if x["side"] == "LONG" and any((x["strike"] < s["strike"]) if l["type"] == "PE" else (x["strike"] > s["strike"]) for s in shorts)]
+    return bool(shorts) and sum(x["qty"] for x in longs) >= sum(x["qty"] for x in shorts)
 
 
 def load(n, default=None):
@@ -91,7 +100,7 @@ def main():
     # C: shorts without an active buy-back GTT
     active = gtt_d.get("active", {})
     for l in legs:
-        if l["side"] == "SHORT" and l["tradingsymbol"] not in active:
+        if l["side"] == "SHORT" and l["tradingsymbol"] not in active and not is_spread_short(l, legs):
             hit = l["ltp"] >= mult * l["avg"]
             add("C", "HIGH" if hit else "WARN", l["symbol"], l["tradingsymbol"], f"No active buy-back GTT (premium {l['ltp']:g}, sold {l['avg']:g}" + (f", already {l['ltp'] / l['avg']:.1f}x: a GTT would fire at once)" if hit else ")"),
                 "Close it now (a GTT would fire at once)" if hit else "Place the protective GTT (zerodha-gtt-order)")

@@ -38,6 +38,15 @@ ENTRY = re.compile(r"Qty:\s*(\d+)\s*\(remaining\s*(\d+)\)\s*@\s*₹([\d,.]+)")
 LEG = re.compile(r"(STOP_LOSS_LEG|TARGET_LEG|ENTRY_LEG):\s*(\S+)\s+qty\s*(\S+)\s*@\s*₹([\d,.]+)\s*\(trail\s*([\d.]+)\)")
 
 
+def is_spread_short(l, legs):
+    """V2 phase 2 (user, 2026-12-03): a short whose same-stock, same-expiry, same-type long legs on the protective side (put: lower strike, call: higher) cover the
+    group's short quantity is part of a SPREAD and takes no stop order (the spread alerts replace it); a naked short keeps its stop."""
+    grp = [x for x in legs if x["symbol"] == l["symbol"] and x["expiry"] == l["expiry"] and x["type"] == l["type"]]
+    shorts = [x for x in grp if x["side"] == "SHORT"]
+    longs = [x for x in grp if x["side"] == "LONG" and any((x["strike"] < s["strike"]) if l["type"] == "PE" else (x["strike"] > s["strike"]) for s in shorts)]
+    return bool(shorts) and sum(x["qty"] for x in longs) >= sum(x["qty"] for x in shorts)
+
+
 def num(x):
     return float(str(x).replace(",", ""))
 
@@ -164,7 +173,7 @@ def main():
             add("G", "WARN", s["symbol"], lab, f"Order {o['order_id']} has a stop ({sl['price']:g}) but no profit target (target leg {tg['status'] + ' @ ' + format(tg['price'], 'g') if tg else 'missing'}); sold {o['entry']:g}",
                 f"Set the target to about {want:g} (the {decay:g}% decay rule) in the Dhan app")
     for j, s in enumerate(shorts):
-        if j not in used:
+        if j not in used and not is_spread_short(s, legs):
             hit = s["ltp"] >= mult * s["sell_avg"]
             add("C", "HIGH" if hit else "WARN", s["symbol"], label(s), f"No super order matches this short ({s['qty']} @ {s['sell_avg']:g}, premium {s['ltp']:g}" + (f", already {s['ltp'] / s['sell_avg']:.1f}x)" if hit else ")"),
                 "Close it now" if hit else "Close and re-enter as a super order, or place a daily stop order")

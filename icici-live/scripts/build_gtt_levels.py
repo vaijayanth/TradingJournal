@@ -56,8 +56,8 @@ def build():
         pass
     rows = []
     for l in sorted(pos["legs"], key=lambda x: (x["symbol"], x["expiry"], x["strike"])):
-        if l["side"] != "SHORT":
-            continue
+        if l["side"] != "SHORT" or is_spread_short(l, pos["legs"]):
+            continue   # spread shorts take no GTT since V2 phase 2 (2026-12-03)
         lv = levels(l["avg"], l.get("ltp"), rules)
         r = {"symbol": l["symbol"], "contract": f"{l['symbol']} {l['expiry']} {l['strike']:g}{l['type']}", "qty": l["qty"], "sold": l["avg"], "ltp": l.get("ltp"), **lv}
         hit = {a["type"] for a in alerts.get(l["symbol"], []) if a.get("strike") is None or (float(a["strike"]) == float(l["strike"]) and a.get("opt_type") == l["type"])}
@@ -71,6 +71,15 @@ def build():
     keyed = pos.get("as_of") or str(pos.get("fetched_at", ""))[:10]
     stale = keyed != datetime.now(IST).strftime("%Y-%m-%d")
     return rows, keyed, stale, rules
+
+
+def is_spread_short(l, legs):
+    """V2 phase 2 (user, 2026-12-03): a short whose same-stock, same-expiry, same-type long legs on the protective side (put: lower strike, call: higher) cover the
+    group's short quantity is part of a SPREAD and takes no stop order (the spread alerts replace it); a naked short keeps its stop."""
+    grp = [x for x in legs if x["symbol"] == l["symbol"] and x["expiry"] == l["expiry"] and x["type"] == l["type"]]
+    shorts = [x for x in grp if x["side"] == "SHORT"]
+    longs = [x for x in grp if x["side"] == "LONG" and any((x["strike"] < s["strike"]) if l["type"] == "PE" else (x["strike"] > s["strike"]) for s in shorts)]
+    return bool(shorts) and sum(x["qty"] for x in longs) >= sum(x["qty"] for x in shorts)
 
 
 def main():

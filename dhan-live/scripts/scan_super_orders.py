@@ -58,6 +58,15 @@ def parse_super(text):
     return [o for o in orders if "entry" in o]
 
 
+def is_spread_short(l, legs):
+    """V2 phase 2 (user, 2026-12-03): a short whose same-stock, same-expiry, same-type long legs on the protective side (put: lower strike, call: higher) cover the
+    group's short quantity is part of a SPREAD and takes no stop order (the spread alerts replace it); a naked short keeps its stop."""
+    grp = [x for x in legs if x["symbol"] == l["symbol"] and x["expiry"] == l["expiry"] and x["type"] == l["type"]]
+    shorts = [x for x in grp if x["side"] == "SHORT"]
+    longs = [x for x in grp if x["side"] == "LONG" and any((x["strike"] < s["strike"]) if l["type"] == "PE" else (x["strike"] > s["strike"]) for s in shorts)]
+    return bool(shorts) and sum(x["qty"] for x in longs) >= sum(x["qty"] for x in shorts)
+
+
 def match_orders(shorts, orders, mult):
     """Match SELL super orders to open short legs. Returns (matched {order index: leg}, used {short index})."""
     used, matched = set(), {}
@@ -143,12 +152,12 @@ def main():
             # a contract closed and reopened the same day has a blended average, so the stop (3x the REAL sold price) cannot be judged against it
             if not l.get("blended") and not (mult - 1) <= r <= (mult + 1):
                 add("S3", "WARN", o, l, f"Stop {sl['price']:g} is {r:.1f}x the sold {o['entry']:g} (rule {mult}x)", f"Move the stop leg to {mult * o['entry']:.2f}")
-        else:
+        elif not is_spread_short(l, legs):
             add("S2", "WARN", o, l, "Super order has no pending stop leg", "Place a protective stop")
         if o["qty"] != l["qty"] and not o.get("group"):
             add("S4", "WARN", o, l, f"Super order covers {o['qty']} but {l['qty']} are open", "Check the legs")
     for j, l in enumerate(shorts):
-        if j not in used:
+        if j not in used and not is_spread_short(l, legs):
             add("S2", "WARN", None, l, f"No super order matches this short ({l['qty']} @ {l['sell_avg']:g}): no stop protects it", "Close and re-enter as a super order, or use a daily stop order")
     order = {"HIGH": 0, "WARN": 1}
     findings.sort(key=lambda f: (order[f["severity"]], f["check"], f["symbol"]))

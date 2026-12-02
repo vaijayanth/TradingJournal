@@ -476,6 +476,56 @@ def strike_zone(l, spot, near_pct):
     return beyond
 
 
+def _leg_px(l, sold):
+    """Average price of a leg (ND keeps sell_avg / buy_avg, AZ and DI keep avg)."""
+    if "sell_avg" in l or "buy_avg" in l:
+        return l.get("sell_avg") if sold else l.get("buy_avg")
+    return l.get("avg")
+
+
+def _mark_spreads(my):
+    """Options Strategy V2 phase 2 (user, 2026-12-03: 'kickstart phase 2'): a short is part of a SPREAD when long legs of the same type and expiry on the protective side
+    (put: lower strike, call: higher strike) cover at least its quantity. Spread shorts get no 3x-premium stop, no leg profit alert and no GTT (the spread alerts below
+    replace them); a naked short keeps all three. Sets l['spread'] and returns the spread groups [(type, expiry, shorts, longs)]."""
+    out = []
+    groups = {}
+    for l in my:
+        l["spread"] = False
+        groups.setdefault((l["type"], l["expiry"]), []).append(l)
+    for (typ, exp), ls in groups.items():
+        shorts = [l for l in ls if l["side"] == "SHORT"]
+        longs = [l for l in ls if l["side"] == "LONG" and any((l["strike"] < s["strike"]) if typ == "PE" else (l["strike"] > s["strike"]) for s in shorts)]
+        sq, lq = sum(l["qty"] for l in shorts), sum(l["qty"] for l in longs)
+        if sq and lq >= sq:
+            for s in shorts:
+                s["spread"] = True
+            out.append((typ, exp, shorts, longs, sq, lq))
+    return out
+
+
+def spread_alerts(sym, groups):
+    """V2 spread alerts: PROFIT when the spread's value has fallen to 40% of the credit or less (60% captured), EXIT when it has risen to 2x the credit (spec
+    OPTIONS_STRATEGY_V2.md). Value = shorts' price less the hedge's price on the covered quantity. Information for the user, who closes both legs by hand."""
+    out = []
+    for typ, exp, shorts, longs, sq, lq in groups:
+        k = sq / lq
+        credit = sum(s["qty"] * (_leg_px(s, True) or 0) for s in shorts) - k * sum(l["qty"] * (_leg_px(l, False) or 0) for l in longs)
+        now = sum(s["qty"] * (s.get("ltp") or 0) for s in shorts) - k * sum(l["qty"] * (l.get("ltp") or 0) for l in longs)
+        if credit <= 0:
+            continue
+        strikes = "/".join(f"{s['strike']:g}" for s in shorts) + "/" + "/".join(f"{l['strike']:g}" for l in longs)
+        base = {"symbol": sym, "expiry": exp, "strike": shorts[0]["strike"], "opt_type": typ, "qty": sq}
+        pl = sum((x.get("pnl_rs") or 0) for x in shorts + longs)   # the whole structure's P&L, so a rolled pair with a tiny net credit is read with its real result
+        if now <= 0.4 * credit:
+            out.append({**base, "level": "PROFIT", "type": "Spread profit", "concern": f"Spread worth {now / sq:.2f} against a credit of {credit / sq:.2f} ({(1 - now / credit) * 100:.0f}% earned); structure P&L Rs{pl:,.0f}",
+                        "action": "Book profit: close both legs", "text": f"{sym} {exp} {strikes}{typ}: spread value {now / sq:.2f} vs credit {credit / sq:.2f}, {(1 - now / credit) * 100:.0f}% earned - close both legs"})
+        elif now >= 2 * credit:
+            out.append({**base, "level": "EXIT", "type": "Spread 2x loss", "concern": f"Spread worth {now / sq:.2f} against a credit of {credit / sq:.2f} ({now / credit:.1f}x); structure P&L Rs{pl:,.0f}",
+                        "action": "Close both legs: loss limit reached", "text": f"{sym} {exp} {strikes}{typ}: spread value {now / sq:.2f} is {now / credit:.1f}x the credit {credit / sq:.2f} - close both legs"})
+    return out
+
+
+
 def strike_alerts(sym, my_legs, spot, near_pct, stop_alerted):
     """Graded alerts for the stock price against the open legs (spot = the last close in the signals).
     EXIT   = price is through the hedge leg too (the spread is at its maximum loss)
@@ -531,7 +581,7 @@ def structure_alerts(sym, my_legs, shares_held, gtt_active):
                         "text": f"{sym} {exp}: short {strikes}{typ} {short_q} qty, hedge {long_q} qty - {long_q - short_q} qty over-hedged"})
     if gtt_active is not None:
         for l in my_legs:
-            if l["side"] == "SHORT" and l.get("tradingsymbol") and l["tradingsymbol"] not in gtt_active:
+            if l["side"] == "SHORT" and not l.get("spread") and l.get("tradingsymbol") and l["tradingsymbol"] not in gtt_active:
                 out.append({"level": "WARN", "type": "No GTT placed", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "qty": l["qty"],
                             "concern": "No buy-back GTT on this short", "action": f"Place GTT at {l['stop_at']:g} (3x premium)",
                             "text": f"{sym} {l['expiry']} short {l['strike']:g}{l['type']}: no active buy-back GTT (3x premium stop = {l['stop_at']})"})
@@ -685,26 +735,28 @@ def main():
         lots = (master.get(sym) or {}).get("lot", {})
         my = [dict(l) for l in legs_by.get(sym, [])]
         spot_now = spot
+        _spr = _mark_spreads(my)
         for l in my:
             l["lot"] = lots.get(l["expiry"])
             l["lots"] = round(l["qty"] / l["lot"], 2) if l["lot"] else None
             l["dist_pct"] = round((l["strike"] / spot_now - 1) * 100, 2)
             if l["side"] == "SHORT":
                 l["stop_at"] = round(mult * l["avg"], 2)
-                l["stop_hit"] = l["ltp"] >= l["stop_at"]
+                l["stop_hit"] = l["ltp"] >= l["stop_at"] and not l.get("spread")
                 if l["stop_hit"]:
                     alerts.append({"level": "EXIT", "type": "3× premium", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "text": f"{sym} {l['expiry']} {l['strike']:g}{l['type']}: premium {l['ltp']} >= {mult}x sold {l['avg']} - close it",
                                    "concern": f"Premium {l['ltp']:g} is {l['ltp'] / l['avg']:.1f}x the {l['avg']:g} sold", "action": "Close now (3x stop hit)"})
-                elif l["ltp"] >= l["avg"] * rules.get("near_stop_multiple", 2.5):
+                elif not l.get("spread") and l["ltp"] >= l["avg"] * rules.get("near_stop_multiple", 2.5):
                     alerts.append({"level": "WARN", "type": "Near 3× stop", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"],
                                    "concern": f"Premium {l['ltp']:g} is {l['ltp'] / l['avg']:.1f}x the {l['avg']:g} sold (stop at {l['stop_at']:g})", "action": "Watch: close or tighten before the 3x stop",
                                    "text": f"{sym} {l['expiry']} {l['strike']:g}{l['type']}: premium {l['ltp']} is {l['ltp'] / l['avg']:.1f}x sold {l['avg']}, near the {mult}x stop {l['stop_at']}"})
-                elif l["ltp"] <= l["avg"] * (1 - rules.get("profit_exit_decay_pct", 60) / 100):
+                elif not l.get("spread") and l["ltp"] <= l["avg"] * (1 - rules.get("profit_exit_decay_pct", 60) / 100):
                     alerts.append({"level": "PROFIT", "type": "Profit Exit", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"],
                                    "concern": f"Premium decayed {(1 - l['ltp'] / l['avg']) * 100:.0f}% (sold {l['avg']:g}, now {l['ltp']:g})", "action": "Book profit: buy back",
                                    "text": f"{sym} {l['expiry']} {l['strike']:g}{l['type']}: premium decayed {(1 - l['ltp'] / l['avg']) * 100:.0f}% (sold {l['avg']:g}, now {l['ltp']:g}) - book the profit"})
             strike_zone(l, spot_now, rules.get("near_strike_pct", 2))
             l["touched_h"] = l["touched"] if l["side"] == "LONG" else False
+        alerts.extend(spread_alerts(sym, _spr))
         alerts.extend(strike_alerts(sym, my, spot_now, rules.get("near_strike_pct", 2), None))
         alerts.extend(structure_alerts(sym, my, held_qty.get(sym, 0), None))
         alerts.extend(leftover_hedge_alerts(sym, my, date.fromisoformat(ist_today)))

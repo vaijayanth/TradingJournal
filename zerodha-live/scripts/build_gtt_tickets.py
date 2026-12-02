@@ -25,6 +25,15 @@ TICK = 0.05
 MAX_BATCH = 40
 
 
+def is_spread_short(l, legs):
+    """V2 phase 2 (user, 2026-12-03): a short whose same-stock, same-expiry, same-type long legs on the protective side (put: lower strike, call: higher) cover its
+    whole group's short quantity is part of a SPREAD and takes no GTT (the spread alerts replace it); a naked short keeps its GTT."""
+    grp = [x for x in legs if x["symbol"] == l["symbol"] and x["expiry"] == l["expiry"] and x["type"] == l["type"]]
+    shorts = [x for x in grp if x["side"] == "SHORT"]
+    longs = [x for x in grp if x["side"] == "LONG" and any((x["strike"] < s["strike"]) if l["type"] == "PE" else (x["strike"] > s["strike"]) for s in shorts)]
+    return bool(shorts) and sum(x["qty"] for x in longs) >= sum(x["qty"] for x in shorts)
+
+
 def tick(x, up=False):
     n = x / TICK
     return round((math.ceil(n - 1e-9) if up else math.floor(n + 0.5)) * TICK, 2)
@@ -88,8 +97,8 @@ def main():
     active = gtt.get("active", {})
     need, skipped = [], []
     for l in sorted(pos["legs"], key=lambda x: (x["symbol"], x["expiry"], x["strike"])):
-        if l["side"] != "SHORT" or l["tradingsymbol"] in active:
-            continue
+        if l["side"] != "SHORT" or l["tradingsymbol"] in active or is_spread_short(l, pos["legs"]):
+            continue   # spread shorts take no GTT since V2 phase 2 (2026-12-03)
         trig = tick(mult * l["avg"])
         if l["ltp"] >= trig:
             skipped.append((l, trig))
