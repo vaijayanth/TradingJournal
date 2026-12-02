@@ -243,7 +243,20 @@ def _v2_raw(hi, lo, cl, hc, ho, col, dates):
     f = 3
     sh = [(round(hi[i], 2), n - 1 - i, str(dates[i])[:10]) for i in range(max(f, n - 130), n - f) if hi[i] == max(hi[i - f:i + f + 1])][-3:]
     sl = [(round(lo[i], 2), n - 1 - i, str(dates[i])[:10]) for i in range(max(f, n - 130), n - f) if lo[i] == min(lo[i - f:i + f + 1])][-3:]
-    return {"atr": round(atr, 4), "sma50": round(sum(cl[-50:]) / 50, 2) if n >= 50 else None, "fl_age": fl_age, "fl_col": fl_col, "fl_doji": fl_doji, "sh": sh, "sl": sl}
+    # Heikin-Ashi close crossing its 21-day EMA (user, 2026-12-03: 'entry signals of Heikin-Ashi candle crossing 21 EMA'): up-cross -> bull put spread (BPS), down-cross -> call sale (CS), within the last 3 completed bars
+    ema, ex = [hc[0]], None
+    for i in range(1, n):
+        ema.append(hc[i] * (2 / 22) + ema[-1] * (1 - 2 / 22))
+    for k in range(3):
+        i = n - 1 - k
+        if i >= 1 and n >= 40:
+            if hc[i - 1] <= ema[i - 1] and hc[i] > ema[i]:
+                ex = {"side": "BPS", "age": k, "ema": round(ema[-1], 2), "dist_pct": round((cl[-1] / ema[-1] - 1) * 100, 1), "date": str(dates[i])[:10]}
+                break
+            if hc[i - 1] >= ema[i - 1] and hc[i] < ema[i]:
+                ex = {"side": "CS", "age": k, "ema": round(ema[-1], 2), "dist_pct": round((cl[-1] / ema[-1] - 1) * 100, 1), "date": str(dates[i])[:10]}
+                break
+    return {"atr": round(atr, 4), "sma50": round(sum(cl[-50:]) / 50, 2) if n >= 50 else None, "fl_age": fl_age, "fl_col": fl_col, "fl_doji": fl_doji, "sh": sh, "sl": sl, "ema_x": ex}
 
 
 def _v2_signal(s_, r_, ban, mdate, lots):
@@ -309,9 +322,22 @@ def _v2_signal(s_, r_, ban, mdate, lots):
         cautions.append("price already through the level")
     if s_.get("stop_fired"):
         cautions.append("3x stop fired recently")
+    emx = None
+    if raw.get("ema_x"):
+        emx = dict(raw["ema_x"])
+        eb = []
+        if s_["symbol"] in ban:
+            eb.append("F&O ban")
+        if s_.get("event_block"):
+            eb.append("results / ex-dividend window")
+        if any(l["type"] == ("CE" if emx["side"] == "CS" else "PE") for l in shorts):
+            eb.append("same side already open")
+        if emx["side"] == "BPS" and ivp is not None and ivp < 30:
+            eb.append("IVP under 30")
+        emx["blocks"] = eb
     return {"side": side, "score": score, "parts": {"flip": flip, "loc": loc, "stru": stru}, "stru": stru_txt, "size": size, "level": level, "dist_atr": round(dist, 2) if dist is not None else None,
             "dist_pct": round(abs(level - px) / px * 100, 1) if level else None, "structure": ("naked call" if naked else "bear call spread") if cs else "bull put spread", "strike": strike, "expiry": expiry, "dte": dte,
-            "below_sma50": bool(sma50 and px < sma50), "flip_age": raw.get("fl_age") if flip else None, "blocks": blocks, "cautions": cautions}
+            "below_sma50": bool(sma50 and px < sma50), "flip_age": raw.get("fl_age") if flip else None, "blocks": blocks, "cautions": cautions, "ema_x": emx}
 
 
 def _ha_state(symbols, data_dir, ttl_minutes=30):
@@ -325,7 +351,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 6 for s in symbols):
+        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 7 for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -357,7 +383,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
                 days += 1
             chart[s] = _ha_chart(op, hi, lo, cl, hc, ho, x.index)
             out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 6, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
+                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 7, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:

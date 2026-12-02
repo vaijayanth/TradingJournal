@@ -352,3 +352,17 @@ V2 score (flip 30 + location in ATR 25 + structure 25 + candle quality 20) at a 
 - Level-break exit (close beyond the frozen level + 0.5 ATR, exit next close) lowers profit factor on both sides (BPS 1.47 -> 1.16, CS 0.89 -> 0.83); no buffer is worse still. A 2x-credit stop on the spread halves the 1% tail (-2.05% -> -0.96% of spot) and costs about 0.03% of spot per trade (PF 1.47 -> 1.17).
 - Trend split: naked CS with score >= 60 and the close below its SMA50 reaches profit factor 0.97 (baseline below SMA50: 0.80); BPS signals add nothing over always selling (baseline PF 1.2-1.35).
 Reading: the market drift (about +1.8% per 16 sessions in this sample) decides most outcomes; V2 as a score helps the call side modestly and the put side not at all.
+
+## HA x 21 EMA cross entries (2026-12-03, `ha_ema21_cross_study.py`, `results/ha_ema21_cross_summary.csv`)
+Signal: the Heikin-Ashi close crosses the 21-day EMA of the HA close (up = bull put spread, down = call sale). 218 F&O stocks, 3 years, Black-Scholes proxy, 21-session expiry, 0.10-delta short, BPS long 4% lower, exits 60% target + 3x + expiry, costs in.
+
+| Side | Entries | n | Mean P&L (% of spot) | Win % | Profit factor | 1st percentile | Worst |
+|---|---|---|---|---|---|---|---|
+| BPS | baseline (every 10 sessions) | 14,616 | 0.00 | 84.8 | 1.01 | -1.40% | -3.50% |
+| BPS | every cross | 7,466 | 0.00 | 84.8 | 1.01 | -1.43% | -3.08% |
+| BPS | cross + 50-day trend agrees | 4,576 | 0.01 | 85.4 | 1.07 | -1.39% | -3.08% |
+| CS | baseline (every 10 sessions) | 14,616 | 0.04 | 85.1 | 1.17 | -2.79% | -9.09% |
+| CS | every cross | 7,428 | 0.02 | 84.2 | 1.09 | -2.80% | -6.90% |
+| CS | cross + 50-day trend agrees | 3,996 | 0.04 | 84.7 | 1.17 | -2.48% | -6.90% |
+
+Reading: the cross adds no edge over selling with no signal at all; the only visible gain is a slightly better BPS profit factor (1.07) when the 50-day trend agrees. The call side is no better than the baseline. Shown on the Entry tab as information only.
