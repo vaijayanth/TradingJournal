@@ -10690,7 +10690,7 @@ const ccV2Cols = () => [
 ];
 function ccActRows(d, tierRows) {
   const have = new Set(tierRows.map(r => r.symbol));
-  const al = (d.alerts || []).filter(a => !(a.type === 'New trade' && have.has(a.symbol))).slice().sort(ccAlertSort)
+  const v2on = (d.stocks || []).some(x => x.v2), al = (d.alerts || []).filter(a => !(a.type === 'New trade' && have.has(a.symbol)) && !(v2on && (a.type === 'Exit' || a.type === 'Near flip'))).slice().sort(ccAlertSort)
     .map(a => Object.assign({}, a, { kind: ccKind(a.type), ord: ccTypeOrd(a) }));
   const enTier = tierRows.slice().sort(ccEntryPrioCmp)
     .map((r, i) => Object.assign({}, r, { kind: 'entry', type: 'Tier ' + r.tier, level: 'ENTER', ord: 100 + i }));   // default order = entry priority (clean, tier A first, IV percentile), see ccEntryClean
@@ -11241,8 +11241,9 @@ const ccTradeFilters = [['all', 'All trades', () => true], ['profit', 'In profit
 const ccPrioCell = s => s.prio == null ? '<span style="color:var(--text-muted)">—</span>' : `<b>#${s.prio}</b>`;
 const ccFlipCell = s => ccFlip(s.flip_date, s.flip_trading_days) + ((s.status === 'ENTER' || s.status === 'FLIP') && s.flip_trading_days != null && s.flip_trading_days <= CC_NEW_FLIP_DAYS
   ? ' <span class="trend-pill" style="background:var(--accent-soft, var(--surface2));color:var(--accent)">NEW FLIP</span>' : '');
-const ccActNow = d => (d.alerts || []).filter(a => ['Exit', 'HA exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Expiry risk', 'Profit Exit', 'Spread 2x loss', 'Spread profit'].includes(a.type)).length;
-const ccActNowBad = d => (d.alerts || []).some(a => ['Exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Expiry risk'].includes(a.type));
+const ccV2On = d => (d.stocks || []).some(x => x.v2);   // V2 mode: Supertrend-flip 'Exit' alerts are not shown (user, 2026-12-03: 'action still says ST flip')
+const ccActNow = d => (d.alerts || []).filter(a => !(a.type === 'Exit' && ccV2On(d)) && ['Exit', 'HA exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Expiry risk', 'Profit Exit', 'Spread 2x loss', 'Spread profit'].includes(a.type)).length;
+const ccActNowBad = d => (d.alerts || []).some(a => !(a.type === 'Exit' && ccV2On(d)) && ['Exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Expiry risk'].includes(a.type));
 const ccEventCell = s => {
   const ev = (s.events || [])[0];
   if (!ev) return '<span style="color:var(--text-muted)">no date</span>';
