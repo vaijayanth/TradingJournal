@@ -672,26 +672,25 @@ def _mark_spreads(my):
 
 
 def spread_alerts(sym, groups):
-    """V2 spread alerts: PROFIT when the spread's value has fallen to 40% of the credit or less (60% captured), EXIT when it has risen to 2x the credit (spec
-    OPTIONS_STRATEGY_V2.md). Value = shorts' price less the hedge's price on the covered quantity. Information for the user, who closes both legs by hand."""
+    """V2 spread alerts (user, 2026-12-03). Judged on the SHORT leg the user actually trades: PROFIT when its premium has fallen to 40% of the sold price or less
+    (60% earned), EXIT when it has risen to 2x the sold price (spec: loss alert at 2x credit). The hedge leg's own cost is NOT used: a hedge is often left over from an
+    earlier trade that was closed for a profit (ANGELONE, 2026-12-03), so its old cost says nothing about the new short; the hedge only caps the loss.
+    Information for the user, who closes both legs by hand."""
     out = []
     for typ, exp, shorts, longs, sq, lq in groups:
-        k = sq / lq
-        credit = sum(s["qty"] * (_leg_px(s, True) or 0) for s in shorts) - k * sum(l["qty"] * (_leg_px(l, False) or 0) for l in longs)
-        now = sum(s["qty"] * (s.get("ltp") or 0) for s in shorts) - k * sum(l["qty"] * (l.get("ltp") or 0) for l in longs)
+        credit = sum(s["qty"] * (_leg_px(s, True) or 0) for s in shorts)
+        now = sum(s["qty"] * (s.get("ltp") or 0) for s in shorts)
         if credit <= 0:
             continue
         strikes = "/".join(f"{s['strike']:g}" for s in shorts) + "/" + "/".join(f"{l['strike']:g}" for l in longs)
         base = {"symbol": sym, "expiry": exp, "strike": shorts[0]["strike"], "opt_type": typ, "qty": sq}
-        pl = sum((x.get("pnl_rs") or 0) for x in shorts + longs)   # the whole structure's P&L, so a rolled pair with a tiny net credit is read with its real result
         if now <= 0.4 * credit:
-            out.append({**base, "level": "PROFIT", "type": "Spread profit", "concern": f"Spread worth {now / sq:.2f} against a credit of {credit / sq:.2f} ({(1 - now / credit) * 100:.0f}% earned); structure P&L Rs{pl:,.0f}",
-                        "action": "Book profit: close both legs", "text": f"{sym} {exp} {strikes}{typ}: spread value {now / sq:.2f} vs credit {credit / sq:.2f}, {(1 - now / credit) * 100:.0f}% earned - close both legs"})
+            out.append({**base, "level": "PROFIT", "type": "Spread profit", "concern": f"Short premium {now / sq:.2f} against {credit / sq:.2f} sold ({(1 - now / credit) * 100:.0f}% earned)",
+                        "action": "Book profit: close both legs", "text": f"{sym} {exp} {strikes}{typ}: short premium {now / sq:.2f} vs {credit / sq:.2f} sold, {(1 - now / credit) * 100:.0f}% earned - close both legs"})
         elif now >= 2 * credit:
-            out.append({**base, "level": "EXIT", "type": "Spread 2x loss", "concern": f"Spread worth {now / sq:.2f} against a credit of {credit / sq:.2f} ({now / credit:.1f}x); structure P&L Rs{pl:,.0f}",
-                        "action": "Close both legs: loss limit reached", "text": f"{sym} {exp} {strikes}{typ}: spread value {now / sq:.2f} is {now / credit:.1f}x the credit {credit / sq:.2f} - close both legs"})
+            out.append({**base, "level": "EXIT", "type": "Spread 2x loss", "concern": f"Short premium {now / sq:.2f} is {now / credit:.1f}x the {credit / sq:.2f} sold",
+                        "action": "Close both legs: loss limit reached", "text": f"{sym} {exp} {strikes}{typ}: short premium {now / sq:.2f} is {now / credit:.1f}x the {credit / sq:.2f} sold - close both legs"})
     return out
-
 
 
 def strike_alerts(sym, my_legs, spot, near_pct, stop_alerted):
