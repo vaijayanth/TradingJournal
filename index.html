@@ -10645,14 +10645,21 @@ function ccAlertSub(type) {
 // Each stock carries `v2` from the engine: side (CS / BPS from the HA colour), score 0-100 (flip event + location in ATR from the immediate HA level + structure: double top / lower high or the put mirror), size, the
 // proposed structure and a 0.12-delta strike proxy, and blocks (ban, results window, same side open, IVP under 30). Rows with score 50+ are listed, best first; blocked rows sort after the clear ones. Information only.
 const ccV2Rows = d => (d.stocks || []).filter(x => x.v2 && x.v2.score >= 50).map(x => { const v = x.v2; return { symbol: x.symbol, kind: 'entry', type: 'V2 ' + v.side, level: 'ENTER', v2: v, v2blocked: v.blocks.length > 0, ord: (v.blocks.length ? 1000 : 0) + (100 - v.score) }; });
-const ccV2Action = r => { const v = r.v2, t = v.side === 'CS' ? 'CE' : 'PE'; return v.blocks.length ? 'Skip: ' + v.blocks.join(', ') : v.size === 'none' ? 'Skip: size none' : `Sell ${v.side} ${v.strike ? v.strike + t : ''} ${v.structure.indexOf('naked') >= 0 ? 'naked' : 'spread'}, ${v.size} size`; };
-const ccV2Sig = r => { const h = (window._ccHa || {})[r.symbol]; if (!h) return ccDash; return ccDot(h.d == null ? null : ccAgo(h.d - 1, h.b), h.c, 'Heikin-Ashi ' + h.c + ' for ' + h.d + ' day(s)') + `<span style="color:var(--text-muted);font-size:11px;margin-left:4px">HA ${h.c}</span>`; };
+const ccV2Action = r => { const v = r.v2, t = v.side === 'CS' ? 'CE' : 'PE'; return v.blocks.length ? 'Skip: ' + v.blocks.join(', ') : v.size === 'none' ? 'Skip: size none' : `${v.side === 'CS' ? 'Sell call' : 'Sell BPS'}, ${v.size} size`; };
+const ccV2Sig = r => { const h = (window._ccHa || {})[r.symbol]; if (!h) return ccDash; return ccDot(h.d == null ? null : ccAgo(h.d - 1, h.b), h.c, 'Heikin-Ashi ' + h.c + ' for ' + h.d + ' day(s)') ; };
 const ccV2Cols = () => [
   ccBaseCols(ccStockCell)[0], ccBaseCols(ccStockCell)[1],
-  { h: 'Signal', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccV2Sig, txt: true, ctr: true, w: 130 },
+  { h: 'HA Signal', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccV2Sig, txt: true, ctr: true, w: 130 },
   ccBaseCols(ccStockCell)[6], ccBaseCols(ccStockCell)[7],
   { h: 'Score', v: r => r.v2.score, ctr: true, w: 64, c: r => { const v = r.v2, p = v.parts, col = v.score >= 70 ? 'var(--green)' : v.score >= 50 ? 'var(--amber)' : 'var(--text-muted)';
-    return `<b style="color:${col};font-size:15px" title="Flip ${p.flip} + location ${p.loc} + structure ${p.stru}${v.stru ? ' (' + dhEsc(v.stru) + ')' : ''}, out of 80, scaled to 100">${v.score}</b>`; } },
+    const ag = v.flip_age == null ? 'no recent HA flip' : v.flip_age === 0 ? 'HA flipped on the last bar' : 'HA flipped ' + v.flip_age + ' bar(s) ago', lvw = v.side === 'CS' ? 'resistance' : 'support';
+    const tip = 'Score ' + v.score + ' / 100 (' + (v.side === 'CS' ? 'call sale' : 'bull put spread') + ')\n'
+      + '- Flip ' + p.flip + ' of 30: ' + ag + ' (30 on the flip bar, 20 one bar later, 10 two bars later)\n'
+      + '- Location ' + p.loc + ' of 25: price ' + (v.dist_atr == null ? 'n/a' : v.dist_atr < 0 ? 'through the ' + lvw : v.dist_atr.toFixed(1) + ' ATR (' + v.dist_pct + '%) from the ' + lvw + ' ' + ccP(v.level)) + ' (25 within 0.5 ATR, 18 within 1, 8 within 2)\n'
+      + '- Structure ' + p.stru + ' of 25: ' + (v.stru ? v.stru + ' (double top/bottom 25, lower high/higher low 15)' : 'no double top/bottom or lower high/higher low') + '\n'
+      + 'Total ' + (p.flip + p.loc + p.stru) + ' of 80, scaled to 100.\n'
+      + (v.side === 'CS' ? 'Calls: 70+ full size, 50-69 half; naked only at 60+ with the close below the 50-day average, else a bear call spread.' : 'Puts: size comes from IVP (50+ full, 30-49 half, under 30 skip).');
+    return `<b style="color:${col};font-size:15px;cursor:help" title="${dhEsc(tip)}">${v.score}</b>`; } },
   { h: 'Events (15d)', v: r => ((window._ccEv || {})[r.symbol] || []).map(e => e.date).sort()[0] || '9999', txt: true, w: 150, c: r => ccEventsCell(r.symbol, r.v2.expiry, 15) },
   { h: 'Action', v: r => ccV2Action(r), txt: true, nw: 200, c: r => `<b style="color:var(--${r.v2.blocks.length ? 'text-muted' : r.v2.side === 'CS' ? 'red' : 'green'})" title="${dhEsc(r.v2.structure + (r.v2.expiry ? ' · expiry ' + r.v2.expiry + ' (' + r.v2.dte + 'd)' : '') + (r.v2.cautions.length ? ' · ' + r.v2.cautions.join(', ') : ''))}">${dhEsc(ccV2Action(r))}</b>` },
 ];
