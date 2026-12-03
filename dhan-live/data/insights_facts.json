@@ -1,7 +1,7 @@
 {
  "broker": "ND",
- "generated_at": "2026-12-03T00:04:36+05:30",
- "as_of": "2026-12-02",
+ "generated_at": "2026-12-03T22:23:48+05:30",
+ "as_of": "2026-12-03",
  "scope": "ND swing shares and ND stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-13",
@@ -9,13 +9,13 @@
   "by_kind": {
    "entry": {
     "signals": 61,
-    "filled": 35,
-    "missed": 20,
-    "pending": 6,
-    "fill_rate_pct": 63.6,
-    "decided_n": 55,
+    "filled": 38,
+    "missed": 22,
+    "pending": 1,
+    "fill_rate_pct": 63.3,
+    "decided_n": 60,
     "tier": "moderate",
-    "avg_slippage_pct": 0.28,
+    "avg_slippage_pct": 0.25,
     "median_delay_days": 1.0,
     "missed_symbols": [
      "MSTCLTD",
@@ -27,21 +27,20 @@
      "PGIL",
      "CRAFTSMAN"
     ],
-    "missed_avg_move_since_signal_pct": 11.91
+    "missed_avg_move_since_signal_pct": 12.91
    },
    "exit": {
     "signals": 11,
-    "filled": 8,
-    "missed": 2,
-    "pending": 1,
-    "fill_rate_pct": 80.0,
-    "decided_n": 10,
+    "filled": 10,
+    "missed": 1,
+    "pending": 0,
+    "fill_rate_pct": 90.9,
+    "decided_n": 11,
     "tier": "weak",
-    "avg_slippage_pct": 0.63,
+    "avg_slippage_pct": 0.85,
     "median_delay_days": 1.0,
     "missed_symbols": [
-     "PASHUPATI",
-     "TECHM"
+     "PASHUPATI"
     ],
     "missed_avg_move_since_signal_pct": null
    },
@@ -61,7 +60,7 @@
      "SMSPHARMA",
      "MACPOWER"
     ],
-    "missed_avg_move_since_signal_pct": 12.16
+    "missed_avg_move_since_signal_pct": 12.07
    }
   },
   "ledger_tail": [
@@ -128,7 +127,7 @@
     "side": "BUY",
     "ref_price": 869.05,
     "signal_qty": 5,
-    "outcome": "pending"
+    "outcome": "missed"
    },
    {
     "date": "2026-12-01",
@@ -137,7 +136,7 @@
     "side": "BUY",
     "ref_price": 26200.0,
     "signal_qty": 1,
-    "outcome": "pending"
+    "outcome": "missed"
    },
    {
     "date": "2026-12-01",
@@ -211,7 +210,12 @@
     "side": "BUY",
     "ref_price": 1513.2,
     "signal_qty": 3,
-    "outcome": "pending"
+    "outcome": "filled",
+    "fill_date": "2026-12-03",
+    "fill_price": 1499.2,
+    "fill_qty": 3,
+    "slip_pct": -0.93,
+    "delay_days": 1
    },
    {
     "date": "2026-12-02",
@@ -220,7 +224,12 @@
     "side": "BUY",
     "ref_price": 710.95,
     "signal_qty": 7,
-    "outcome": "pending"
+    "outcome": "filled",
+    "fill_date": "2026-12-03",
+    "fill_price": 709.9,
+    "fill_qty": 7,
+    "slip_pct": -0.15,
+    "delay_days": 1
    },
    {
     "date": "2026-12-02",
@@ -229,7 +238,12 @@
     "side": "BUY",
     "ref_price": 1350.8,
     "signal_qty": 3,
-    "outcome": "pending"
+    "outcome": "filled",
+    "fill_date": "2026-12-03",
+    "fill_price": 1361.0,
+    "fill_qty": 3,
+    "slip_pct": 0.76,
+    "delay_days": 1
    },
    {
     "date": "2026-12-02",
@@ -238,146 +252,135 @@
     "side": "SELL",
     "ref_price": 906.5,
     "signal_qty": 4,
-    "outcome": "pending"
+    "outcome": "filled",
+    "fill_date": "2026-12-03",
+    "fill_price": 912.0,
+    "fill_qty": 4,
+    "slip_pct": -0.61,
+    "delay_days": 1
    }
   ],
-  "overall_fill_rate_pct": 68.3,
-  "overall_decided_n": 82,
+  "overall_fill_rate_pct": 69.3,
+  "overall_decided_n": 88,
   "note": "Signals come from the git history of the signals file; a fill is a same-side fill within 6 calendar days after the signal date; slippage is positive when the fill was worse than the signal close. A 'missed' signal can also be a fill the ledger never captured (a day the refresh did not run), so check the symbol before calling it an execution miss."
  },
  "bootstrap": {
-  "n_live_closed": 21,
+  "n_live_closed": 22,
   "tier": "weak",
   "pool_n_all": 4725,
-  "pool_n_matched": 2128,
-  "window_days": 42,
-  "pool_note": "post-2022 ND backtest trades (the walk-forward base case); matched pool = trades that closed within 42 days, like the live ones",
-  "live_mean_pct": -8.97,
-  "live_win_rate_pct": 9.5,
-  "matched_pool_mean_pct": -7.95,
-  "matched_pool_win_rate_pct": 11.4,
+  "pool_n_matched": 2184,
+  "window_days": 43,
+  "pool_note": "post-2022 ND backtest trades (the walk-forward base case); matched pool = trades that closed within 43 days, like the live ones",
+  "live_mean_pct": -8.44,
+  "live_win_rate_pct": 13.6,
+  "matched_pool_mean_pct": -7.75,
+  "matched_pool_win_rate_pct": 12.1,
   "full_pool_mean_pct": 5.57,
   "full_pool_win_rate_pct": 40.9,
-  "mean_percentile": 35.3,
-  "win_rate_percentile": 56.7,
+  "mean_percentile": 40.6,
+  "win_rate_percentile": 72.6,
   "draws": 10000,
   "flag": "within_normal_range",
   "open_book": {
-   "n": 144,
-   "in_profit_pct": 65.3,
-   "avg_gain_pct": 7.69,
-   "avg_loss_pct": -3.48
+   "n": 148,
+   "in_profit_pct": 66.9,
+   "avg_gain_pct": 7.94,
+   "avg_loss_pct": -3.46
   },
   "note": "Matched comparison removes the young-book bias but still ignores that live trades are early exits only; bootstrap measures sampling noise only."
  },
  "openrisk": {
-  "open_positions": 144,
-  "invested_rs": 357402.0,
-  "below_minus6_count": 4,
-  "below_minus6_invested_rs": 12751.0,
-  "below_minus6_share_pct": 3.6,
+  "open_positions": 148,
+  "invested_rs": 389038.0,
+  "below_minus6_count": 5,
+  "below_minus6_invested_rs": 16114.0,
+  "below_minus6_share_pct": 4.1,
   "below_minus6_symbols": [
+   "CUB",
    "DELTACORP",
    "ENTERO",
    "MAHASTEEL",
-   "ROLEXRINGS"
+   "SANATHAN"
   ],
   "worst_positions": [
    {
-    "symbol": "MAHASTEEL",
-    "pl_pct": -10.8
+    "symbol": "CUB",
+    "pl_pct": -10.0
    },
    {
     "symbol": "ENTERO",
-    "pl_pct": -9.8
+    "pl_pct": -9.0
+   },
+   {
+    "symbol": "MAHASTEEL",
+    "pl_pct": -8.7
    },
    {
     "symbol": "DELTACORP",
-    "pl_pct": -9.5
+    "pl_pct": -8.2
    },
    {
-    "symbol": "ROLEXRINGS",
-    "pl_pct": -9.3
-   },
-   {
-    "symbol": "SAREGAMA",
-    "pl_pct": -5.8
+    "symbol": "SANATHAN",
+    "pl_pct": -6.7
    }
   ],
-  "pnl_if_all_hit_line_rs": -26217,
-  "extra_loss_if_all_hit_line_rs": -33912,
+  "pnl_if_all_hit_line_rs": -28719,
+  "extra_loss_if_all_hit_line_rs": -37161,
   "top_sectors": [
    {
-    "sector": "Consumer Cyclical",
-    "share_pct": 23.7
+    "sector": "Healthcare",
+    "share_pct": 23.2
    },
    {
-    "sector": "Healthcare",
-    "share_pct": 20.1
+    "sector": "Consumer Cyclical",
+    "share_pct": 21.6
    },
    {
     "sector": "Basic Materials",
-    "share_pct": 15.5
+    "share_pct": 15.2
    }
   ],
   "note": "Stop-out figure = projection.json: loss if every open position exited on its own Supertrend line today."
  },
  "trend": {
-  "holds": 144,
-  "green": 144,
+  "holds": 148,
+  "green": 148,
   "green_share_pct": 100.0,
-  "entries_today": 8,
-  "exits_today": 1,
+  "entries_today": 12,
+  "exits_today": 4,
   "addons_today": 0,
-  "history_days": 4,
+  "history_days": 5,
   "note": "ND universe is the 1,495-stock backtester set, so breadth here is the share of YOUR holdings that are green plus today's signal counts; percentiles appear after 10 days of own history."
  },
  "options": {
-  "open_legs": 21,
-  "short_legs": 13,
+  "open_legs": 20,
+  "short_legs": 12,
   "long_legs": 8,
   "realised_today": {
-   "contracts_closed": 5,
-   "pnl_rs": -20332.0,
+   "contracts_closed": 1,
+   "pnl_rs": -7375.0,
    "contracts": [
     {
-     "contract": "SHRIRAMFIN-Dec2026-900-PE",
-     "pnl_rs": -17408.0
-    },
-    {
-     "contract": "BPCL-Dec2026-280-PE",
-     "pnl_rs": -2074.0
-    },
-    {
-     "contract": "BPCL-Dec2026-260-PE",
-     "pnl_rs": -1876.0
-    },
-    {
-     "contract": "BPCL-Dec2026-270-PE",
-     "pnl_rs": -790.0
-    },
-    {
-     "contract": "SHRIRAMFIN-Dec2026-840-PE",
-     "pnl_rs": 1815.0
+     "contract": "CUMMINSIND-Dec2026-4650-CE",
+     "pnl_rs": -7375.0
     }
    ],
    "by_stock": {
-    "SHRIRAMFIN": -15592.0,
-    "BPCL": -4740.0
+    "CUMMINSIND": -7375.0
    },
    "note": "Stock options only (Nifty index options are outside the insights by decision), gross of charges."
   },
   "ledger": {
-   "closed_contracts": 12,
-   "total_pnl_rs": -22465.0,
+   "closed_contracts": 13,
+   "total_pnl_rs": -29840.0,
    "tier": "weak",
    "puts": {
     "n": 11,
     "pnl_rs": -4225.0
    },
    "calls": {
-    "n": 1,
-    "pnl_rs": -18240.0
+    "n": 2,
+    "pnl_rs": -25615.0
    },
    "first_date": "2026-11-26",
    "note": "Ledger of closed contracts accumulates from the first run of this script; no earlier history is stored by the brokers. Put-vs-call comparison needs about 30 closed contracts per side."
@@ -385,40 +388,40 @@
   "stress": {
    "capital_base_rs": 5000000,
    "grid_pct_of_capital": {
-    "market_-8pct": -0.21,
-    "market_-5pct": -0.01,
-    "market_-3pct": 0.05,
-    "market_+3pct": -0.26,
-    "market_+5pct": -0.58,
-    "market_+10pct": -1.94,
-    "market_-5pct_iv_x1.25": -0.26,
-    "market_-8pct_iv_x1.5": -0.46
+    "market_-8pct": -0.48,
+    "market_-5pct": -0.19,
+    "market_-3pct": -0.07,
+    "market_+3pct": -0.1,
+    "market_+5pct": -0.28,
+    "market_+10pct": -1.2,
+    "market_-5pct_iv_x1.25": -0.4,
+    "market_-8pct_iv_x1.5": -0.67
    },
    "grid_pnl_rs": {
-    "market_-8pct": -10258.0,
-    "market_-5pct": -456.0,
-    "market_-3pct": 2547.0,
-    "market_+3pct": -13114.0,
-    "market_+5pct": -28880.0,
-    "market_+10pct": -97184.0,
-    "market_-5pct_iv_x1.25": -12915.0,
-    "market_-8pct_iv_x1.5": -23122.0
+    "market_-8pct": -23817.0,
+    "market_-5pct": -9671.0,
+    "market_-3pct": -3411.0,
+    "market_+3pct": -5152.0,
+    "market_+5pct": -14163.0,
+    "market_+10pct": -59825.0,
+    "market_-5pct_iv_x1.25": -20158.0,
+    "market_-8pct_iv_x1.5": -33403.0
    },
    "single_stock_gap_worst": [
     {
      "symbol": "BPCL",
      "move": "up 20%",
-     "pnl_rs": -110388.0
-    },
-    {
-     "symbol": "CUMMINSIND",
-     "move": "up 20%",
-     "pnl_rs": -96356.0
+     "pnl_rs": -108530.0
     },
     {
      "symbol": "CGPOWER",
      "move": "up 20%",
-     "pnl_rs": -71221.0
+     "pnl_rs": -79313.0
+    },
+    {
+     "symbol": "BANKINDIA",
+     "move": "down 20%",
+     "pnl_rs": -48269.0
     }
    ],
    "method": "Black-Scholes repricing of every open leg, implied vol solved from the live option price (fallback stock IV or 30%), all underlyings shocked together (beta 1), expiry unchanged, risk-free 0.065.",
@@ -426,7 +429,7 @@
   },
   "defined_risk": {
    "put_side_max_loss_if_stocks_to_zero_rs": 206092.0,
-   "naked_call_stocks": 6,
+   "naked_call_stocks": 5,
    "spreads_where_3x_stop_cannot_bind": [],
    "spreads_where_3x_stop_cannot_bind_count": 0,
    "note": "Put-side max loss = sum(short strikes x qty) - sum(long strikes x qty) - net credit, the loss if every stock went to zero (an upper bound, not a forecast). A spread's 3x stop cannot bind when 3 x credit >= width."
@@ -437,41 +440,41 @@
      "symbol": "SHRIRAMFIN",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 1196.0
+     "pnl_rs": 1568.0
     },
     {
      "symbol": "CGPOWER",
      "colour": "red",
      "structure": "short put against a red stock",
-     "pnl_rs": -212.0
+     "pnl_rs": 425.0
     },
     {
      "symbol": "BSE",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -5590.0
+     "pnl_rs": -3100.0
     },
     {
      "symbol": "HCLTECH",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 740.0
+     "pnl_rs": 1220.0
     },
     {
      "symbol": "INFY",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 180.0
+     "pnl_rs": 320.0
     },
     {
      "symbol": "CUMMINSIND",
      "colour": "red",
      "structure": "short put against a red stock",
-     "pnl_rs": 70.0
+     "pnl_rs": 900.0
     }
    ],
    "count": 6,
-   "pnl_rs": -3616.0,
+   "pnl_rs": 1333.0,
    "rule": "put spread on green, short call on red"
   },
   "breakeven_win_rate_pct": 76.9,
@@ -497,17 +500,17 @@
  "swing": {
   "month": "2026-12",
   "month_trades": {
-   "n": 3,
+   "n": 4,
    "tier": "anecdote",
-   "wins": 0,
+   "wins": 1,
    "losses": 3,
-   "win_rate_pct": 0.0,
-   "pnl_rs": -456.0,
-   "avg_win_pct": null,
+   "win_rate_pct": 25.0,
+   "pnl_rs": -361.0,
+   "avg_win_pct": 2.69,
    "avg_loss_pct": -8.81,
-   "expectancy_pct": -8.81,
-   "profit_factor": 0.0,
-   "avg_hold_days": 29.0
+   "expectancy_pct": -5.93,
+   "profit_factor": 0.21,
+   "avg_hold_days": 32.2
   },
   "earlier_trades": {
    "n": 18,
@@ -550,144 +553,137 @@
     "avg_hold_days": 17.3
    },
    "2026-12": {
-    "n": 3,
+    "n": 4,
     "tier": "anecdote",
-    "wins": 0,
+    "wins": 1,
     "losses": 3,
-    "win_rate_pct": 0.0,
-    "pnl_rs": -456.0,
-    "avg_win_pct": null,
+    "win_rate_pct": 25.0,
+    "pnl_rs": -361.0,
+    "avg_win_pct": 2.69,
     "avg_loss_pct": -8.81,
-    "expectancy_pct": -8.81,
-    "profit_factor": 0.0,
-    "avg_hold_days": 29.0
+    "expectancy_pct": -5.93,
+    "profit_factor": 0.21,
+    "avg_hold_days": 32.2
    }
   },
   "improvement_vs_earlier": {
-   "win_rate_change_pts": -11.1,
-   "expectancy_change_pct_pts": 0.18,
+   "win_rate_change_pts": 13.9,
+   "expectancy_change_pct_pts": 3.06,
    "avg_loss_change_pct_pts": 1.49,
-   "hold_days_change": 12.6,
+   "hold_days_change": 15.8,
    "note": "Month vs all earlier closed trades; direction only until each side has 30 trades."
   },
   "process": {
-   "overall_fill_rate_pct": 68.3,
-   "decided_n": 82,
-   "entry_avg_slippage_pct": 0.28
+   "overall_fill_rate_pct": 69.3,
+   "decided_n": 88,
+   "entry_avg_slippage_pct": 0.25
   },
   "today": {
-   "entries_signalled": 8,
+   "entries_signalled": 12,
    "entry_names": [
-    "BOSCHLTD",
+    "ANURAS",
+    "ARFIN",
+    "ARVSMART",
+    "CRAFTSMAN",
     "DYNAMATECH",
-    "GMMPFAUDLR",
+    "FINEORG",
     "HAL",
-    "KALYANKJIL",
+    "KAJARIACER",
     "PANACHE",
     "PTCIL",
+    "QPOWER",
+    "SHAILY"
+   ],
+   "exits_signalled": 4,
+   "exit_names": [
+    "DCBBANK",
+    "ROLEXRINGS",
+    "SOUTHBANK",
+    "WESTLIFE"
+   ],
+   "fills_date": "2026-12-03",
+   "buy_fills_today": 3,
+   "sell_fills_today": 1,
+   "buy_names": [
+    "GMMPFAUDLR",
+    "KALYANKJIL",
     "SUDEEPPHRM"
    ],
-   "exits_signalled": 1,
-   "exit_names": [
+   "sell_names": [
     "TECHM"
    ],
-   "fills_date": "2026-12-02",
-   "buy_fills_today": 8,
-   "sell_fills_today": 0,
-   "buy_names": [
-    "AETHER",
-    "JYOTICNC",
-    "KRISHNADEF",
-    "METROPOLIS",
-    "RAYMOND",
-    "RUBICON",
-    "SYNCOMF",
-    "WOCKPHARMA"
-   ],
-   "sell_names": [],
    "realised_today": {
-    "n": 0,
-    "pnl_rs": 0.0,
-    "trades": []
+    "n": 1,
+    "pnl_rs": 96.0,
+    "trades": [
+     {
+      "symbol": "TECHM",
+      "pl_rs": 96.0,
+      "pl_pct": 2.69
+     }
+    ]
    },
-   "exit_signals_open_pnl_rs": 74.0
+   "exit_signals_open_pnl_rs": -250.0
   },
   "open_book": {
-   "positions": 144,
-   "in_profit": 94,
-   "in_profit_pct": 65.3,
-   "unrealised_pnl_rs": 10352.0,
+   "positions": 148,
+   "in_profit": 99,
+   "in_profit_pct": 66.9,
+   "unrealised_pnl_rs": 11354.0,
    "green_share_pct": 100.0
   },
   "robustness": {
    "regime": {
-    "nifty_close": 25893.0,
-    "nifty_vs_50dma_pct": 8.9,
-    "nifty_vs_200dma_pct": 7.9,
-    "nifty_20d_return_pct": 12.3,
+    "nifty_close": 25648.0,
+    "nifty_vs_50dma_pct": 7.5,
+    "nifty_vs_200dma_pct": 6.8,
+    "nifty_20d_return_pct": 7.7,
     "trend_label": "uptrend (above both the 50 and 200 day averages)",
-    "vix": 15.77,
-    "vix_chg_pct": -2.4,
-    "vix_1y_percentile_pct": 68.0,
+    "vix": 15.31,
+    "vix_chg_pct": -4.9,
+    "vix_1y_percentile_pct": 62.0,
     "vix_1y_low": 9.15,
     "vix_1y_high": 27.89
    },
-   "live_month_expectancy_pct": -8.81,
+   "live_month_expectancy_pct": -5.93,
    "backtest_expectancy_per_trade_pct": 8.26,
    "backtest_post_2022_cagr_pct": "about 20 to 23 (walk-forward 2026-11-24)",
-   "bootstrap_percentile_mean": 35.3,
+   "bootstrap_percentile_mean": 40.6,
    "note": "A trend-following book earns in trends: judge the month against the regime above, not in isolation. A low win rate (backtest 41%) is normal; the avg win / avg loss ratio is what carries it."
   }
  },
  "options_today": {
   "today": {
-   "contracts_closed": 5,
-   "pnl_rs": -20332.0,
-   "winners": 1,
-   "losers": 4,
+   "contracts_closed": 1,
+   "pnl_rs": -7375.0,
+   "winners": 0,
+   "losers": 1,
    "contracts": [
     {
-     "contract": "SHRIRAMFIN-Dec2026-900-PE",
-     "pnl_rs": -17408.0
-    },
-    {
-     "contract": "BPCL-Dec2026-280-PE",
-     "pnl_rs": -2074.0
-    },
-    {
-     "contract": "BPCL-Dec2026-260-PE",
-     "pnl_rs": -1876.0
-    },
-    {
-     "contract": "BPCL-Dec2026-270-PE",
-     "pnl_rs": -790.0
-    },
-    {
-     "contract": "SHRIRAMFIN-Dec2026-840-PE",
-     "pnl_rs": 1815.0
+     "contract": "CUMMINSIND-Dec2026-4650-CE",
+     "pnl_rs": -7375.0
     }
    ],
    "ivp_of_closed_stocks": {
-    "SHRIRAMFIN": 66,
-    "BPCL": 56
+    "CUMMINSIND": 42
    }
   },
   "vix": {
-   "vix": 15.77,
-   "vix_chg_pct": -2.4,
-   "vix_1y_percentile_pct": 68.0,
+   "vix": 15.31,
+   "vix_chg_pct": -4.9,
+   "vix_1y_percentile_pct": 62.0,
    "vix_1y_low": 9.15,
    "vix_1y_high": 27.89
   },
   "iv_regime": {
-   "universe_median_ivp": 48.0,
-   "stocks_ivp_70_plus": 28,
-   "stocks_with_ivp": 204
+   "universe_median_ivp": 46.0,
+   "stocks_ivp_70_plus": 24,
+   "stocks_with_ivp": 203
   },
   "ledger": {
-   "closed_contracts": 12,
+   "closed_contracts": 13,
    "tier": "weak",
-   "total_pnl_rs": -22465.0,
+   "total_pnl_rs": -29840.0,
    "favourites": [
     {
      "symbol": "MCX",
@@ -722,9 +718,9 @@
      "win_rate_pct": 67.0
     },
     {
-     "symbol": "BPCL",
-     "closed": 3,
-     "pnl_rs": -4740.0,
+     "symbol": "CUMMINSIND",
+     "closed": 1,
+     "pnl_rs": -7375.0,
      "win_rate_pct": 0.0
     }
    ],
@@ -733,24 +729,16 @@
     "pnl_rs": -16952.0
    },
    "ivp_lt_50": {
-    "n": 4,
-    "pnl_rs": -5512.0
+    "n": 5,
+    "pnl_rs": -12888.0
    },
    "note": "Ledger starts 2026-11-26 (brokers keep no history); IVP at close is stored from that day, so the IVP and VIX split needs about 30 closed contracts per bucket. Favourites need at least 5 closed per stock."
   },
   "exit_reasons": {
    "today": {
-    "hedge closed": {
-     "n": 2,
-     "pnl_rs": -61.0
-    },
-    "trend flip": {
-     "n": 2,
-     "pnl_rs": -2864.0
-    },
     "3x stop (gap backstop)": {
      "n": 1,
-     "pnl_rs": -17408.0
+     "pnl_rs": -7375.0
     }
    },
    "cumulative": {
@@ -767,66 +755,66 @@
      "pnl_rs": -21104.0
     },
     "3x stop (gap backstop)": {
-     "n": 1,
-     "pnl_rs": -17408.0
+     "n": 2,
+     "pnl_rs": -24782.0
     }
    },
-   "short_legs_closed_total": 9,
-   "stop_fired_total": 1,
+   "short_legs_closed_total": 10,
+   "stop_fired_total": 2,
    "stop_fired_today": 1,
    "note": "Reasons are inferred by code from prices and the Supertrend colour (no manual input): profit target = bought back at 44% of the sold price or less, 3x stop = at 2.7x or more, trend flip = colour turned against the structure, else early profit exit or a loss exit outside the rules. The ledger holds reasons from 2026-11-26 only."
   },
   "premium_rich_no_position": [],
   "strategy_profitable": {
    "breakeven_win_rate_pct": 76.9,
-   "open_short_legs": 13,
+   "open_short_legs": 12,
    "structure_vs_colour": {
     "mismatches": [
      {
       "symbol": "SHRIRAMFIN",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 1196.0
+      "pnl_rs": 1568.0
      },
      {
       "symbol": "CGPOWER",
       "colour": "red",
       "structure": "short put against a red stock",
-      "pnl_rs": -212.0
+      "pnl_rs": 425.0
      },
      {
       "symbol": "BSE",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -5590.0
+      "pnl_rs": -3100.0
      },
      {
       "symbol": "HCLTECH",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 740.0
+      "pnl_rs": 1220.0
      },
      {
       "symbol": "INFY",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 180.0
+      "pnl_rs": 320.0
      },
      {
       "symbol": "CUMMINSIND",
       "colour": "red",
       "structure": "short put against a red stock",
-      "pnl_rs": 70.0
+      "pnl_rs": 900.0
      }
     ],
     "count": 6,
-    "pnl_rs": -3616.0,
+    "pnl_rs": 1333.0,
     "rule": "put spread on green, short call on red"
    }
   }
  },
  "events": {
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-03",
   "this_month_season": "quiet; year-end positioning",
   "next_month_season": "Q3 results season (mid-Jan to mid-Feb)",
   "exposed_open_positions": [],
@@ -851,12 +839,12 @@
    {
     "check": "no guardrail BLOCK",
     "pass": true,
-    "detail": "0 blocks, 4 warnings"
+    "detail": "0 blocks, 5 warnings"
    },
    {
     "check": "every exit signal has an order",
-    "pass": true,
-    "detail": "all ordered"
+    "pass": false,
+    "detail": "DCBBANK, ROLEXRINGS, SOUTHBANK, WESTLIFE"
    },
    {
     "check": "every short option has a stop",
@@ -879,42 +867,42 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 4,
+  "checks_passed": 3,
   "checks_total": 6,
   "guardrail_status": "WARN",
   "guardrail_top": [
-   "the cross-check flagged 1 of 9 signals (advisory only, the backtester signal stands and they are not blocked): TECHM",
-   "8 stocks were bought in the last 3 days and are not in Dhan holdings yet (settlement timing); positions and P&L exclude them until holdings catch up: RUBICON (0->2), SYNCOMF (0->180), AETHER (0->2), KRISHNADEF (0->3), METROPOLIS (0->8), RAYMOND (0->3), WOCKPHARMA (0->2), JYOTICNC (0->4)",
-   "6 open option exit / strike-breach alerts on 3 stocks (BSE, CGPOWER, CUMMINSIND) - see the Options alerts",
-   "4 super order stop findings (0 high: likely orphaned stop legs that could BUY a new long) - see Options > Alerts; the dhan-superorder skill can cancel them"
+   "the cross-check flagged 3 of 16 signals (advisory only, the backtester signal stands and they are not blocked): ANURAS, KAJARIACER, SHAILY",
+   "TECHM: trade log says 0.0, Dhan holdings say 4. Holdings are used; it usually clears after the next refresh (a recent sale or buy not yet settled).",
+   "3 stocks were bought in the last 3 days and are not in Dhan holdings yet (settlement timing); positions and P&L exclude them until holdings catch up: SUDEEPPHRM (0->3), GMMPFAUDLR (0->3), KALYANKJIL (0->7)",
+   "6 open option exit / strike-breach alerts on 4 stocks (BSE, CGPOWER, CUMMINSIND, HCLTECH) - see the Options alerts"
   ],
   "swing_risk": {
-   "deep_losers_n": 4,
-   "deep_losers_share_pct": 3.6,
-   "pnl_if_all_hit_line_rs": -26217,
-   "extra_loss_if_all_hit_line_rs": -33912,
+   "deep_losers_n": 5,
+   "deep_losers_share_pct": 4.1,
+   "pnl_if_all_hit_line_rs": -28719,
+   "extra_loss_if_all_hit_line_rs": -37161,
    "top_sector": {
-    "sector": "Consumer Cyclical",
-    "share_pct": 23.7
+    "sector": "Healthcare",
+    "share_pct": 23.2
    }
   },
   "option_risk": {
    "stress_pct_of_capital": {
-    "market_-8pct": -0.21,
-    "market_-5pct": -0.01,
-    "market_-3pct": 0.05,
-    "market_+3pct": -0.26,
-    "market_+5pct": -0.58,
-    "market_+10pct": -1.94,
-    "market_-5pct_iv_x1.25": -0.26,
-    "market_-8pct_iv_x1.5": -0.46
+    "market_-8pct": -0.48,
+    "market_-5pct": -0.19,
+    "market_-3pct": -0.07,
+    "market_+3pct": -0.1,
+    "market_+5pct": -0.28,
+    "market_+10pct": -1.2,
+    "market_-5pct_iv_x1.25": -0.4,
+    "market_-8pct_iv_x1.5": -0.67
    },
    "worst_single_stock_gap": {
     "symbol": "BPCL",
     "move": "up 20%",
-    "pnl_rs": -110388.0
+    "pnl_rs": -108530.0
    },
-   "naked_call_stocks": 6
+   "naked_call_stocks": 5
   },
   "note": "Discipline score is counted by code from the six checks above; the narrator lists the failed ones first and does not add checks of its own."
  },
