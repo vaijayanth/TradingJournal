@@ -384,3 +384,17 @@ Entry: HA close crosses above its 21-day EMA on the bar AND the HA candle is gre
 | AZ | HA21 no wick filter | 15.4% | -34.9% | 1.27 | 30% | +10.0 / -2.8 | 10.8% / -22.1% |
 
 **Verdict:** every HA21 version is worse than the live rule on return AND drawdown (ND drawdown 3-4x deeper, CAGR 10-17% against 28%). The exit on a 21-EMA cross closes winners after about 38 days (live: about 102) and the 14,000 trades (against 8,000) pay more costs and slippage; the win rate falls to 28-31%. The no-lower-wick filter helps a little on ND and not on AZ. The Supertrend-green overlay is the best HA variant after 2022 on ND (16.7%) but still trails the live 19.9%. Not adopted; the live Supertrend exit stays. Survivorship bias and the other caveats above apply to all rows.
+
+## Short-call exit study: HA exit vs 3x stop (2026-12-03, `ha_exit_vs_stop_study.py`, `results/ha_exit_vs_stop.csv`)
+User question: with a tight HA / 21 EMA exit, are stops needed on naked calls? 217 F&O stocks, up to 10 years of daily bars, 9,527 clean red Heikin-Ashi flips (one open call per stock at a time, windows with a single-day move above 35% dropped), Black-Scholes proxy with CONSTANT vol (real vol rises on a rally, so real stops fire earlier), 0.10-delta short call, 21 sessions, 60% target in every variant, costs in. HA exit fills at the next open; the 3x stop is intraday on the day's high and fills at the open if it gapped through.
+
+| Exit rule | Mean % of spot | Win % | PF | 5th pct | 1st pct | Worst |
+|---|---|---|---|---|---|---|
+| A 3x stop only | +0.039 | 82 | 1.20 | -1.15 | -1.76 | -3.5 |
+| B HA exit only (no stop) | +0.012 | 64 | 1.08 | -0.74 | -1.68 | -10.9 |
+| C HA exit + 3x stop | +0.014 | 64 | 1.10 | -0.81 | -1.36 | -3.5 |
+| D no stop, no exit (target + expiry) | -0.038 | 97 | 0.88 | +0.14 | -10.52 | -61.8 |
+| E EMA exit only (no stop) | +0.006 | 63 | 1.05 | -0.67 | -1.60 | -10.9 |
+| F EMA exit + 3x stop | +0.008 | 63 | 1.06 | -0.75 | -1.34 | -3.5 |
+
+Reading: the HA exit fires on 46% of trades (HA flips often) and gives up the winners the 60% target would have taken, so it costs about 0.025% of spot per trade against the stop alone and does not remove the tail (worst -10.9% without a stop, -3.5% with one). No exit at all loses money (PF 0.88, 1% tail -10.5%). The stop is the better exit in this proxy and the HA exit does not replace it; adding the HA exit on top of the stop trims the 1% tail by 0.4 points of spot and costs mean return. Limits: constant-vol proxy, trades are clustered in time, stop-limit gap non-fills not modelled, 10-year survivorship bias. Information only: no rule changed.
