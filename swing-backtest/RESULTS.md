@@ -366,3 +366,21 @@ Signal: the Heikin-Ashi close crosses the 21-day EMA of the HA close (up = bull 
 | CS | cross + 50-day trend agrees | 3,996 | 0.04 | 84.7 | 1.17 | -2.48% | -6.90% |
 
 Reading: the cross adds no edge over selling with no signal at all; the only visible gain is a slightly better BPS profit factor (1.07) when the 50-day trend agrees. The call side is no better than the baseline. Shown on the Entry tab as information only.
+
+## Heikin-Ashi x 21 EMA swing variant (user request 2026-12-03; `ha_ema21_swing_study.py`, `results/ha_ema21_swing.csv`)
+Entry: HA close crosses above its 21-day EMA on the bar AND the HA candle is green with no lower wick (wick 0; 5% tolerance and no-filter shown). Exit: HA close below the EMA AND candle red (state form; a cross-day-only form and a Supertrend-green entry overlay also tested). Same universe, costs, 0.1% slippage, 6% idle cash, add-ons off, same ladders as live (ND Rs50L, Rs5,000 + Rs2,500 per 100 closed trades; AZ Rs30L, Rs20,000 + Rs5,000). Baselines run in the same harness.
+
+| Book | Variant | CAGR | Max DD | PF | Win | Avg win / loss | 2022+ CAGR / DD |
+|---|---|---|---|---|---|---|---|
+| ND | **live (252-high + Supertrend exit)** | 28.0% | -15.0% | 2.02 | 41% | +32.8 / -9.6 | 19.9% / -15.0% |
+| ND | HA21 wick 0, exit state | 16.4% | -57.5% | 1.19 | 28% | +13.9 / -3.7 | 12.0% / -34.7% |
+| ND | HA21 wick <= 5% | 16.0% | -59.1% | 1.19 | 28% | +13.8 / -3.7 | 13.2% / -33.5% |
+| ND | HA21 no wick filter | 10.1% | -69.5% | 1.11 | 28% | +13.0 / -3.5 | 8.6% / -39.9% |
+| ND | HA21 wick 0, exit on cross day only | 16.7% | -62.4% | 1.22 | 29% | +13.9 / -3.9 | 13.3% / -32.4% |
+| ND | HA21 wick 0 + Supertrend green | 16.6% | -54.9% | 1.24 | 29% | +14.5 / -4.1 | 16.7% / -33.8% |
+| AZ | **live (flip-today)** | 19.9% | -21.8% | 1.72 | 40% | +21.4 / -7.1 | 15.2% / -18.8% |
+| AZ | HA21 wick 0, exit state | 14.4% | -32.7% | 1.28 | 31% | +9.9 / -2.9 | 9.4% / -23.8% |
+| AZ | HA21 wick <= 5% | 13.5% | -30.1% | 1.26 | 31% | +9.7 / -2.9 | 9.1% / -25.7% |
+| AZ | HA21 no wick filter | 15.4% | -34.9% | 1.27 | 30% | +10.0 / -2.8 | 10.8% / -22.1% |
+
+**Verdict:** every HA21 version is worse than the live rule on return AND drawdown (ND drawdown 3-4x deeper, CAGR 10-17% against 28%). The exit on a 21-EMA cross closes winners after about 38 days (live: about 102) and the 14,000 trades (against 8,000) pay more costs and slippage; the win rate falls to 28-31%. The no-lower-wick filter helps a little on ND and not on AZ. The Supertrend-green overlay is the best HA variant after 2022 on ND (16.7%) but still trails the live 19.9%. Not adopted; the live Supertrend exit stays. Survivorship bias and the other caveats above apply to all rows.
