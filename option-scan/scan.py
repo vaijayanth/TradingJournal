@@ -1,9 +1,9 @@
 """Intraday HK (Heikin-Ashi) scan for ALL F&O stocks + Nifty / Bank Nifty, the F&O ban list, and one action table per broker (ND, AZ, DI).
 
-Usage (the /intraday-scan skill runs this; safe to run many times a day):
-  python intraday-scan/scan.py [--live-file <Zerodha market ohlc json>] [--az-positions <raw Zerodha get_positions json>] [--no-net] [--json out.json]
+Usage (the /option-scan skill runs this; safe to run many times a day):
+  python option-scan/scan.py [--live-file <Zerodha market ohlc json>] [--az-positions <raw Zerodha get_positions json>] [--no-net] [--json out.json]
 
-Standalone and READ-ONLY (user, 2026-12-04): it writes only inside intraday-scan/cache/ (git-ignored). It reads the universe and each broker's own engine file
+Standalone and READ-ONLY (user, 2026-12-04): it writes only inside option-scan/cache/ (git-ignored). It reads the universe and each broker's own engine file
 (<broker>-live/covered_call_signals.json) but never writes to, imports from or changes any broker folder, so ND, AZ and DI signals cannot influence each other.
 
 Signals (same Heikin-Ashi definitions as the three engines, own copy): HK flip (HA colour change, last 3 bars, clean = no wick on the far side and body >= 20%, size by the HA close vs its 21 EMA),
@@ -247,6 +247,35 @@ def live_from_zerodha(path):
     return out, f"Zerodha ohlc file (live), {len(out)} instruments"
 
 
+def dhan_ids():
+    """symbol -> Dhan NSE_EQ security id, from option-scan/data/dhan_ids.json plus the ND files (read-only)."""
+    ids = {}
+    for f in (ROOT / "dhan-live/data/dhan_security_ids.json", HERE / "data/dhan_ids.json"):
+        try:
+            ids.update({k: int(v) for k, v in json.loads(f.read_text(encoding="utf-8")).items()})
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        for k, v in json.loads((ROOT / "dhan-live/data/cc_config.json").read_text(encoding="utf-8"))["universe"].items():
+            ids.setdefault(k, int(v["security_id"]))
+    except Exception:  # noqa: BLE001
+        pass
+    return ids
+
+
+def live_from_dhan(path):
+    """Dhan market_data ohlc text: '<security_id>: LTP Rs<x> | O <o> H <h> L <l>' per line."""
+    import re
+    num = r"([\d,]+(?:\.\d+)?)"
+    by_id = {str(v): k for k, v in dhan_ids().items()}
+    out = {}
+    for sid, ltp, o, h, l in re.findall(r"(\d+):\s*LTP\s*\u20b9?\s*" + num + r"\s*\|\s*O\s*" + num + r"\s*H\s*" + num + r"\s*L\s*" + num, Path(path).read_text(encoding="utf-8")):
+        if sid in by_id:
+            f = lambda x: float(x.replace(",", ""))
+            out[by_id[sid]] = {"open": f(o), "high": f(h), "low": f(l), "last": f(ltp)}
+    return out, f"Dhan ohlc file (live), {len(out)} instruments"
+
+
 def live_from_yahoo(syms):
     """One batched call for the last 2 days; only a bar dated today counts as the forming bar (it may lag the exchange by several minutes)."""
     try:
@@ -383,7 +412,7 @@ def run(a):
     cache, stats = update_daily(syms, net=not a.no_net)
     bars = cache.get("bars", {})
     if a.live_file:
-        live, live_src = live_from_zerodha(a.live_file)
+        live, live_src = (live_from_zerodha if Path(a.live_file).read_text(encoding='utf-8').lstrip().startswith('{') else live_from_dhan)(a.live_file)
     elif a.no_net:
         live, live_src = {}, "no live bar (offline)"
     else:
@@ -438,7 +467,7 @@ def run(a):
         for l in legs:
             held.setdefault(l["symbol"], {}).setdefault(code, set()).add("BPS" if (l["type"] == "PE" and l["side"] == "SHORT") else ("CS" if l["type"] == "CE" and l["side"] == "SHORT" else "long"))
     out = {"at": t.isoformat(timespec="seconds"), "market_open": market_open, "stats": stats, "live_src": live_src, "ban": ban, "res": res, "new": sorted(new)}
-    lines = [f"INTRADAY HK SCAN {t.strftime('%a %d %b %H:%M')} IST | market {'OPEN' if market_open else 'closed'} | {len(res)} of {len(syms)} instruments scored | last completed session {stats['want']}"]
+    lines = [f"OPTION SCAN {t.strftime('%a %d %b %H:%M')} IST | market {'OPEN' if market_open else 'closed'} | {len(res)} of {len(syms)} instruments scored | last completed session {stats['want']}"]
     lines.append(f"Data: live bar = {live_src}; daily cache delta = {stats['new_bars']} new bars, {stats['seeded']} seeded, {stats['failed']} failed; {stats.get('patched', 0)} last bars patched from the live feed, {stats['lagging'] - stats.get('patched', 0)} instruments still lag the last session (Yahoo has no close yet)" + (f"; positions: {broker_legs['AZ'][3]}" if broker_legs["AZ"][3] else ""))
 
     def open_in(s):

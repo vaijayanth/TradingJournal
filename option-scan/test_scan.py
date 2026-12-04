@@ -1,4 +1,4 @@
-"""Self-test for intraday-scan/scan.py (no network). Run: python intraday-scan/test_scan.py"""
+"""Self-test for option-scan/scan.py (no network). Run: python option-scan/test_scan.py"""
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
