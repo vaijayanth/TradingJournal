@@ -5,7 +5,7 @@ Usage: python icici-live/scripts/build_gtt_levels.py            numbered list of
 DI has no broker connector and no GTT list, so nothing can be placed or checked from here: this only works out the numbers from the keyed
 positions (data/cc_positions.json, from the ICICIdirect screen) using the same rules as ND and AZ (data/cc_config.json -> rules):
   stop trigger = gtt_stop_trigger_multiple (2.75, default if the DI config has none) x the sold average, stop limit = stop_premium_multiple (3) x the sold average;
-  profit target trigger = (100 - profit_exit_decay_pct)% = 40% of the sold average, its limit = trigger + gtt_limit_buffer_pct (3%) rounded up to the 0.05 tick.
+  profit target trigger = (100 - profit_exit_decay_pct)% = 30% of the sold average (70% decay since 2026-12-04), its limit = trigger + gtt_limit_buffer_pct (3%) rounded up to the 0.05 tick.
 Flags: PAST STOP (LTP at/above the stop trigger: close it now, a GTT would fire at once), PAST TARGET (LTP at/below the target: book the profit,
 stop-only), HAS TRIGGER (the screen already shows a Trigger Price for the leg: compared with the rule level), STALE (positions not keyed today).
 Own copy for DI: imports nothing from dhan-live/ or zerodha-live/.
@@ -88,7 +88,7 @@ def main():
         print(json.dumps({"keyed": keyed, "stale": stale, "rows": rows}))
         return
     print(f"DI GTT levels for {len(rows)} short option legs (positions keyed {keyed}{', NOT today: upload a fresh screen first' if stale else ''}).")
-    print("Stop = trigger 2.75x sold (limit 3x); profit target = trigger 40% of sold (limit +3%). Prices on the 0.05 tick. Place by hand in ICICIdirect.")
+    print("Stop = trigger 2.75x sold (limit 3x); profit target = trigger 30% of sold (limit +3%). Prices on the 0.05 tick. Place by hand in ICICIdirect.")
     for i, r in enumerate(rows, 1):
         tgt = f"{r['target']:g} ({r['target_limit']:g})" if r["target"] else "-"
         note = f"  [{r['flag']}]" if r["flag"] else ""

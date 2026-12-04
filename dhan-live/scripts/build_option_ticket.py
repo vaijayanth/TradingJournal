@@ -9,7 +9,7 @@ What it picks (user rule 2026-11-09): the listed strike nearest to `otm-pct` per
 (a call above the price, a put below it). A put spread also buys the hedge `hedge_strikes_below` listed strikes under the short put.
 It shows the premium (the chain's last traded price: the Dhan chain has no bid/ask, so the skill adds a live quote for the chosen
 contract), the credit, the lot, the quantity and the super order legs: stop = stop_premium_multiple x the premium, target = the
-premium decayed profit_exit_decay_pct (60%) i.e. 40% of it, trailing jump 0.05 (all rounded to the 0.05 tick).
+premium decayed profit_exit_decay_pct (70% since 2026-12-04) i.e. 30% of it, trailing jump 0.05 (all rounded to the 0.05 tick).
 Refuses: trading_halt.json halt (H1) or X1, expiry week, a stock outside the covered-call universe, no lot size.
 Warns: a price that looks stale (out of line with its neighbouring strikes) or thin open interest.
 """

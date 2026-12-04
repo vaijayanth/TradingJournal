@@ -11,7 +11,7 @@ DI has **no broker connector and no GTT list**, so this skill places and checks 
 ## Rules (same pattern as the Zerodha GTTs)
 - Short option legs only (BUY to close). Hedge (long) legs never get a GTT.
 - **Stop (SL):** trigger = 2.75x the sold average, limit = 3x the sold average.
-- **Profit target:** trigger = 40% of the sold average (the premium decayed 60%), limit = trigger + 3% rounded up to the 0.05 tick.
+- **Profit target:** trigger = 30% of the sold average (the premium decayed 70%, user 2026-12-04; was 60%), limit = trigger + 3% rounded up to the 0.05 tick.
 - Prices are on the 0.05 tick. One two-leg (stop + target) GTT per short leg where ICICIdirect offers it; otherwise two separate GTTs.
 
 ## Steps
