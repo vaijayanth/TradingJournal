@@ -1,11 +1,11 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-04T19:59:32+05:30",
+ "generated_at": "2026-12-04T20:10:02+05:30",
  "as_of": "2026-12-04",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
-  "signals_total": 16,
+  "signals_total": 17,
   "by_kind": {
    "entry": {
     "signals": 12,
@@ -26,10 +26,10 @@
     "missed_avg_move_since_signal_pct": null
    },
    "exit": {
-    "signals": 3,
+    "signals": 4,
     "filled": 2,
     "missed": 0,
-    "pending": 1,
+    "pending": 2,
     "fill_rate_pct": 100.0,
     "decided_n": 2,
     "tier": "anecdote",
@@ -55,15 +55,6 @@
    }
   },
   "ledger_tail": [
-   {
-    "date": "2026-11-12",
-    "kind": "entry",
-    "symbol": "ICICIGI",
-    "side": "BUY",
-    "ref_price": 1700.6,
-    "signal_qty": 11,
-    "outcome": "missed"
-   },
    {
     "date": "2026-11-12",
     "kind": "entry",
@@ -238,6 +229,15 @@
     "side": "SELL",
     "ref_price": 193.57,
     "signal_qty": 91,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "exit",
+    "symbol": "CUB",
+    "side": "SELL",
+    "ref_price": 212.5,
+    "signal_qty": 125,
     "outcome": "pending"
    }
   ],
@@ -1573,8 +1573,8 @@
    },
    {
     "check": "every exit signal has an order",
-    "pass": false,
-    "detail": "CROMPTON, CUB"
+    "pass": true,
+    "detail": "all ordered"
    },
    {
     "check": "every short option has a stop",
@@ -1597,7 +1597,7 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 3,
+  "checks_passed": 4,
   "checks_total": 6,
   "guardrail_status": "WARN",
   "guardrail_top": [
