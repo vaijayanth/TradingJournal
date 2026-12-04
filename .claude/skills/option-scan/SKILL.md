@@ -22,6 +22,7 @@ Places, cancels and changes nothing. Information plus the V2 decision rules alre
 `cache/daily.json` holds completed daily bars per instrument. The first run seeds about 400 days; later runs download only bars after the last cached date and recheck at most every 30 minutes. The forming bar comes from the Dhan ohlc call (open / high / low / last), so no full history is pulled in the session. When the market is closed and Yahoo's last row has no close yet, the live feed's last price is used as that session's close.
 
 ## Rules and caveats
+- Dhan's `ohlc` returns O/H/L = 0 outside market hours (last price only, checked 2026-12-04, LTPs equal Zerodha's closes). After the close the scan keeps the O/H/L of Yahoo's unfinished session row (cached as `partial`) and takes only the close from Dhan; during the session Dhan's O/H/L feed the forming bar (not yet seen live: confirm on the first in-session run).
 - Signals mirror the engines (`_flip_pivots`, `_ha_setups`, V2 rules) in an own copy; `python option-scan/test_scan.py` is the self-test. Validated 2026-12-04: HA colour matches the AZ engine on 215 of 215 stocks.
 - A flip needs a clean candle (wick <= 5% of the HA range, body >= 20%) to count as a clean signal. Sizing: red flip = call sale, half above the 21 EMA, full below; green flip = BPS, half below, full above.
 - Today's forming colour is PROVISIONAL (marked 'today so far'); the confirmed colour after 15:45 IST is the one that counts. Provisional exits show as TODAY, not NOW.

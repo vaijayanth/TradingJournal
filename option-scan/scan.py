@@ -206,10 +206,17 @@ def update_daily(syms, net=True):
     stats["downloaded"] = len(todo)
     for s in todo:
         try:
-            x = df[yf_ticker(s)].dropna(subset=["Close"]) if len(todo) > 1 else df.dropna(subset=["Close"])
+            raw_df = df[yf_ticker(s)] if len(todo) > 1 else df
+            x = raw_df.dropna(subset=["Close"])
         except Exception:  # noqa: BLE001
             stats["failed"] += 1
             continue
+        try:                                                              # a session row with O/H/L but no Close yet: keep its O/H/L, the broker's last price supplies the close
+            pr = raw_df[(raw_df["Close"].isna()) & raw_df["Open"].notna() & raw_df["High"].notna() & raw_df["Low"].notna()]
+            if len(pr) and str(pr.index[-1].date()) == want:
+                cache.setdefault("partial", {})[s] = {"d": want, "o": float(pr["Open"].iloc[-1]), "h": float(pr["High"].iloc[-1]), "l": float(pr["Low"].iloc[-1])}
+        except Exception:  # noqa: BLE001
+            pass
         rows = [(str(i.date()), float(r["Open"]), float(r["High"]), float(r["Low"]), float(r["Close"])) for i, r in x.iterrows()]
         rows = [r for r in rows if r[0] <= want]                       # the forming bar is never cached
         if s in missing_hist:
@@ -268,12 +275,16 @@ def live_from_dhan(path):
     import re
     num = r"([\d,]+(?:\.\d+)?)"
     by_id = {str(v): k for k, v in dhan_ids().items()}
-    out = {}
+    out, flat = {}, 0
     for sid, ltp, o, h, l in re.findall(r"(\d+):\s*LTP\s*\u20b9?\s*" + num + r"\s*\|\s*O\s*" + num + r"\s*H\s*" + num + r"\s*L\s*" + num, Path(path).read_text(encoding="utf-8")):
         if sid in by_id:
             f = lambda x: float(x.replace(",", ""))
-            out[by_id[sid]] = {"open": f(o), "high": f(h), "low": f(l), "last": f(ltp)}
-    return out, f"Dhan ohlc file (live), {len(out)} instruments"
+            v = {"open": f(o), "high": f(h), "low": f(l), "last": f(ltp)}
+            if not (v["open"] and v["high"] and v["low"]):   # Dhan returns O/H/L = 0 outside market hours: only the last price is usable
+                flat += 1
+                v.update(open=v["last"], high=v["last"], low=v["last"], flat=True)
+            out[by_id[sid]] = v
+    return out, f"Dhan ohlc file (live), {len(out)} instruments" + (f", {flat} without O/H/L (last price only, market closed)" if flat else "")
 
 
 def live_from_yahoo(syms):
@@ -423,7 +434,10 @@ def run(a):
         for s in syms:
             b = bars.get(s)
             if b and live.get(s) and b["d"][-1] < stats["want"]:
-                v = live[s]
+                v = dict(live[s])
+                pt = (cache.get("partial") or {}).get(s)
+                if pt and pt["d"] == stats["want"] and v.get("flat"):   # broker gave only a last price: take O/H/L from Yahoo's unfinished row
+                    v.update(open=pt["o"], high=max(pt["h"], v["last"]), low=min(pt["l"], v["last"]))
                 bars[s] = {k: list(b[k]) + [x] for k, x in zip(("d", "o", "h", "l", "c"), (stats["want"], v["open"], v["high"], v["low"], v["last"]))}
                 patched += 1
         stats["patched"] = patched
