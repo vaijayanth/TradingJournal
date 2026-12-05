@@ -995,6 +995,19 @@ def main():
             v_ = None
         if v_:
             s_["v2"] = v_
+    # V2 Phase 2b (user, 2026-12-05 'build all'): frozen levels, level-break alert, spread DTE alerts, journal. Information only.
+    try:
+        import v2_phase2b as p2b
+        _t = DATA / "option_trades_v2.json"
+        _led = DATA / "option_ledger.json"
+        _atr = {k: (v.get("v2raw") or {}).get("atr") for k, v in _ha.items()}
+        _st2 = p2b.track(stocks, load_json(_t) if _t.exists() else None, ist_today, pos.get("fetched_at"), load_json(_led) if _led.exists() else None, _atr)
+        alerts.extend(p2b.level_break_alerts(stocks, _st2))
+        alerts.extend(p2b.spread_dte_alerts(stocks, ist_today))
+        p2b.remember_alerts(_st2, alerts)
+        _t.write_text(json.dumps(_st2, indent=1))
+    except Exception as ex_:  # noqa: BLE001
+        print(f"WARNING: V2 phase 2b skipped: {ex_}")
     result = {"generated_at": datetime.now(timezone.utc).isoformat(), "market_data_date": market_date, "live_prices_at": live.get("fetched_at") if live_px else None, "gtt_scan_at": scan.get("fetched_at") if scan_ok else None, "gtt_checked_at": load_json(gf).get("fetched_at") if gtt_active is not None else None, "rules": rules,
               "show_expiries": expiries, "stocks": stocks, "ivp_as_of": ivp_asof, "alerts": alerts, "events_file_at": events.get("generated_at"), "events_missing": events.get("missing", []), "no_data": no_data, "excluded": sorted(excluded),
               "positions": {"fetched_at": pos.get("fetched_at"), "track_from": cfg.get("track_from"), "legs": sum(len(s["legs"]) for s in stocks),

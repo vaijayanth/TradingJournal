@@ -36,3 +36,6 @@ The score as first drafted did not hold up: BPS direction flat across score buck
 
 ## To build (NOT yet permitted)
 Engine (`compute_covered_call.py` x3): V2 score and frozen levels (new `data/option_trades_v2.json`), spread alerts (60% / 2x / strike tested / DTE), level-break Exit alert, naked-only GTT checks (guardrails P5 / C / discipline), retire the Supertrend structure alerts. Page: Entry tab ranked by V2 score, Score column, spread alert rows, frozen level on the Open positions tab. Skills: new V2 entry-signal skills per broker, scan / exit skills updated. Docs: CLAUDE.md note and the rules index.
+
+
+**Status 2026-12-05:** Phase 2b (frozen levels, level-break alert, spread 21 / 7 DTE alerts, journal) built for AZ only in `zerodha-live/scripts/v2_phase2b.py`; ND and DI not built; not committed until the user says push.
