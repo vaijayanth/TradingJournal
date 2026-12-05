@@ -398,3 +398,27 @@ User question: with a tight HA / 21 EMA exit, are stops needed on naked calls? 2
 | F EMA exit + 3x stop | +0.008 | 63 | 1.06 | -0.75 | -1.34 | -3.5 |
 
 Reading: the HA exit fires on 46% of trades (HA flips often) and gives up the winners the 60% target would have taken, so it costs about 0.025% of spot per trade against the stop alone and does not remove the tail (worst -10.9% without a stop, -3.5% with one). No exit at all loses money (PF 0.88, 1% tail -10.5%). The stop is the better exit in this proxy and the HA exit does not replace it; adding the HA exit on top of the stop trims the 1% tail by 0.4 points of spot and costs mean return. Limits: constant-vol proxy, trades are clustered in time, stop-limit gap non-fills not modelled, 10-year survivorship bias. Information only: no rule changed.
+
+## HA x 21 EMA cash swing + call income, tested for AZ (user, 2026-12-05; `ha21_user_strategy_study.py`, `ha_call_income_study.py`; decision: AZ stays on the Supertrend strategy, no rule changed)
+Spec tested: entry = HA close crosses above its 21 EMA; exit = HA close crosses below AND the position is profitable; no stop; optional 1/10 averaging when in loss on a cross-down; optional 0.2 / 0.1-delta call-spread hedge while in loss and below the EMA; AZ ladder (Rs20,000 + Rs5,000 per 100 trades). 214 F&O stocks, 2016-11 to 2026-11, 0.1% slippage, 6% idle cash. Own harness: the earlier HA21 AZ rule reads 19.3% / -30.7% here against 15.4% / -34.9% in the reference engine, so absolute levels are about 4 CAGR points generous; compare rows inside one table only.
+
+| Rs1 Cr, Rs20k start | CAGR | Max DD | 2022+ CAGR / DD | Closed win | Open at end (underwater) | Worst open |
+|---|---|---|---|---|---|---|
+| Supertrend (live AZ rule) | 18.2% | -15.9% | 15.6% / -13.2% | 42% | 164 (34) | -7.5% |
+| HA21, profit-gated exit, no stop (A) | 17.2% | -22.0% | 17.3% / -11.5% | 95% | 210 (159) | -95.2% |
+| A + averaging | 20.9% | -36.1% | 21.0% / -17.1% | 94% | 188 (137) | -63% |
+| A + call-spread hedge | 16.8% | -22.0% | 17.0% / -11.4% | 95% | 210 (159) | -95.2% |
+| HA21, exit on any cross-down | 20.7% | -23.4% | 16.7% / -19.3% | 32% | 69 (4) | -1.5% |
+
+At Rs30L the same order holds (Supertrend 22.5% / -20.9%, A 23.1% / -37.6%, any-P&L exit 22.5% / -29.0%): A was cash-starved there (97% invested, 5,077 entries skipped). Reading: return is a tie; Supertrend wins on drawdown and tail (A parks capital in losers, 159 of 210 open positions underwater, worst -95%, March 2020 drawdown), and survivorship bias flatters a no-stop rule more. The hedge changes nothing (a short call spread earns at most its credit); averaging raises CAGR only by redeploying idle cash and deepens the drawdown.
+
+Standalone call sale on the live V2 trigger (clean HA red flip, next open, 21-session expiry, 70% target + 3x stop naked / live spread alerts, margin capped at 70% of capital, Black-Scholes proxy, costs 0.04% of spot a naked trade, 0.06% a spread):
+
+| Rs1 Cr | Net P&L 10y | % of capital a year | PF | Max DD | Worst month | Avg / max open |
+|---|---|---|---|---|---|---|
+| Naked 1 lot | +Rs10.0L | 1.0% | 1.05 | -12.5% | -3.2% | 29 / 54 |
+| Naked 2 lots | +Rs3.0L | 0.3% | 1.01 | -11.3% | -4.2% | 19 / 29 |
+| Spread 0.10 / 0.05 delta, 1 lot | +Rs28.6L | 2.8% | 1.44 | -1.7% | -1.0% | 21 / 74 |
+| Spread, 2 lots | +Rs55.8L | 5.6% | 1.43 | -3.3% | -2.0% | 20 / 74 |
+
+Decomposition (naked, 1 lot, unlimited margin): held to expiry 92% expire worthless but the mean is -0.095% of spot (PF 0.75, worst -85%); with the live exits +0.058% (HA signal) against +0.040% (random entries), so the HA trigger adds about 0.02% of spot, about the cost. The spread edge turns negative at 2x cost (Rs30L: -Rs25.6L, PF 0.68) and its 0.05-delta wings are the illiquid strikes. The proxy sigma (max(30d realised x 1.15, 22%)) ran about 9% ABOVE real ATM IV (median 31.2% against 29.2%, bhavcopy Sep 2025 to Dec 2026), so real premiums are thinner, not richer. Open check: rerun on NSE bhavcopy settlement prices of the real 0.10-delta strikes. Information only; no rule, engine or order changed. The results CSVs in `results/` hold the Rs30L runs; the Rs1 Cr runs are in this section only.
