@@ -381,6 +381,16 @@ def options(sig, cc):
 
 
 # --------------------------------------------------------------------------- rules in force (user, 2026-11-26: the insights follow MY rules, read from data/rules.json)
+def _options_rules():
+    """The option rules in force today, from cc_config.json (user, 2026-12-05): so the narrator never judges options from a remembered rule."""
+    c = (load(ROOT / "data" / "cc_config.json", {}) or {}).get("rules") or {}
+    return {"decision_layer": "v3: clean Heikin-Ashi candle against the 21-day EMA decides call sales (CS), bull put spreads (BPS), hedge and release signals; the Supertrend colour is NOT a reason to open or close an option structure",
+            "profit_target_decay_pct": c.get("profit_exit_decay_pct"), "stop_premium_multiple": c.get("stop_premium_multiple"), "event_close_days": c.get("event_close_days"),
+            "expiry_risk_days": c.get("expiry_risk_days"),
+            "stops": "naked shorts (plain call or unhedged put) keep the stop at the multiple above and the profit target; spreads take no stop or GTT",
+            "hedge_calls": "a short call on a green stock while the Heikin-Ashi candle is red is a deliberate hedge, not a breach"}
+
+
 def rules_in_force(sig, fills):
     """The rules the book is being run under today, straight from rules.json, plus deviations from them. The model judges adherence against THIS, never against a rule it remembers."""
     r = load(DATA / "rules.json", {}) or {}
@@ -404,6 +414,7 @@ def rules_in_force(sig, fills):
             "exit_rule": "Supertrend red, whole position, any P&L (this is the stop-loss, so a loser is never averaged once add-ons are off)",
             "sizing": {"base_position_rs": r.get("base_position_rs"), "increment_rs": r.get("position_increment_rs"), "per_closed_trades": r.get("position_increment_trades"), "starting_capital_rs": r.get("starting_capital")},
             "entry_window_trading_days": r.get("entry_window_trading_days"),
+            "options": _options_rules(),
             "note": "Judge the book against these rules only. After the add-on off date any BUY on an already-open swing stock is a deviation; do not suggest averaging a swing loser. Investment-share averaging (ND) is a separate, unchanged rule."}
 
 
@@ -637,6 +648,7 @@ def options_today(sig, cc, facts, regime):
 
 
 def events_section(sig, cc):
+    EV_DAYS = int(((load(ROOT / "data" / "cc_config.json", {}) or {}).get("rules") or {}).get("event_close_days", 7))   # the rule window (7 days since 2026-12-05)
     asof = datetime.strptime(sig["market_data_date"], "%Y-%m-%d").date()
     ev = (load(DATA / "option_events.json", {}) or {}).get("stocks", {})
     stocks = cc.get("stocks", {}); stocks = stocks.values() if isinstance(stocks, dict) else stocks
@@ -651,7 +663,7 @@ def events_section(sig, cc):
             dd = datetime.strptime(d, "%Y-%m-%d").date(); days = (dd - asof).days
             if 0 <= days <= 90:
                 cal.setdefault(d[:7], {"results": 0, "ex-dividend": 0})[kind] += 1
-            if 0 <= days <= 21:
+            if 0 <= days <= EV_DAYS:
                 lg = legs_by.get(s, [])
                 rows.append({"symbol": s, "kind": kind, "date": d, "days": days, "estimated": bool(v.get(key + "_estimated")) if kind == "ex-dividend" else (v.get("earnings_source") != "yahoo calendar"),
                              "open_option_legs": len(lg), "short_legs": sum(1 for l in lg if l["side"] == "SHORT"), "swing_holding": s in held,
@@ -660,7 +672,7 @@ def events_section(sig, cc):
     exposed = [r for r in rows if r["open_option_legs"] and r["legs_expiring_after_event"]]
     nxt = (asof.replace(day=1) + timedelta(days=32)).replace(day=1)
     return {"as_of": str(asof), "this_month_season": MONTH_SEASON[asof.month], "next_month_season": MONTH_SEASON[nxt.month],
-            "exposed_open_positions": exposed[:12], "exposed_open_positions_n": len(exposed), "next_21_days_n": len(rows), "next_21_days": rows[:15],
+            "exposed_open_positions": exposed[:12], "exposed_open_positions_n": len(exposed), "window_days": EV_DAYS, "in_window_n": len(rows), "in_window": rows[:15],
             "calendar_next_90d": dict(sorted(cal.items())), "event_alerts_open": [a["symbol"] + " " + a["type"] for a in cc.get("alerts", []) if "event" in (a.get("type") or "").lower() or "dividend" in (a.get("concern") or "").lower() or "results" in (a.get("concern") or "").lower()][:10],
             "note": "Dates come from Yahoo (results) and last year's ex-dividend date plus one year (estimates are flagged). A short leg that expires after the event carries the event gap; the rule is to close it before the results or ex-dividend date. Stocks outside the option universe have no event data here: check results dates before adding to a swing position."}
 
@@ -670,14 +682,13 @@ def risk_daily(sig, cc, facts, events):
     orders = (load(DATA / "orders_snapshot.json", {}) or {}).get("orders", [])
     pend_sell = {o["symbol"] for o in orders if o.get("side") == "SELL"}
     exits_without_order = [x["symbol"] for x in sig.get("exits", []) if x["symbol"] not in pend_sell]
-    nostop = [a["symbol"] for a in cc.get("alerts", []) if (a.get("type") or "") in ("No stop placed", "No GTT placed", "Invalid stop order", "Invalid GTT")]
-    opp = [a["symbol"] for a in cc.get("alerts", []) if (a.get("type") or "") == "Exit"]
+    nostop = [a["symbol"] for a in cc.get("alerts", []) if (a.get("type") or "") in ("No stop placed", "No GTT placed")]   # naked shorts only (spreads take no stop); invalid-order hygiene is not a missing stop
+    nostop += [f["symbol"] for f in ((load(DATA / "super_scan.json", {}) or {}).get("findings") or []) if f.get("name") == "NO STOP"]   # ND: a short with no matching super order (S2), which the engine no longer raises as an alert
     rf = facts.get("rules_in_force") or {}
     opt, orisk = facts.get("options") or {}, facts.get("openrisk") or {}
     checks = [("no guardrail BLOCK", (g.get("counts") or {}).get("block", 0) == 0, f"{(g.get('counts') or {}).get('block', 0)} blocks, {(g.get('counts') or {}).get('warn', 0)} warnings"),
               ("every exit signal has an order", not exits_without_order, ", ".join(exits_without_order[:6]) or "all ordered"),
               ("every short option has a stop", not nostop, ", ".join(sorted(set(nostop))[:6]) or "all stopped"),
-              ("no option structure against its colour", not opp, ", ".join(sorted(set(opp))[:6]) or "none"),
               ("no add-on deviation", rf.get("swing_add_on_deviations_n", 0) == 0, f"{rf.get('swing_add_on_deviations_n', 0)} deviations"),
               ("no open short leg crosses a results or ex-dividend date", events.get("exposed_open_positions_n", 0) == 0, f"{events.get('exposed_open_positions_n', 0)} exposed")]
     passed = sum(1 for _, ok, _ in checks if ok)
@@ -687,7 +698,7 @@ def risk_daily(sig, cc, facts, events):
                            "extra_loss_if_all_hit_line_rs": orisk.get("extra_loss_if_all_hit_line_rs"), "top_sector": (orisk.get("top_sectors") or [{}])[0]},
             "option_risk": {"stress_pct_of_capital": (opt.get("stress") or {}).get("grid_pct_of_capital"), "worst_single_stock_gap": ((opt.get("stress") or {}).get("single_stock_gap_worst") or [None])[0],
                             "naked_call_stocks": (opt.get("defined_risk") or {}).get("naked_call_stocks")},
-            "note": "Discipline score is counted by code from the six checks above; the narrator lists the failed ones first and does not add checks of its own."}
+            "note": "Discipline score (user, 2026-12-05: the Supertrend-colour check is retired because v3 / Heikin-Ashi is the active option layer) is counted by code from the five checks above; the narrator lists the failed ones first and does not add checks of its own."}
 
 
 def main():

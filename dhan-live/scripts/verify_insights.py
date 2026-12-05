@@ -67,6 +67,21 @@ def text_of(ins):
     return "\n".join(parts)
 
 
+LABELS = ["Swing", "Options", "Events", "Risk management"]
+# phrases the narrator instructions ban (user, 2026-12-05): praise, retired option logic, vague terms (see .claude/skills/_shared/insights-narrator.md)
+BANNED = ["on track", "stay the course", "trust the process", "market this strategy likes", "against their trend", "against its colour", "against its color", "re-shuffle", "reshuffle", "well done", "great job"]
+
+
+def style_problems(ins):
+    out = []
+    labels = [pt.get("label") for pt in ins.get("points", [])]
+    if labels != LABELS:
+        out.append("points must be exactly %s in that order (found %s)" % (LABELS, labels))
+    low = text_of(ins).lower()
+    out += ["banned phrase: '%s'" % b for b in BANNED if b in low]
+    return out
+
+
 def tokens(txt):
     txt = re.sub(r"\b\d{1,2} " + MONTHS + r"\b", " ", txt)                  # 26 Nov
     txt = re.sub(r"\b" + MONTHS + r" \d{1,2}\b", " ", txt)
@@ -110,7 +125,10 @@ def main():
     print(f"VERIFY insights ND: {len(uniq)} unverified number(s)" + (": " + ", ".join(uniq) if uniq else " (every number traces to a fact)"))
     if uniq:
         print("  -> recompute them in compute_insights_facts.py (add the fact) or rephrase; the model must not type a number the facts do not hold")
-    sys.exit(1 if (uniq and "--strict" in sys.argv) else 0)
+    sp = style_problems(ins)
+    for s in sp:
+        print("  STYLE: " + s)
+    sys.exit(1 if ((uniq or sp) and "--strict" in sys.argv) else 0)
 
 
 if __name__ == "__main__":

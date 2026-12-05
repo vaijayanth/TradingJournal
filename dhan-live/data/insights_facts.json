@@ -1,6 +1,6 @@
 {
  "broker": "ND",
- "generated_at": "2026-12-05T16:06:37+05:30",
+ "generated_at": "2026-12-05T17:43:26+05:30",
  "as_of": "2026-12-04",
  "scope": "ND swing shares and ND stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
@@ -473,6 +473,15 @@
    "starting_capital_rs": 5000000
   },
   "entry_window_trading_days": null,
+  "options": {
+   "decision_layer": "v3: clean Heikin-Ashi candle against the 21-day EMA decides call sales (CS), bull put spreads (BPS), hedge and release signals; the Supertrend colour is NOT a reason to open or close an option structure",
+   "profit_target_decay_pct": 70,
+   "stop_premium_multiple": 3,
+   "event_close_days": 7,
+   "expiry_risk_days": 7,
+   "stops": "naked shorts (plain call or unhedged put) keep the stop at the multiple above and the profit target; spreads take no stop or GTT",
+   "hedge_calls": "a short call on a green stock while the Heikin-Ashi candle is red is a deliberate hedge, not a breach"
+  },
   "note": "Judge the book against these rules only. After the add-on off date any BUY on an already-open swing stock is a deviation; do not suggest averaging a swing loser. Investment-share averaging (ND) is a separate, unchanged rule."
  },
  "swing": {
@@ -847,8 +856,9 @@
   "next_month_season": "Q3 results season (mid-Jan to mid-Feb)",
   "exposed_open_positions": [],
   "exposed_open_positions_n": 0,
-  "next_21_days_n": 0,
-  "next_21_days": [],
+  "window_days": 7,
+  "in_window_n": 0,
+  "in_window": [],
   "calendar_next_90d": {
    "2027-01": {
     "results": 7,
@@ -876,13 +886,8 @@
    },
    {
     "check": "every short option has a stop",
-    "pass": true,
-    "detail": "all stopped"
-   },
-   {
-    "check": "no option structure against its colour",
     "pass": false,
-    "detail": "BSE, CGPOWER, CUMMINSIND, HCLTECH, INFY"
+    "detail": "BPCL, BSE, HCLTECH, INFY"
    },
    {
     "check": "no add-on deviation",
@@ -895,8 +900,8 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 5,
-  "checks_total": 6,
+  "checks_passed": 4,
+  "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
    "signals for 2026-12-04 are PROVISIONAL (Yahoo bars for 277 stocks; the backtester's last publish is 2026-12-03). Re-run the refresh after it publishes.",
@@ -932,7 +937,7 @@
    },
    "naked_call_stocks": 4
   },
-  "note": "Discipline score is counted by code from the six checks above; the narrator lists the failed ones first and does not add checks of its own."
+  "note": "Discipline score (user, 2026-12-05: the Supertrend-colour check is retired because v3 / Heikin-Ashi is the active option layer) is counted by code from the five checks above; the narrator lists the failed ones first and does not add checks of its own."
  },
  "strategy_layers": {
   "as_of": "2026-12-04",
