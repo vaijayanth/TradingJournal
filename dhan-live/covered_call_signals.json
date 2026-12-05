@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T03:03:32.016150+00:00",
+  "generated_at": "2026-12-05T04:23:24.032170+00:00",
   "market_data_date": "2026-12-04",
   "live_prices_at": null,
   "super_scan_at": null,
@@ -135,6 +135,17 @@
         "cautions": [],
         "ema_x": null,
         "ha_rule": null
+      },
+      "v3": {
+        "entries": [],
+        "hedge": null,
+        "release": null,
+        "open": {
+          "cs": false,
+          "bps": false,
+          "call_hedged": false,
+          "put_hedged": false
+        }
       }
     },
     {
@@ -277,6 +288,17 @@
         ],
         "ema_x": null,
         "ha_rule": null
+      },
+      "v3": {
+        "entries": [],
+        "hedge": null,
+        "release": null,
+        "open": {
+          "cs": true,
+          "bps": false,
+          "call_hedged": false,
+          "put_hedged": false
+        }
       }
     },
     {
@@ -454,6 +476,23 @@
         ],
         "ema_x": null,
         "ha_rule": null
+      },
+      "v3": {
+        "entries": [],
+        "hedge": {
+          "side": "CS",
+          "age": 1,
+          "prov": false,
+          "date": "2026-12-03",
+          "open_bps": true
+        },
+        "release": null,
+        "open": {
+          "cs": true,
+          "bps": true,
+          "call_hedged": false,
+          "put_hedged": false
+        }
       }
     },
     {
@@ -566,7 +605,7 @@
           "pnl_rs": 160.0,
           "realized_rs": 0.0,
           "blended": false,
-          "spread": false,
+          "spread": true,
           "ltp": 80.0,
           "stop_at": 242.4,
           "stop_hit": false,
@@ -636,6 +675,17 @@
         "cautions": [],
         "ema_x": null,
         "ha_rule": null
+      },
+      "v3": {
+        "entries": [],
+        "hedge": null,
+        "release": null,
+        "open": {
+          "cs": true,
+          "bps": false,
+          "call_hedged": true,
+          "put_hedged": false
+        }
       }
     },
     {
@@ -830,6 +880,17 @@
         ],
         "ema_x": null,
         "ha_rule": null
+      },
+      "v3": {
+        "entries": [],
+        "hedge": null,
+        "release": null,
+        "open": {
+          "cs": true,
+          "bps": true,
+          "call_hedged": false,
+          "put_hedged": false
+        }
       }
     },
     {
@@ -1037,6 +1098,29 @@
           ]
         },
         "ha_rule": null
+      },
+      "v3": {
+        "entries": [
+          {
+            "side": "CS",
+            "kind": "add",
+            "age": 1,
+            "prov": false,
+            "how": "crossed",
+            "date": "2026-12-03",
+            "blocks": [
+              "results / ex-dividend window"
+            ]
+          }
+        ],
+        "hedge": null,
+        "release": null,
+        "open": {
+          "cs": true,
+          "bps": true,
+          "call_hedged": false,
+          "put_hedged": false
+        }
       }
     },
     {
@@ -1176,6 +1260,17 @@
         "cautions": [],
         "ema_x": null,
         "ha_rule": null
+      },
+      "v3": {
+        "entries": [],
+        "hedge": null,
+        "release": null,
+        "open": {
+          "cs": true,
+          "bps": false,
+          "call_hedged": false,
+          "put_hedged": false
+        }
       }
     },
     {
@@ -1309,6 +1404,17 @@
         ],
         "ema_x": null,
         "ha_rule": null
+      },
+      "v3": {
+        "entries": [],
+        "hedge": null,
+        "release": null,
+        "open": {
+          "cs": false,
+          "bps": true,
+          "call_hedged": false,
+          "put_hedged": false
+        }
       }
     },
     {
@@ -1422,6 +1528,17 @@
         "cautions": [],
         "ema_x": null,
         "ha_rule": null
+      },
+      "v3": {
+        "entries": [],
+        "hedge": null,
+        "release": null,
+        "open": {
+          "cs": true,
+          "bps": false,
+          "call_hedged": false,
+          "put_hedged": false
+        }
       }
     },
     {
@@ -1584,6 +1701,17 @@
         ],
         "ema_x": null,
         "ha_rule": null
+      },
+      "v3": {
+        "entries": [],
+        "hedge": null,
+        "release": null,
+        "open": {
+          "cs": false,
+          "bps": true,
+          "call_hedged": false,
+          "put_hedged": false
+        }
       }
     }
   ],
@@ -1691,61 +1819,18 @@
     },
     {
       "level": "WARN",
-      "type": "HA red on put spread",
+      "type": "Hedge signal",
       "symbol": "CGPOWER",
       "expiry": "2026-12-29",
-      "strike": 750.0,
-      "opt_type": "PE",
-      "concern": "Heikin-Ashi is red (1d) while a bull put spread is open (Supertrend red): resistance 834.4 (+2.3% from the price, flip 2026-12-04); support 771 (-5.5% from the price, flip 2026-11-27); price 815.8; the candle turns green if tomorrow's average price is above 817.76 (bar 2026-12-04)",
-      "action": "Your call: sell a call above 834.4, or hold the put spread",
-      "text": "CGPOWER: Heikin-Ashi red 1d with a put spread open"
-    },
-    {
-      "level": "EXIT",
-      "type": "HA exit",
-      "symbol": "BSE",
-      "expiry": "2026-12-29",
-      "strike": 4300.0,
+      "strike": 900.0,
       "opt_type": "CE",
-      "concern": "Heikin-Ashi is green (8d) and above its 21 EMA while a call is sold: the uptrend is confirmed (price 4121.4; bar 2026-12-04)",
-      "action": "Close the call",
-      "text": "BSE: Heikin-Ashi green above its 21 EMA with a call sold"
-    },
-    {
-      "level": "WARN",
-      "type": "HA red on put spread",
-      "symbol": "DIXON",
-      "expiry": "2026-12-29",
-      "strike": 11500.0,
-      "opt_type": "PE",
-      "concern": "Heikin-Ashi is red (2d) while a bull put spread is open (Supertrend green): resistance 13494 (+5.5% from the price, flip 2026-12-03); support 12605 (-1.4% from the price, flip 2026-11-30); price 12785; the candle turns green if tomorrow's average price is above 13052.7 (bar 2026-12-04)",
-      "action": "Your call: sell a call above 13494, or hold the put spread",
-      "text": "DIXON: Heikin-Ashi red 2d with a put spread open"
-    },
-    {
-      "level": "EXIT",
-      "type": "HA exit",
-      "symbol": "HCLTECH",
-      "expiry": "2026-12-29",
-      "strike": 1600.0,
-      "opt_type": "CE",
-      "concern": "Heikin-Ashi is green (1d) and above its 21 EMA while a call is sold: the uptrend is confirmed (price 1438.8; bar 2026-12-04)",
-      "action": "Close the call",
-      "text": "HCLTECH: Heikin-Ashi green above its 21 EMA with a call sold"
-    },
-    {
-      "level": "EXIT",
-      "type": "HA exit",
-      "symbol": "INFY",
-      "expiry": "2026-12-29",
-      "strike": 1320.0,
-      "opt_type": "CE",
-      "concern": "Heikin-Ashi is green (1d) and above its 21 EMA while a call is sold: the uptrend is confirmed (price 1171.3; bar 2026-12-04)",
-      "action": "Close the call",
-      "text": "INFY: Heikin-Ashi green above its 21 EMA with a call sold"
+      "qty": 850,
+      "concern": "HA clean green candle closed above its 21 EMA (bar 2026-12-03) while the call is unhedged",
+      "action": "Hedge the call: buy a call one strike below the short",
+      "text": "CGPOWER 2026-12-29 900CE: HA clean green candle closed above its 21 EMA (bar 2026-12-03) while the call is unhedged - Hedge the call: buy a call one strike below the short"
     }
   ],
-  "events_file_at": "2026-12-05T03:03:15.053681+00:00",
+  "events_file_at": "2026-12-05T04:23:22.218709+00:00",
   "events_missing": [],
   "shares": {
     "rows": [

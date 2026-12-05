@@ -1,0 +1,135 @@
+"""Options strategy v3 signals (user, 2026-12-05; OPTIONS_STRATEGY_V2.md 'User option strategy v3'). Signals only: no strike, delta, size or premium. Information only; nothing here places an order.
+Per stock, from the last 3 completed Heikin-Ashi bars (plus today's forming bar, provisional) and its 21-day EMA of the HA close:
+  * a CLEAN candle: red = no upper wick, green = no lower wick (wick <= 5% of the HA range) and not a doji (body >= 20% of the range).
+  * ENTRY / ADD: call sale (CS) when a clean red candle closes below the EMA on a cross down or a green-to-red flip; bull put spread (BPS) is the mirror. 'add' when that side is already open (strong trend).
+  * HEDGE: a short call with no long call on the same expiry: clean green candle closed above the EMA = buy a call one strike below the short and open a BPS; a short put with no long put: clean red below the EMA =
+    buy a put one strike above and open a CS.
+  * RELEASE: the hedge is held and a clean candle in the original direction appears (CS: clean red, BPS: clean green) = close the bought leg; no new hedge until the next clean candle against the position beyond the EMA."""
+
+WICK_MAX = 5.0
+BODY_MIN = 20.0
+ALPHA = 2 / 22
+
+
+def _bar(i, hh, ll, ho, hc, col, ema, dates):
+    rng = hh[i] - ll[i]
+    red = col[i] == "red"
+    wick = ((hh[i] - ho[i]) if red else (ho[i] - ll[i])) / rng * 100 if rng > 0 else 100.0
+    body = abs(hc[i] - ho[i]) / rng * 100 if rng > 0 else 0.0
+    cross = None
+    if i >= 1:
+        if hc[i - 1] <= ema[i - 1] and hc[i] > ema[i]:
+            cross = "up"
+        elif hc[i - 1] >= ema[i - 1] and hc[i] < ema[i]:
+            cross = "down"
+    return {"colour": col[i], "pos": "above" if hc[i] > ema[i] else "below", "cross": cross, "flip": bool(i >= 1 and col[i] != col[i - 1]), "wick": round(wick, 1), "body": round(body, 1),
+            "clean": bool(wick <= WICK_MAX and body >= BODY_MIN), "date": str(dates[i])[:10]}
+
+
+def v3raw(hi, lo, cl, hc, ho, col, dates):
+    """Last 3 completed bars (index 0 = latest) with colour, side of the EMA, cross, flip and clean flag, plus the last HA close / EMA (to build today's provisional bar)."""
+    n = len(cl)
+    if n < 40:
+        return None
+    hh = [max(hi[i], ho[i], hc[i]) for i in range(n)]
+    ll = [min(lo[i], ho[i], hc[i]) for i in range(n)]
+    ema = [hc[0]]
+    for i in range(1, n):
+        ema.append(hc[i] * ALPHA + ema[-1] * (1 - ALPHA))
+    return {"bars": [_bar(n - 1 - k, hh, ll, ho, hc, col, ema, dates) for k in range(3)], "last": {"hc": round(hc[-1], 4), "ema": round(ema[-1], 4), "colour": col[-1]}}
+
+
+def _prov_bar(raw, r):
+    """Today's forming bar from the live open / high / low / last that the engine already folded into the row (prov_close, next_open, live_high, live_low)."""
+    if not r.get("prov_colour") or r.get("prov_close") is None or r.get("next_open") is None:
+        return None
+    ho, hc = r["next_open"], r["prov_close"]
+    hh, ll = max(r.get("live_high") or hc, ho, hc), min(r.get("live_low") or hc, ho, hc)
+    last = raw["last"]
+    ema = hc * ALPHA + last["ema"] * (1 - ALPHA)
+    rng = hh - ll
+    col = r["prov_colour"]
+    wick = ((hh - ho) if col == "red" else (ho - ll)) / rng * 100 if rng > 0 else 100.0
+    body = abs(hc - ho) / rng * 100 if rng > 0 else 0.0
+    cross = "up" if last["hc"] <= last["ema"] and hc > ema else "down" if last["hc"] >= last["ema"] and hc < ema else None
+    return {"colour": col, "pos": "above" if hc > ema else "below", "cross": cross, "flip": col != last["colour"], "wick": round(wick, 1), "body": round(body, 1),
+            "clean": bool(wick <= WICK_MAX and body >= BODY_MIN), "date": "today", "prov": True}
+
+
+def signals(s_, r_, ban):
+    raw = (r_ or {}).get("v3raw")
+    if not raw:
+        return None
+    seq = []
+    pb = _prov_bar(raw, r_)
+    if pb:
+        seq.append({**pb, "age": -1})
+    seq += [{**b, "age": k} for k, b in enumerate(raw["bars"])]
+    legs = s_.get("legs", [])
+    sh = lambda t: [l for l in legs if l["side"] == "SHORT" and l["type"] == t]   # noqa: E731
+    lg = lambda t: [l for l in legs if l["side"] == "LONG" and l["type"] == t]    # noqa: E731
+    cs, bps = sh("CE"), sh("PE")
+    # the v3 hedge is a long call BELOW the short call / a long put ABOVE the short put (debit spread); a normal BPS protective put below the short, or a bear call spread's call above it, is NOT the v3 hedge
+    hedged = lambda shorts, longs, below: bool(shorts) and all(sum(x["qty"] for x in longs if x["expiry"] == s["expiry"] and ((x["strike"] < s["strike"]) if below else (x["strike"] > s["strike"]))) >= s["qty"] for s in shorts)   # noqa: E731
+    call_h, put_h = hedged(cs, lg("CE"), True), hedged(bps, lg("PE"), False)
+    blocks = []
+    if s_["symbol"] in ban:
+        blocks.append("F&O ban")
+    if s_.get("event_block"):
+        blocks.append("results / ex-dividend window")
+    top = seq[0]
+
+    def pick(fn):
+        for b in seq:
+            if fn(b):
+                return b
+        return None
+    entries = []
+    for side, colr, pos, cx, open_ in (("CS", "red", "below", "down", bool(cs)), ("BPS", "green", "above", "up", bool(bps))):
+        b = pick(lambda b: b["clean"] and b["colour"] == colr and b["pos"] == pos and (b["cross"] == cx or b["flip"]))
+        if b:
+            entries.append({"side": side, "kind": "add" if open_ else "entry", "age": b["age"], "prov": bool(b.get("prov")), "how": "crossed" if b["cross"] == cx else "flipped", "date": b["date"], "blocks": blocks})
+    hedge = release = None
+    if cs and not call_h:
+        b = pick(lambda b: b["clean"] and b["colour"] == "green" and b["pos"] == "above")
+        if b and top["pos"] == "above":
+            hedge = {"side": "CS", "age": b["age"], "prov": bool(b.get("prov")), "date": b["date"], "open_bps": bool(bps)}
+    if bps and not put_h:
+        b = pick(lambda b: b["clean"] and b["colour"] == "red" and b["pos"] == "below")
+        if b and top["pos"] == "below":
+            hedge = hedge or {"side": "BPS", "age": b["age"], "prov": bool(b.get("prov")), "date": b["date"], "open_cs": bool(cs)}
+    for side, held, rel_col, hedge_col, hedge_pos in (("CS", cs and call_h, "red", "green", "above"), ("BPS", bps and put_h, "green", "red", "below")):
+        if not held:
+            continue
+        b = pick(lambda b: b["clean"] and ((b["colour"] == rel_col) or (b["colour"] == hedge_col and b["pos"] == hedge_pos)))
+        if b and b["colour"] == rel_col:
+            release = release or {"side": side, "age": b["age"], "prov": bool(b.get("prov")), "date": b["date"]}
+    return {"entries": entries, "hedge": hedge, "release": release, "open": {"cs": bool(cs), "bps": bool(bps), "call_hedged": call_h, "put_hedged": put_h}}
+
+
+def alerts(stocks):
+    """WARN alerts for open positions: 'Hedge signal' and 'Release signal' (Exit tab / Open positions Action; WARN so guardrail P3 is unaffected)."""
+    out = []
+    for s in stocks:
+        v = s.get("v3")
+        if not v:
+            continue
+        for key, typ in (("hedge", "Hedge signal"), ("release", "Release signal")):
+            h = v.get(key)
+            if not h:
+                continue
+            call = h["side"] == "CS"
+            shorts = [l for l in s.get("legs", []) if l["side"] == "SHORT" and l["type"] == ("CE" if call else "PE")]
+            if not shorts:
+                continue
+            l0 = shorts[0]
+            when = "today so far (provisional)" if h["prov"] else f"bar {h['date']}"
+            if key == "hedge":
+                act = ("Hedge the call: buy a call one strike below the short" + ("" if h.get("open_bps") else ", and open a BPS")) if call else ("Hedge the put: buy a put one strike above the short" + ("" if h.get("open_cs") else ", and open a CS"))
+                why = f"HA clean {'green' if call else 'red'} candle closed {'above' if call else 'below'} its 21 EMA ({when}) while the {'call' if call else 'put'} is unhedged"
+            else:
+                act = "Close the bought " + ("call" if call else "put") + " (release the hedge)"
+                why = f"HA clean {'red, no upper wick' if call else 'green, no lower wick'} candle ({when}) with the {'call' if call else 'put'} hedged"
+            out.append({"level": "WARN", "type": typ, "symbol": s["symbol"], "expiry": l0["expiry"], "strike": l0["strike"], "opt_type": l0["type"], "qty": l0["qty"], "concern": why, "action": act,
+                        "text": f"{s['symbol']} {l0['expiry']} {l0['strike']:g}{l0['type']}: {why} - {act}"})
+    return out

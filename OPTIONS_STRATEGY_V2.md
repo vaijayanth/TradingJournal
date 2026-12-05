@@ -40,3 +40,14 @@ Engine (`compute_covered_call.py` x3): V2 score and frozen levels (new `data/opt
 
 **Status 2026-12-05:** Phase 2b (frozen levels, level-break alert, spread 21 / 7 DTE alerts, journal) built for AZ only in `zerodha-live/scripts/v2_phase2b.py`; ND and DI not built; not committed until the user says push.
 **Status 2026-12-05 (later):** the same Phase 2b was built for ND and DI as separate copies; not committed until the user says push.
+
+## User option strategy v3, 2026-12-05 (SPEC ONLY, supersedes the "User option rules" draft above; not built)
+The engine only gives ENTRY / EXIT / HEDGE signals and tests which side is open (BPS, CS). No strike, delta, size or premium suggestions: the user picks those by hand. Applies to ND, AZ and DI.
+- **Clean candle always:** the signal candle has no wick against the trend (red: no upper wick; green: no lower wick) and is not a doji.
+- **Entry cross:** HA close crosses its 21 EMA from above to below with a clean red candle = call-sale (CS) signal; from below to above with a clean green candle = BPS signal. The signal stays on the Entry list for 3 bars (market-hours provisional and the confirmed close both shown) so a missed day is not lost.
+- **Add signal:** an HA flip green to red while the stock is already below the EMA (mirror: red to green above the EMA) is listed even when that side is open ('downtrend strong, add another call sale').
+- **Turnaround hedge (CS open):** HA turns clean green and closes above the EMA = hedge the short call (buy a call one strike below it) and open a BPS. **Mirror (BPS open):** clean red and a close below the EMA = hedge the short put and open a CS. A hedge counts once the EMA is breached, not on a colour flip alone.
+- **Hedge release:** HA turns clean in the original direction (CS: clean red with no upper wick) = close the bought leg; no new hedge until the next clean candle in the hedge direction above / below the EMA.
+- **Exits:** the 70% decay target (30% of sold) for naked shorts, spread 60% / 2x alerts, events, expiry, ban, 3x stop for naked shorts: unchanged. The Level break alert and the earlier 'rule 3 / rule 4' loss ladder do not apply.
+
+**Status 2026-12-05 (latest):** strategy v3 is built on ND, AZ and DI (`v3_signals.py`); the V2 score, flip x EMA rule, HA exit and Level break alerts are retired; uncommitted until the user says push.

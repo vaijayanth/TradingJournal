@@ -54,10 +54,10 @@ cc._mark_spreads(cs)
 check("call spread: the short is marked (long call ABOVE the short)", cs[0]["spread"] is True)
 cw = [leg(200, "SHORT", 40, 8, 5, "CE"), leg(190, "LONG", 40, 3, 2, "CE")]
 cc._mark_spreads(cw)
-check("a long call BELOW the short call is not a hedge: the short stays naked", cw[0]["spread"] is False)
+check("a long call BELOW the short call is a hedge (v3 debit spread, 2026-12-05): the short is part of a spread", cw[0]["spread"] is True)
 pw = [leg(100, "SHORT", 50, 10, 6), leg(110, "LONG", 50, 4, 2)]
 cc._mark_spreads(pw)
-check("a long put ABOVE the short put is not a hedge: the short stays naked", pw[0]["spread"] is False)
+check("a long put ABOVE the short put is a hedge (v3 debit spread, 2026-12-05): the short is part of a spread", pw[0]["spread"] is True)
 half = [leg(100, "SHORT", 50, 10, 6), leg(90, "LONG", 25, 4, 2)]
 cc._mark_spreads(half)
 check("a hedge covering only half the quantity leaves the short naked", half[0]["spread"] is False)

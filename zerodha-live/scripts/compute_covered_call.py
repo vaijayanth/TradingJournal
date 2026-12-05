@@ -364,7 +364,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 9 for s in symbols):
+        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 10 for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -396,7 +396,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
                 days += 1
             chart[s] = _ha_chart(op, hi, lo, cl, hc, ho, x.index)
             out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 9, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
+                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 10, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), "v3raw": __import__("v3_signals").v3raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:
@@ -479,6 +479,8 @@ def _lvl_states(ha):
 def _ha_alerts(stocks, ha):
     """Two prompts for the user's DISCRETION (user, 2026-11-30), no rule and no order: (1) `HA red on put spread`: a short put is open and the Heikin-Ashi candle is red, so a call sale above the
     5-day pivot high is possible; (2) `HA green on call`: a short call is open against a GREEN Supertrend and the Heikin-Ashi candle is green again, so the pullback looks over and the call can be closed."""
+    return []   # retired 2026-12-05 (strategy v3): HA exit / HA red on put spread / HA green on call are replaced by the v3 Hedge signal / Release signal (v3_signals.py)
+
     out = []
     for s in stocks:
         r = ha.get(s.get("symbol"))
@@ -584,7 +586,7 @@ def _mark_spreads(my):
         groups.setdefault((l["type"], l["expiry"]), []).append(l)
     for (typ, exp), ls in groups.items():
         shorts = [l for l in ls if l["side"] == "SHORT"]
-        longs = [l for l in ls if l["side"] == "LONG" and any((l["strike"] < s["strike"]) if typ == "PE" else (l["strike"] > s["strike"]) for s in shorts)]
+        longs = [l for l in ls if l["side"] == "LONG" and any(l["strike"] != s["strike"] for s in shorts)]   # v3 (2026-12-05): a long call BELOW the short call or a long put ABOVE the short put (debit spread) caps the loss as well
         sq, lq = sum(l["qty"] for l in shorts), sum(l["qty"] for l in longs)
         if sq and lq >= sq:
             for s in shorts:
@@ -663,7 +665,7 @@ def structure_alerts(sym, my_legs, shares_held, gtt_active):
             out.append({"level": "WARN", "type": "No hedge" if cover == 0 else "Partly hedged", "symbol": sym, "expiry": exp, "strike": ls[0]["strike"], "opt_type": typ,
                         "concern": f"{short_q - cover} of {short_q} qty uncovered (hedge {long_q}{extra})", "action": "Buy a hedge",
                         "text": f"{sym} {exp}: short {strikes}{typ} {short_q} qty, hedge {long_q} qty{extra} - {short_q - cover} qty uncovered"})
-        elif long_q > short_q:   # over-hedged (user, 2026-11-26): more long puts than shorts, the extra long qty covers nothing
+        elif long_q > short_q * (2 if typ == "PE" else 1):   # over-hedged (v3, 2026-12-05: a BPS plus its turnaround put hedge legitimately holds 2x long puts) (user, 2026-11-26): more long puts than shorts, the extra long qty covers nothing
             strikes = "/".join(f"{l['strike']:g}" for l in ls if l["side"] == "SHORT")
             out.append({"level": "WARN", "type": "Over-hedged", "symbol": sym, "expiry": exp, "strike": ls[0]["strike"], "opt_type": typ,
                         "concern": f"{long_q - short_q} of {long_q} hedge qty has no short to cover (short {short_q})", "action": "Sell the extra long puts or confirm it is deliberate",
@@ -995,6 +997,14 @@ def main():
             v_ = None
         if v_:
             s_["v2"] = v_
+    # Strategy v3 signals (user, 2026-12-05): entry / add / hedge / release from the Heikin-Ashi candle against its 21 EMA. Information only.
+    import v3_signals as p3
+    for s_ in stocks:
+        try:
+            s_["v3"] = p3.signals(s_, _ha.get(s_.get("symbol")), _bans)
+        except Exception:  # noqa: BLE001
+            s_["v3"] = None
+    alerts.extend(p3.alerts(stocks))
     # V2 Phase 2b (user, 2026-12-05 'build all'): frozen levels, level-break alert, spread DTE alerts, journal. Information only.
     try:
         import v2_phase2b as p2b
@@ -1002,7 +1012,7 @@ def main():
         _led = DATA / "option_ledger.json"
         _atr = {k: (v.get("v2raw") or {}).get("atr") for k, v in _ha.items()}
         _st2 = p2b.track(stocks, load_json(_t) if _t.exists() else None, ist_today, pos.get("fetched_at"), load_json(_led) if _led.exists() else None, _atr)
-        alerts.extend(p2b.level_break_alerts(stocks, _st2))
+        # Level break alert retired 2026-12-05 (strategy v3); the frozen levels and the journal are still kept
         alerts.extend(p2b.spread_dte_alerts(stocks, ist_today))
         p2b.remember_alerts(_st2, alerts)
         _t.write_text(json.dumps(_st2, indent=1))
