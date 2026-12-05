@@ -9,7 +9,7 @@ from datetime import date, datetime
 
 ATR_BUF = 0.5
 CAPTURE = 0.4          # short premium at 40% of sold = 60% captured
-FRESH_DAYS = 5         # a positions pull older than this does not close or open anything
+FRESH_DAYS = 5         # a positions pull older than this does not CLOSE tracked trades (freezing a level at first sight always works)
 
 
 def _sold(l):
@@ -51,7 +51,7 @@ def track(stocks, prev, today, pos_fetched, ledger, atr_of):
             key = l.get("tradingsymbol") or f"{s['symbol']}|{l['expiry']}|{l['strike']:g}{l['type']}"
             seen.add(key)
             rec = openp.get(key)
-            if rec is None and fresh:
+            if rec is None:
                 lvl, src = pick_level(l["type"], s.get("spot"), s.get("ha_res"), s.get("ha_sup"), s.get("ha_high5"))
                 v2 = s.get("v2") or {}
                 hr = v2.get("ha_rule") or {}

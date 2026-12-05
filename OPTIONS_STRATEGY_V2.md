@@ -39,3 +39,4 @@ Engine (`compute_covered_call.py` x3): V2 score and frozen levels (new `data/opt
 
 
 **Status 2026-12-05:** Phase 2b (frozen levels, level-break alert, spread 21 / 7 DTE alerts, journal) built for AZ only in `zerodha-live/scripts/v2_phase2b.py`; ND and DI not built; not committed until the user says push.
+**Status 2026-12-05 (later):** the same Phase 2b was built for ND and DI as separate copies; not committed until the user says push.
