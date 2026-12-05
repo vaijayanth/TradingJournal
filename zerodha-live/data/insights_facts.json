@@ -1,6 +1,6 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-04T20:10:02+05:30",
+ "generated_at": "2026-12-05T16:06:43+05:30",
  "as_of": "2026-12-04",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
@@ -322,10 +322,10 @@
  },
  "trend": {
   "universe": 215,
-  "green": 160,
-  "green_share_pct": 74.4,
-  "fresh_green_flips_today": 0,
-  "fresh_red_flips_today": 6,
+  "green": 161,
+  "green_share_pct": 74.9,
+  "fresh_green_flips_today": 1,
+  "fresh_red_flips_today": 5,
   "holds": 47,
   "holds_green_share_pct": 100.0,
   "entries_today": 0,
@@ -547,40 +547,40 @@
   "stress": {
    "capital_base_rs": 3000000,
    "grid_pct_of_capital": {
-    "market_-8pct": -6.65,
-    "market_-5pct": -1.93,
+    "market_-8pct": -6.68,
+    "market_-5pct": -1.94,
     "market_-3pct": -0.04,
-    "market_+3pct": -4.28,
-    "market_+5pct": -9.99,
-    "market_+10pct": -35.75,
-    "market_-5pct_iv_x1.25": -6.06,
-    "market_-8pct_iv_x1.5": -10.66
+    "market_+3pct": -4.27,
+    "market_+5pct": -9.97,
+    "market_+10pct": -35.68,
+    "market_-5pct_iv_x1.25": -6.08,
+    "market_-8pct_iv_x1.5": -10.68
    },
    "grid_pnl_rs": {
-    "market_-8pct": -199586.0,
-    "market_-5pct": -57870.0,
-    "market_-3pct": -1059.0,
-    "market_+3pct": -128317.0,
-    "market_+5pct": -299703.0,
-    "market_+10pct": -1072384.0,
-    "market_-5pct_iv_x1.25": -181919.0,
-    "market_-8pct_iv_x1.5": -319802.0
+    "market_-8pct": -200359.0,
+    "market_-5pct": -58334.0,
+    "market_-3pct": -1325.0,
+    "market_+3pct": -127996.0,
+    "market_+5pct": -299064.0,
+    "market_+10pct": -1070404.0,
+    "market_-5pct_iv_x1.25": -182332.0,
+    "market_-8pct_iv_x1.5": -320398.0
    },
    "single_stock_gap_worst": [
     {
      "symbol": "GRASIM",
      "move": "up 20%",
-     "pnl_rs": -171338.0
+     "pnl_rs": -171075.0
     },
     {
      "symbol": "OBEROIRLTY",
      "move": "up 20%",
-     "pnl_rs": -135651.0
+     "pnl_rs": -135453.0
     },
     {
      "symbol": "APOLLOHOSP",
      "move": "up 20%",
-     "pnl_rs": -130970.0
+     "pnl_rs": -130780.0
     }
    ],
    "method": "Black-Scholes repricing of every open leg, implied vol solved from the live option price (fallback stock IV or 30%), all underlyings shocked together (beta 1), expiry unchanged, risk-free 0.065.",
@@ -648,6 +648,12 @@
      "colour": "green",
      "structure": "short call against a green stock",
      "pnl_rs": -250.0
+    },
+    {
+     "symbol": "BAJAJFINSV",
+     "colour": "green",
+     "structure": "short call against a green stock",
+     "pnl_rs": 705.0
     },
     {
      "symbol": "BAJFINANCE",
@@ -872,11 +878,11 @@
      "pnl_rs": -6450.0
     }
    ],
-   "count": 46,
-   "pnl_rs": -4691.0,
+   "count": 47,
+   "pnl_rs": -3986.0,
    "rule": "put spread on green, short call on red"
   },
-  "breakeven_win_rate_pct": 76.9,
+  "breakeven_win_rate_pct": 74.1,
   "breakeven_note": "WORST CASE ONLY: the win rate needed if every loser ran all the way to the 3x stop. The 3x stop is the third layer (after trading only with the Supertrend direction and exiting when the trend flips), a gap backstop, so most losers close earlier and smaller. Do not present this figure as the strategy's breakeven."
  },
  "rules_in_force": {
@@ -961,7 +967,7 @@
    "in_profit": 28,
    "in_profit_pct": 59.6,
    "unrealised_pnl_rs": 36059.0,
-   "green_share_pct": 74.4
+   "green_share_pct": 74.9
   },
   "robustness": {
    "regime": {
@@ -1229,7 +1235,7 @@
    }
   ],
   "strategy_profitable": {
-   "breakeven_win_rate_pct": 76.9,
+   "breakeven_win_rate_pct": 74.1,
    "open_short_legs": 131,
    "structure_vs_colour": {
     "mismatches": [
@@ -1286,6 +1292,12 @@
       "colour": "green",
       "structure": "short call against a green stock",
       "pnl_rs": -250.0
+     },
+     {
+      "symbol": "BAJAJFINSV",
+      "colour": "green",
+      "structure": "short call against a green stock",
+      "pnl_rs": 705.0
      },
      {
       "symbol": "BAJFINANCE",
@@ -1510,8 +1522,8 @@
       "pnl_rs": -6450.0
      }
     ],
-    "count": 46,
-    "pnl_rs": -4691.0,
+    "count": 47,
+    "pnl_rs": -3986.0,
     "rule": "put spread on green, short call on red"
    }
   }
@@ -1569,7 +1581,7 @@
    {
     "check": "no guardrail BLOCK",
     "pass": true,
-    "detail": "0 blocks, 4 warnings"
+    "detail": "0 blocks, 3 warnings"
    },
    {
     "check": "every exit signal has an order",
@@ -1578,8 +1590,8 @@
    },
    {
     "check": "every short option has a stop",
-    "pass": false,
-    "detail": "ADANIENSOL, ASHOKLEY, ASTRAL, AUBANK, BANDHANBNK, CANBK"
+    "pass": true,
+    "detail": "all stopped"
    },
    {
     "check": "no option structure against its colour",
@@ -1597,14 +1609,13 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 4,
+  "checks_passed": 5,
   "checks_total": 6,
   "guardrail_status": "WARN",
   "guardrail_top": [
    "signals for 2026-12-04 are PROVISIONAL (Yahoo bars for 308 stocks; the backtester's last publish is 2026-12-03). Re-run the refresh after it publishes.",
    "sector Financial Services is 46% of deployed capital (limit 40%)",
-   "46 open option exit / strike-breach alerts on 32 stocks (ADANIENT, APOLLOHOSP, ASIANPAINT, AUBANK, BAJFINANCE, BANDHANBNK, CANBK, CGPOWER...) - see the Options alerts",
-   "4 invalid GTT orders (2 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
+   "15 open option exit / strike-breach alerts on 14 stocks (APOLLOHOSP, ASIANPAINT, BANDHANBNK, CGPOWER, COCHINSHIP, COFORGE, CONCOR, HINDZINC...) - see the Options alerts"
   ],
   "swing_risk": {
    "deep_losers_n": 2,
@@ -1618,23 +1629,324 @@
   },
   "option_risk": {
    "stress_pct_of_capital": {
-    "market_-8pct": -6.65,
-    "market_-5pct": -1.93,
+    "market_-8pct": -6.68,
+    "market_-5pct": -1.94,
     "market_-3pct": -0.04,
-    "market_+3pct": -4.28,
-    "market_+5pct": -9.99,
-    "market_+10pct": -35.75,
-    "market_-5pct_iv_x1.25": -6.06,
-    "market_-8pct_iv_x1.5": -10.66
+    "market_+3pct": -4.27,
+    "market_+5pct": -9.97,
+    "market_+10pct": -35.68,
+    "market_-5pct_iv_x1.25": -6.08,
+    "market_-8pct_iv_x1.5": -10.68
    },
    "worst_single_stock_gap": {
     "symbol": "GRASIM",
     "move": "up 20%",
-    "pnl_rs": -171338.0
+    "pnl_rs": -171075.0
    },
    "naked_call_stocks": 61
   },
   "note": "Discipline score is counted by code from the six checks above; the narrator lists the failed ones first and does not add checks of its own."
+ },
+ "strategy_layers": {
+  "as_of": "2026-12-04",
+  "source_note": "Fundamentals: Yahoo trailing figures, current, cached up to 7 days; the stock trade data are this broker's own files.",
+  "book_shape": {
+   "closed": {
+    "n": 7,
+    "tier": "anecdote",
+    "wins": 1,
+    "win_rate_pct": 14,
+    "avg_loss_pct": -11.9,
+    "backtest_avg_loss_pct": -9.0
+   },
+   "open": {
+    "n": 47,
+    "tier": "moderate",
+    "green_n": 28,
+    "green_pct": 60,
+    "median_pl_pct": 1.9
+   },
+   "open_age_cohorts": [
+    {
+     "age": "0-7 days",
+     "n": 8,
+     "green_pct": 12,
+     "median_pl_pct": -1.6
+    },
+    {
+     "age": "15-30 days",
+     "n": 5,
+     "green_pct": 100,
+     "median_pl_pct": 8.8
+    },
+    {
+     "age": "31-60 days",
+     "n": 2,
+     "green_pct": 100,
+     "median_pl_pct": 14.3
+    },
+    {
+     "age": "over 60 days",
+     "n": 32,
+     "green_pct": 62,
+     "median_pl_pct": 1.9
+    }
+   ],
+   "open_over_30_days": {
+    "n": 34,
+    "green_pct": 65,
+    "median_pl_pct": 2.0
+   },
+   "tail_losses": [
+    {
+     "symbol": "APLAPOLLO",
+     "pl_pct": -31.0,
+     "mcap_cr": 44092
+    }
+   ],
+   "money": {
+    "deployed_rs": 1382065,
+    "capital_base_rs": 3000000,
+    "deployed_pct_of_base": 46.1,
+    "realised_pl_rs": -15537.81,
+    "unrealised_pl_rs": 30140.26,
+    "combined_pl_rs": 14602.45,
+    "combined_pl_pct_of_deployed": 1.1
+   },
+   "note_closed_bias": "The closed trades are only what the Supertrend stop has already ejected, so their win rate understates the system (winners are still open); part of the rising green share with age is survivorship, because failed trades leave the cohort. Judge the open book and wait for the winners to exit.",
+   "scale_up_gate": {
+    "closed_trades_needed": 100,
+    "closed_trades_now": 7,
+    "note": "The gate counts closed trades, whose profit factor reads poorly until winners exit; the open book shows the mark-to-market state."
+   }
+  },
+  "quality": {
+   "available": true,
+   "coverage_n": 47,
+   "tier": "moderate",
+   "open_book": {
+    "n": 47,
+    "median_eps_growth_pct": 21.2,
+    "median_sales_growth_pct": 18.9,
+    "median_roe_pct": 18.4,
+    "median_debt_to_equity_pct": 25.3,
+    "median_pe": 37.6,
+    "eps_growth_25_pct_share": 49,
+    "sales_growth_15_pct_share": 67,
+    "roe_15_pct_share": 60,
+    "low_debt_share_pct": 62,
+    "loss_making_share_pct": 20,
+    "micro_cap_share_pct": 0
+   },
+   "top_quartile": {
+    "n": 11,
+    "median_eps_growth_pct": 30.9,
+    "median_sales_growth_pct": 16.1,
+    "median_roe_pct": 16.3,
+    "median_debt_to_equity_pct": 24.7,
+    "median_pe": 31.5,
+    "eps_growth_25_pct_share": 73,
+    "sales_growth_15_pct_share": 73,
+    "roe_15_pct_share": 55,
+    "low_debt_share_pct": 62,
+    "loss_making_share_pct": 9,
+    "micro_cap_share_pct": 0
+   },
+   "bottom_quartile": {
+    "n": 11,
+    "median_eps_growth_pct": 21.2,
+    "median_sales_growth_pct": 26.7,
+    "median_roe_pct": 13.1,
+    "median_debt_to_equity_pct": 27.6,
+    "median_pe": 23.8,
+    "eps_growth_25_pct_share": 45,
+    "sales_growth_15_pct_share": 73,
+    "roe_15_pct_share": 45,
+    "low_debt_share_pct": 70,
+    "loss_making_share_pct": 27,
+    "micro_cap_share_pct": 0
+   },
+   "top_minus_bottom_quality_gap_pts": 13,
+   "fundamentals_separate_winners": false,
+   "price_ahead_of_earnings": [],
+   "note": "Yahoo trailing figures as of today, not as of entry; the gap is the average top-minus-bottom difference in the share passing EPS growth 25%, sales growth 15% and ROE 15%."
+  },
+  "entries": {
+   "n_entries": 0,
+   "scored_n": 0,
+   "passes_all_three": [],
+   "weak_on_quality": [],
+   "tiny_base_flags": [],
+   "entries": [],
+   "exits": [
+    {
+     "symbol": "CROMPTON",
+     "passes": 2,
+     "mcap_cr": 12363,
+     "eps_growth_pct": 66.7,
+     "sales_growth_pct": 18.2,
+     "roe_pct": -4.4,
+     "debt_to_equity_pct": 5.8,
+     "pe": null
+    },
+    {
+     "symbol": "CUB",
+     "passes": 2,
+     "mcap_cr": 21054,
+     "eps_growth_pct": 26.7,
+     "sales_growth_pct": 27.0,
+     "roe_pct": 14.1,
+     "debt_to_equity_pct": null,
+     "pe": 13.3
+    }
+   ],
+   "test": "three tests: EPS growth >= 25%, sales growth >= 15%, ROE >= 15% (Yahoo trailing)"
+  },
+  "batches": {
+   "big_batch_threshold": 15,
+   "big_days": {
+    "cohorts": 0,
+    "names": 0,
+    "green_pct": null
+   },
+   "quiet_days": {
+    "cohorts": 22,
+    "names": 46,
+    "green_pct": 61
+   },
+   "tier": "anecdote",
+   "today_batch_size": 0,
+   "weakest_mature_days": [],
+   "recent": [
+    {
+     "entry_date": "2026-11-06",
+     "age_days": 28,
+     "n": 1,
+     "green_pct": 100,
+     "closed_n": 0,
+     "median_pl_pct": 10.2
+    },
+    {
+     "entry_date": "2026-11-10",
+     "age_days": 24,
+     "n": 4,
+     "green_pct": 25,
+     "closed_n": 3,
+     "median_pl_pct": -8.1
+    },
+    {
+     "entry_date": "2026-11-16",
+     "age_days": 18,
+     "n": 3,
+     "green_pct": 100,
+     "closed_n": 0,
+     "median_pl_pct": 4.8
+    },
+    {
+     "entry_date": "2026-11-27",
+     "age_days": 7,
+     "n": 2,
+     "green_pct": 0,
+     "closed_n": 0,
+     "median_pl_pct": -2.1
+    },
+    {
+     "entry_date": "2026-12-01",
+     "age_days": 3,
+     "n": 3,
+     "green_pct": 33,
+     "closed_n": 0,
+     "median_pl_pct": -1.8
+    },
+    {
+     "entry_date": "2026-12-02",
+     "age_days": 2,
+     "n": 3,
+     "green_pct": 0,
+     "closed_n": 0,
+     "median_pl_pct": -1.4
+    }
+   ],
+   "note": "Cohorts aged 10+ days only; a handful of big entry days is a pattern to watch, not a rule."
+  },
+  "tilt": {
+   "market_cap": {
+    "micro_below_cr": 2000,
+    "open": {
+     "n": 47,
+     "micro_pct": 0,
+     "median_mcap_cr": 114925
+    },
+    "open_top_quartile": {
+     "n": 11,
+     "micro_pct": 0,
+     "median_mcap_cr": 76908
+    },
+    "open_bottom_quartile": {
+     "n": 11,
+     "micro_pct": 0,
+     "median_mcap_cr": 95437
+    },
+    "closed": {
+     "n": 7,
+     "micro_pct": 0,
+     "median_mcap_cr": 44092
+    }
+   },
+   "sector_concentration": {
+    "top_two": [
+     {
+      "sector": "Financial Services",
+      "n": 16
+     },
+     {
+      "sector": "Industrials",
+      "n": 7
+     }
+    ],
+    "top_two_share_pct": 49
+   },
+   "sector_medians": [
+    {
+     "sector": "Consumer Cyclical",
+     "n": 4,
+     "median_pl_pct": 4.7
+    },
+    {
+     "sector": "Financial Services",
+     "n": 16,
+     "median_pl_pct": 3.8
+    },
+    {
+     "sector": "Technology",
+     "n": 4,
+     "median_pl_pct": 2.3
+    },
+    {
+     "sector": "Industrials",
+     "n": 7,
+     "median_pl_pct": 1.6
+    },
+    {
+     "sector": "Consumer Defensive",
+     "n": 4,
+     "median_pl_pct": -0.5
+    },
+    {
+     "sector": "Healthcare",
+     "n": 5,
+     "median_pl_pct": -1.8
+    }
+   ],
+   "hot_sectors": {
+    "by_52wh_entries": [],
+    "by_supertrend_turns": [
+     "Consumer Defensive",
+     "Healthcare",
+     "Industrials"
+    ]
+   }
+  }
  },
  "edge_tests": {
   "addon_nd_backtest": {

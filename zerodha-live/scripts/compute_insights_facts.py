@@ -723,6 +723,13 @@ def main():
         facts["risk_daily"] = {"error": f"{type(e).__name__}: {e}"}
         print(f"WARNING risk_daily: {facts['risk_daily']['error']}", file=sys.stderr)
     try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from strategy_layers import layers as _strategy_layers
+        facts["strategy_layers"] = _strategy_layers(sig)          # user 2026-12-05: five strategy-health layers (book shape, quality, entries, batches, tilt)
+    except Exception as e:  # noqa: BLE001
+        facts["strategy_layers"] = {"error": f"{type(e).__name__}: {e}"}
+        print(f"WARNING strategy_layers: {facts['strategy_layers']['error']}", file=sys.stderr)
+    try:
         av = pd.read_csv(REPO / "swing-backtest" / "results" / "addon_variants.csv").set_index("variant")
         facts["edge_tests"] = {"addon_nd_backtest": {"tested_on": "ND universe, 10 years (AZ and the investment-share averaging are untested)", "cagr_without_addons_pct": r2(av.loc["trig:off", "cagr%"]), "cagr_live_rule_pct": r2(av.loc["trig:-6", "cagr%"]),
                                                       "max_dd_without_addons_pct": r2(av.loc["trig:off", "max_dd%"]), "max_dd_live_rule_pct": r2(av.loc["trig:-6", "max_dd%"]),

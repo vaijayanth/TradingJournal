@@ -1,46 +1,43 @@
 {
- "as_of": "4 Dec night (4 Dec close; facts computed by code)",
- "written_at": "2026-12-04T20:21:46+05:30",
+ "as_of": "4 Dec close (facts computed by code)",
+ "written_at": "2026-12-05T16:07:37+05:30",
  "confidence": "low",
- "maturity": "7 closed trades (tier anecdote): process and risk numbers are the signal, outcome statistics are descriptive only.",
- "headline": "Both swing-share exits are placed for Monday's open; one fired stop left a short call open.",
+ "maturity": "7 closed trades (anecdote): outcome statistics are descriptive only; process and risk numbers are the signal.",
+ "headline": "Options need attention: seven 3x stops fired today and cost more than the profit targets earned; the swing book is small and mixed.",
  "points": [
   {
    "label": "Swing",
-   "text": "CROMPTON and CUB turned red and both exit orders are now in for the open, together about Rs5,918 under water. No entries today and add-ons stay off. The book is 47 positions, 28 of them in profit, and Nifty is above both its 50 and 200 day averages, which is the market this strategy likes.",
+   "text": "Seven closed trades is too few to read, and as on ND the closed list is only what the stop has cut. Of 47 open positions 60% are green, but the newest ones are mostly red, too fresh to judge. The one large loss was APLAPOLLO at -31%, a large company, so this was not a small-cap problem. Winners lean a little stronger on profit growth than losers, in groups too small to read. CROMPTON and CUB flipped red and both exits are ordered; no entries today.",
    "facts": [
-    "swing.today",
-    "swing.open_book",
-    "swing.robustness"
+    "strategy_layers.book_shape",
+    "strategy_layers.quality",
+    "swing.today"
    ]
   },
   {
    "label": "Options",
-   "text": "39 option contracts closed today for a net loss of Rs20,812, with 22 winners and 17 losers. The big losers were INDUSINDBK, CONCOR, SHRIRAMFIN and CUB puts, all closed in a re-shuffle of structures. One GTT on ADANIENSOL fired but its buy-back was cancelled, so that short is still open and needs closing by hand.",
+   "text": "39 contracts closed for a net loss of Rs20,812. Profit targets made Rs68,645, but seven 3x stops cost Rs67,283 and hedge-leg closes cost Rs22,494 (the price of protection). Since 26 Nov, 16 stops have cost Rs129,244 against 52 profit targets earning Rs198,374: stops are the price of selling premium, so the question is whether their frequency matches what you expect.",
    "facts": [
-    "options_today",
+    "options_today.today",
     "options_today.exit_reasons"
    ]
   },
   {
    "label": "Events",
-   "text": "Nothing you hold is exposed to results or dividends. PATANJALI goes ex-dividend on 11 Dec and IOC around 18 Dec, and you hold no option on either. January brings a heavy results season, so plan the closes early.",
+   "text": "Only PATANJALI goes ex-dividend inside the 7-day window, on 11 Dec, and you hold neither its shares nor options. IOC around 18 Dec is an estimate and outside the window.",
    "facts": [
-    "events.exposed_open_positions",
-    "events.next_21_days",
-    "events.calendar_next_90d"
+    "events.next_21_days"
    ]
   },
   {
    "label": "Risk management",
-   "text": "You pass 3 of 6 discipline checks at the last refresh; since then 23 protective GTTs were placed and 2 half-covered ones fixed, so the GTT gap is down to the one ADANIENSOL call you are closing by hand. The other misses are the two unplaced exits (now ordered) and structures against their trend. Financial Services is 45.5% of deployed capital, above your 40% limit.",
+   "text": "Financial Services is 45.5% of deployed capital, above the 40% guardrail warning. The bigger exposure is the call side: the stress estimate shows a 5% market rally costing about 10% of capital in the options book, and a 10% rally about 36%. The scale-up gate counts closed trades only (7 of 100), so it will read poorly until winners exit.",
    "facts": [
-    "risk_daily.discipline_checks",
     "risk_daily.swing_risk",
     "risk_daily.option_risk",
-    "risk_daily.guardrail_top"
+    "strategy_layers.book_shape.scale_up_gate"
    ]
   }
  ],
- "action": "Close the ADANIENSOL call by hand in Kite; every other naked short now has a protective GTT."
+ "action": "Review how much short-call exposure you want carried into a sharp rally; no change to the stock rules."
 }
