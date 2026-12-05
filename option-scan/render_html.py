@@ -56,21 +56,19 @@ function drawPos(){chips($('btabs'),BT,()=>br,v=>{br=v;drawPos()});chips($('ufil
  table($('pos'),[{h:'When',v:a=>a.urgency,f:a=>`<span class="b ${WCLS[a.urgency]}">${WHEN[a.urgency]}</span>`},{h:'Leg',v:a=>a.leg,f:a=>`<span class="nm">${esc(a.leg)}</span>`},{h:'Side',v:a=>a.side},{h:'Action',v:a=>a.action,f:a=>`<b style="color:var(--text-primary)">${esc(a.action)}</b>`}],rows,'pos');
  $('possub').textContent=BT.find(b=>b[0]===br)[1]+' · '+rows.length+' legs'+(br==='AZ'?' · repriced from the last refresh':' · from the last refresh, prices not live')}
 drawPos();
-const S=[];for(const [k,r] of Object.entries(D.res)){const own=[...(held[k]||[])].join(' ');if(r.flip)S.push({s:k,t:'Flip',d:r.flip.colour+' flip'+(r.flip.clean?'':' (wick)'),a:r.flip.age,idea:r.flip.side+(r.flip.clean?' '+r.flip.size:''),clean:r.flip.clean,own});
- if(r.ema_cross)S.push({s:k,t:'21 EMA',d:'crossed '+r.ema_cross.dir,a:r.ema_cross.age,idea:r.ema_cross.side,clean:true,own});
- for(const l of r.levels)S.push({s:k,t:'Level',d:l.state+' '+l.level+' '+l.at+' ('+l.dist_pct+'%)',a:0,idea:l.side,clean:true,own})}
+const S=[];for(const [k,r] of Object.entries(D.res)){const own=[...(held[k]||[])].join(' ');for(const e of r.entries){S.push({s:k,t:'Entry',d:'clean candle '+e.how+(e.prov?' (today so far)':e.age===0?' (last bar)':' ('+e.age+' bars ago)'),a:e.age,idea:e.side,clean:true,own})}}
 let st='all';
-function drawSig(){chips($('sfilt'),[['all','All'],['Flip','Flip'],['21 EMA','21 EMA'],['Level','Level']],()=>st,v=>{st=v;drawSig()});
+function drawSig(){chips($('sfilt'),[['all','All']],()=>st,v=>{st=v;drawSig()});
  const side=$('side').value,own=$('own').value;let rows=S.filter(x=>(st==='all'||x.t===st)&&(!side||x.idea.startsWith(side))&&(own===''||(own==='held')===!!x.own)&&x.clean);
  table($('sig'),[{h:'Stock',v:x=>x.s,f:x=>`<span class="nm ${nb.includes(x.s)?'red':''}">${esc(x.s)}</span>`},{h:'Signal',v:x=>x.t,f:x=>`<span class="b ${x.t==='Flip'?'g':x.t==='Level'?'a':'i'}">${x.t}</span>`},{h:'Detail',v:x=>x.d},{h:'Age',v:x=>x.a,n:1,f:x=>x.a===0?'latest':x.a+' bar'+(x.a>1?'s':'')+' ago'},{h:'Idea',v:x=>x.idea,f:x=>`<span class="b ${x.idea.startsWith('BPS')?'g':'r'}">${esc(x.idea)}</span>`},{h:'Open legs',v:x=>x.own||'-'}],rows,'sig');
- $('sigsub').textContent=rows.length+' clean signals shown of '+S.length+' (flips with a wick are hidden). Signals are information: the backtests show no edge in the cross or level filters.'}
+ $('sigsub').textContent=rows.length+' clean signals shown of '+S.length+' (clean candles only; signals, no strike or size). Information: the backtests show no edge in the cross.'}
 $('side').onchange=drawSig;$('own').onchange=drawSig;drawSig();
 </script>'''
 
 def main(src, out):
     d = json.load(open(src))
     keep = {k: d[k] for k in ("at", "market_open", "stats", "live_src", "ban", "res", "actions")}
-    keep["res"] = {k: {"flip": v.get("flip"), "ema_cross": v.get("ema_cross"), "levels": v.get("levels", [])} for k, v in d["res"].items()}
+    keep["res"] = {k: {"entries": v.get("v3", {}).get("entries", [])} for k, v in d["res"].items()}
     open(out, "w", encoding="utf-8").write(PAGE.replace("__DATA__", json.dumps(keep, separators=(",", ":")).replace("</", "<\\/")))
 
 

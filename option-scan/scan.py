@@ -6,7 +6,7 @@ Usage (the /option-scan skill runs this; safe to run many times a day):
 Standalone and READ-ONLY (user, 2026-12-04): it writes only inside option-scan/cache/ (git-ignored). It reads the universe and each broker's own engine file
 (<broker>-live/covered_call_signals.json) but never writes to, imports from or changes any broker folder, so ND, AZ and DI signals cannot influence each other.
 
-Signals (same Heikin-Ashi definitions as the three engines, own copy): HK flip (HA colour change, last 3 bars, clean = no wick on the far side and body >= 20%, size by the HA close vs its 21 EMA),
+Signals (v3, 2026-12-05): clean-candle entry / add rows, Hedge and Release signals; the older flip / cross text below is history. HK flip (HA colour change, last 3 bars, clean = no wick on the far side and body >= 20%, size by the HA close vs its 21 EMA),
 HK x 21 EMA (HA close crosses its 21-day EMA, last 3 bars), HK level breach (price through the immediate HA flip resistance / support, or a rejected / held retest).
 A bar still forming is PROVISIONAL (marked); only completed bars are confirmed.
 
@@ -128,6 +128,27 @@ def analyse(bars, live=None):
             ex = {"age": k, "provisional": bool(live) and k == 0, "dir": "up" if up else "down", "side": "BPS" if up else "CS", "date": d2[i]}
             break
     out["ema_cross"] = ex
+    # ---- options strategy v3 (user, 2026-12-05): window = last 3 completed bars (age 0-2) plus the forming bar (provisional); CLEAN candle only
+    cb = []
+    for k in range(4 if live else 3):
+        i = m - 1 - k
+        if i < 1:
+            break
+        prov = bool(live) and k == 0
+        age = -1 if prov else (k - 1 if live else k)
+        rng = hh[i] - hl[i]
+        wick = ((hh[i] - ho[i]) if col[i] == "red" else (ho[i] - hl[i])) / rng if rng > 0 else 1
+        body = abs(hc[i] - ho[i]) / rng if rng > 0 else 0
+        clean = bool(rng > 0 and wick <= WICK_MAX and body >= BODY_MIN)
+        up, dn = hc[i - 1] <= ema[i - 1] and hc[i] > ema[i], hc[i - 1] >= ema[i - 1] and hc[i] < ema[i]
+        cb.append({"age": age, "prov": prov, "col": col[i], "clean": clean, "above": hc[i] > ema[i], "cross_up": up, "cross_dn": dn, "flip": col[i] != col[i - 1], "date": d2[i]})
+    ents = []
+    for b in cb:
+        if b["clean"] and b["col"] == "red" and not b["above"] and (b["cross_dn"] or b["flip"]):
+            ents.append({"side": "CS", "age": b["age"], "prov": b["prov"], "how": "crossed below the 21 EMA" if b["cross_dn"] else "flipped to red", "date": b["date"]})
+        if b["clean"] and b["col"] == "green" and b["above"] and (b["cross_up"] or b["flip"]):
+            ents.append({"side": "BPS", "age": b["age"], "prov": b["prov"], "how": "crossed above the 21 EMA" if b["cross_up"] else "flipped to green", "date": b["date"]})
+    out["v3"] = {"entries": ents, "bars": cb}
     # ---- level breach / retest against the immediate HA levels (completed-bar levels, live price)
     lv = []
     n_ = len(c)
@@ -394,16 +415,34 @@ def leg_action(l, sig, banned, stock):
             return 1, f"Book profit{' (both legs)' if spread else ''}: 60% decayed ({p:g} vs sold {sold:g})"
     if spot and ((typ == "CE" and spot > K) or (typ == "PE" and spot < K)):
         return 0, f"CLOSE: strike breached (price {spot:g} vs {K:g})"
-    if sig:
-        if typ == "CE" and sig["ha_col"] == "green" and sig["ha_vs_ema"] == "above":
-            return 0 if not sig["live"] else 1, "Close the call: HA green above its 21 EMA" + (" (today so far)" if sig["live"] else "")
-        if typ == "PE" and sig["ha_col"] == "red" and sig["ha_vs_ema"] == "below":
-            return 0 if not sig["live"] else 1, "Close the put: HA red below its 21 EMA" + (" (today so far)" if sig["live"] else "")
     if (stock or {}).get("event_block"):
         return 1, f"Close before the event: {stock['event_block']}"
     if dte(l["expiry"]) <= 7:
         return 2, f"Expiry in {dte(l['expiry'])} days: close or let expire"
     return 3, "Hold"
+
+
+def v3_leg_signal(l, legs, sig):
+    """Hedge / Release signal for a SHORT leg (v3). legs = this broker's legs of the stock. -> text or None."""
+    if not sig or l["side"] != "SHORT":
+        return None
+    typ, K = l["type"], l["strike"]
+    longs = [x for x in legs if x["side"] == "LONG" and x["type"] == typ and x["expiry"] == l["expiry"]]
+    below = typ == "CE"
+    hedged = sum(x["qty"] for x in longs if ((x["strike"] < K) if below else (x["strike"] > K))) >= l["qty"]
+    bars = sig["v3"]["bars"]
+    if not bars:
+        return None
+    want_col, want_above = ("green", True) if typ == "CE" else ("red", False)
+    fresh = [b for b in bars if b["clean"] and b["col"] == want_col and b["above"] == want_above]
+    orig_col = "red" if typ == "CE" else "green"
+    back = [b for b in bars if b["clean"] and b["col"] == orig_col and b["above"] != want_above]
+    latest_ok = bars[0]["above"] == want_above
+    if not hedged and fresh and latest_ok:
+        return f"Hedge signal: clean {want_col} candle {'above' if want_above else 'below'} the 21 EMA: buy the {typ} one strike {'below' if below else 'above'} and open the {'BPS' if below else 'CS'}"
+    if hedged and back and not fresh:
+        return f"Release signal: clean {orig_col} candle is back: close the bought {typ} hedge"
+    return None
 
 
 def when(x):
@@ -460,12 +499,8 @@ def run(a):
         pass
     keys = {}
     for s, r in res.items():
-        if r["flip"]:
-            keys[f"{s}|flip|{r['flip']['colour']}|{r['flip']['date']}"] = 1
-        if r["ema_cross"]:
-            keys[f"{s}|ema|{r['ema_cross']['dir']}|{r['ema_cross']['date']}"] = 1
-        for v in r["levels"]:
-            keys[f"{s}|lvl|{v['level']}|{v['state']}"] = 1
+        for e in r["v3"]["entries"]:
+            keys[f"{s}|v3|{e['side']}|{e['date']}"] = 1
     new = {k for k in keys if k not in prev.get("keys", {})} if prev else set()
     CACHE.mkdir(exist_ok=True)
     (CACHE / "last_signals.json").write_text(json.dumps({"at": t.isoformat(timespec="seconds"), "keys": keys}), encoding="utf-8")
@@ -490,28 +525,22 @@ def run(a):
 
     rows = []
     for s, r in res.items():
-        f = r["flip"]
-        if f:
-            k = f"{s}|flip|{f['colour']}|{f['date']}"
-            rows.append((0 if f["clean"] else 1, f["age"], s, "HK flip", f"{f['colour']} flip {when(f)}" + ("" if f["clean"] else f", wick {f['wick_pct']}%"),
-                         f"{f['side']} {f['size']}" if f["clean"] else f"{f['side']} (not clean)", k in new, r))
-        e = r["ema_cross"]
-        if e:
-            k = f"{s}|ema|{e['dir']}|{e['date']}"
-            rows.append((0, e["age"], s, "HK x 21 EMA", f"crossed {e['dir']} {when(e)}", e["side"], k in new, r))
-        for v in r["levels"]:
-            k = f"{s}|lvl|{v['level']}|{v['state']}"
-            rows.append((0, 0, s, "HK level", f"{v['state']} {v['level']} {v['at']:g} ({v['dist_pct']:+.1f}%)", v["side"], k in new, r))
-    rows.sort(key=lambda x: (not x[6], x[0], x[1], x[2]))
+        for e in r["v3"]["entries"]:
+            k = f"{s}|v3|{e['side']}|{e['date']}"
+            h = held.get(s, {})
+            add = any(e["side"] in v for v in h.values())
+            when_ = "today so far (provisional)" if e["prov"] else ("on the last completed bar" if e["age"] == 0 else f"{e['age']} bar(s) before it")
+            rows.append((e["age"], s, "Add" if add else "Entry", f"clean candle {e['how']} {when_}", e["side"], k in new, r))
+    rows.sort(key=lambda x: (not x[5], x[0], x[1]))
     lines.append("")
-    lines.append(f"## 1 HK signals ({len(rows)} rows, {sum(1 for x in rows if x[6])} new since last run{'' if prev else ' (first run: no baseline)'})")
-    lines.append("| New | Instrument | Signal | Detail | Idea | Banned | Open positions |")
+    lines.append(f"## 1 v3 signals ({len(rows)} entry / add rows, {sum(1 for x in rows if x[5])} new since last run{'' if prev else ' (first run: no baseline)'}; signals only, no strike or size)")
+    lines.append("| New | Instrument | Kind | Detail | Side | Banned | Open positions |")
     lines.append("|---|---|---|---|---|---|---|")
-    shown = rows if a.all else [x for x in rows if x[6] or (x[0] == 0 and x[1] <= 1)][: a.limit]
-    for _, _, s, typ, det, idea, isnew, _r in shown:
-        lines.append(f"| {'NEW' if isnew else ''} | {s} | {typ} | {det} | {idea} | {'BAN' if s in banned else ''} | {open_in(s)} |")
+    shown = rows[: a.limit] if not a.all else rows
+    for _, s, kind, det, side, isnew, _r in shown:
+        lines.append(f"| {'NEW' if isnew else ''} | {s} | {kind} | {det} | {side} | {'BAN' if s in banned else ''} | {open_in(s)} |")
     if len(rows) > len(shown):
-        lines.append(f"({len(rows) - len(shown)} more rows hidden: not clean or older; rerun with --all)")
+        lines.append(f"({len(rows) - len(shown)} more rows hidden; rerun with --all)")
     # ---- ban
     lines.append("")
     lines.append(f"## 2 F&O ban ({len(banned)} stocks, list for {ban.get('trade_date')}{'' if ban.get('ok') else ', NOT refreshed: ' + str(ban.get('error', 'no data'))})")
@@ -531,6 +560,10 @@ def run(a):
         acts = []
         for l in legs:
             ac = leg_action(l, res.get(l["symbol"]), banned, stocks.get(l["symbol"]))
+            if ac[0] == 3:
+                v3t = v3_leg_signal(l, [x for x in legs if x["symbol"] == l["symbol"]], res.get(l["symbol"]))
+                if v3t:
+                    ac = (1, v3t)
             acts.append((ac[0], l["symbol"], l, ac[1]))
         acts.sort(key=lambda x: (x[0], x[1]))
         todo = [x for x in acts if x[0] < 3]

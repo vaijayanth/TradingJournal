@@ -67,12 +67,42 @@ def test_leg_rules():
     assert scan.leg_action(L(ltp=19, spread=True), sig(), set(), {})[0] == 3       # spread has no stop below 2x
     assert scan.leg_action(L(ltp=3.9), sig(), set(), {})[0] == 1                   # 60% decayed
     assert scan.leg_action(L(), sig(price=105), set(), {})[1].startswith("CLOSE: strike")
-    assert scan.leg_action(L(), sig("green", "above"), set(), {})[1].startswith("Close the call")
-    assert scan.leg_action(L(type="PE", strike=80), sig("red", "below", price=90), set(), {})[1].startswith("Close the put")
-    assert scan.leg_action(L(), sig("green", "above", live=True), set(), {})[0] == 1   # provisional colour: today, not now
+    assert scan.leg_action(L(), sig("green", "above"), set(), {})[0] == 3              # v3: the HA exit is retired, only a hedge signal
     assert scan.leg_action(L(), sig(), set(), {"event_block": "results 10 Dec"})[0] == 1
     assert scan.leg_action(L(), sig(), set(), {})[0] == 3                           # nothing wrong = hold
     assert scan.leg_action(L(side="LONG"), sig(), {"XYZ"}, {})[0] == 1             # hedge of a banned stock
+
+
+def sg(bars):
+    return {"v3": {"bars": bars, "entries": []}}
+
+
+def cbar(col, above, clean=True, age=0):
+    return {"age": age, "prov": False, "col": col, "clean": clean, "above": above, "cross_up": False, "cross_dn": False, "flip": False, "date": "x"}
+
+
+def test_v3_hedge_release():
+    short_c = L(qty=100)
+    hedge_sig = sg([cbar("green", True)])
+    assert scan.v3_leg_signal(short_c, [short_c], hedge_sig).startswith("Hedge signal")
+    assert scan.v3_leg_signal(short_c, [short_c], sg([cbar("green", True, clean=False)])) is None   # wick: no signal
+    long_below = L(side="LONG", strike=90, qty=100)
+    assert scan.v3_leg_signal(short_c, [short_c, long_below], hedge_sig) is None                    # hedged and still green: hold
+    assert scan.v3_leg_signal(short_c, [short_c, long_below], sg([cbar("red", False)])).startswith("Release signal")
+    long_above = L(side="LONG", strike=110, qty=100)
+    assert scan.v3_leg_signal(short_c, [short_c, long_above], hedge_sig).startswith("Hedge signal")  # a long ABOVE a short call is not the v3 hedge
+    short_p = L(type="PE", strike=80, qty=100)
+    assert scan.v3_leg_signal(short_p, [short_p], sg([cbar("red", False)])).startswith("Hedge signal")
+
+
+def test_v3_entry_clean_only():
+    # long uptrend, then a hard drop: red candles below the EMA; a clean one gives a CS entry or none, never a BPS
+    up = [100 + i for i in range(70)]
+    down = [up[-1] - 6 * (i + 1) for i in range(4)]
+    r = scan.analyse(bars(up + down))
+    assert all(e["side"] == "CS" for e in r["v3"]["entries"])
+    r2 = scan.analyse(bars([100 + i for i in range(80)]))
+    assert not any(e["side"] == "CS" for e in r2["v3"]["entries"])
 
 
 if __name__ == "__main__":

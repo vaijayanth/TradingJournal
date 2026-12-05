@@ -1,39 +1,45 @@
-"""DHAN Options Strategy V2 entry list (read-only; places nothing). Spec: OPTIONS_STRATEGY_V2.md.
-Reads covered_call_signals.json (stocks[].v2, written by compute_covered_call.py). Ranked by score; blocked rows listed separately.
-Usage: python dhan-live/scripts/option_v2_signal.py [--min-score 50] [--side CS|BPS] [--all] [--json]"""
+"""ND Options v3 signal list (read-only; places nothing). Spec: OPTIONS_STRATEGY_V2.md 'User option strategy v3'.
+Reads covered_call_signals.json (stocks[].v3, written by compute_covered_call.py): entry / add rows (clean Heikin-Ashi candle on a 21 EMA cross or a colour flip),
+Hedge signals (short without its hedge) and Release signals (hedge held, original direction is back). Signals only: no strike, delta, size or score.
+Usage: python dhan-live/scripts/option_v2_signal.py [--side CS|BPS] [--all] [--json]"""
 import argparse, json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser()
-ap.add_argument("--min-score", type=int, default=50)
 ap.add_argument("--side")
-ap.add_argument("--all", action="store_true")
+ap.add_argument("--all", action="store_true", help="also list rows blocked by the F&O ban or the results window")
 ap.add_argument("--json", action="store_true")
-ap.add_argument("--ema", action="store_true", help="only the Heikin-Ashi x 21 EMA crosses")
 a = ap.parse_args()
 d = json.loads((ROOT / "covered_call_signals.json").read_text(encoding="utf-8"))
-rows = [dict(symbol=s["symbol"], ivp=s.get("ivp"), **s["v2"]) for s in d["stocks"] if s.get("v2")]
-if a.side:
-    rows = [r for r in rows if r["side"] == a.side.upper()]
-ok = sorted([r for r in rows if not r["blocks"] and (a.all or r["score"] >= a.min_score)], key=lambda r: -r["score"])
-bl = sorted([r for r in rows if r["blocks"] and r["score"] >= a.min_score], key=lambda r: -r["score"])
-ema = sorted([dict(symbol=s["symbol"], ivp=s.get("ivp"), score=s["v2"]["score"], **s["v2"]["ema_x"]) for s in d["stocks"] if s.get("v2") and s["v2"].get("ema_x")
-              and not any("same side" in x for x in s["v2"]["ema_x"]["blocks"])], key=lambda r: (bool(r["blocks"]), r["age"], -r["score"]))
-if a.side:
-    ema = [r for r in ema if r["side"] == a.side.upper()]
-if a.ema:
-    ok, bl = [], []
+ent, hed, rel = [], [], []
+for s in d["stocks"]:
+    v = s.get("v3")
+    if not v:
+        continue
+    for e in v["entries"]:
+        if a.side and e["side"] != a.side.upper():
+            continue
+        if e["blocks"] and not a.all:
+            continue
+        ent.append(dict(symbol=s["symbol"], ivp=s.get("ivp"), **e))
+    for key, bucket in (("hedge", hed), ("release", rel)):
+        if v.get(key):
+            bucket.append(dict(symbol=s["symbol"], **v[key]))
+ent.sort(key=lambda r: (r["age"], r["symbol"]))
+when = lambda r: "today so far (provisional)" if r.get("prov") else ("last completed bar" if r["age"] == 0 else f"{r['age']} bar(s) before it")
 if a.json:
-    print(json.dumps({"as_of": d.get("market_data_date"), "entries": ok, "blocked": bl, "ema21_crosses": ema}, indent=1)); raise SystemExit
-print(f"V2 entry list, market data {d.get('market_data_date')}: {len(ok)} entries, {len(bl)} blocked (score >= {a.min_score})")
-print("Stock | Side | Score | Size | IVP | Structure | Strike | Expiry (dte) | Level (ATR) | Flags")
-for r in ok:
-    print(f"{r['symbol']} | {r['side']} | {r['score']} | {r['size']} | {r['ivp']} | {r['structure']} | {r['strike']} | {r['expiry']} ({r['dte']}) | {r['level']} ({r['dist_atr']}) | {'; '.join(r['cautions'])}")
-if bl:
-    print("\nBlocked:")
-    for r in bl:
-        print(f"{r['symbol']} | {r['side']} | {r['score']} | {'; '.join(r['blocks'])}")
-print(f"\nHA x 21 EMA crosses (Heikin-Ashi close crossed its 21-day EMA in the last 3 bars; up = BPS, down = call sale; information only, the 2026-12-03 backtest found no edge over selling without a signal): {len(ema)}")
-print("Stock | Side | Bars ago | Score | IVP | EMA21 | Price vs EMA | Blocks")
-for r in ema:
-    print(f"{r['symbol']} | {r['side']} | {r['age']} | {r['score']} | {r['ivp']} | {r['ema']} | {r['dist_pct']:+.1f}% | {'; '.join(r['blocks'])}")
+    print(json.dumps({"entries": ent, "hedge": hed, "release": rel}, indent=1))
+    raise SystemExit
+print(f"ND v3 signals | engine {str(d.get('generated_at', ''))[:16]} | market data {d.get('market_data_date') or d.get('as_of') or '?'}")
+print(f"\n## Entry / add rows ({len(ent)}{'' if a.all else ', blocked rows hidden: --all shows them'})")
+print("| Stock | IVP | Kind | Side | Trigger | When | Blocks |\n|---|---|---|---|---|---|---|")
+for r in ent:
+    print(f"| {r['symbol']} | {r['ivp'] if r['ivp'] is not None else ''} | {r['kind']} | {r['side']} | clean candle {r['how']} | {when(r)} | {', '.join(r['blocks'])} |")
+print(f"\n## Hedge signals ({len(hed)}): short without its hedge, clean candle against it")
+print("| Stock | Open side | Hedge by | When |\n|---|---|---|---|")
+for r in sorted(hed, key=lambda r: (r["age"], r["symbol"])):
+    print(f"| {r['symbol']} | {'CS' if r['side'] == 'BPS' else 'BPS'} short | buy {'call below + open BPS' if r['side'] == 'BPS' else 'put above + open CS'} | {when(r)} |")
+print(f"\n## Release signals ({len(rel)}): hedge held, original direction is back")
+print("| Stock | Action | When |\n|---|---|---|")
+for r in sorted(rel, key=lambda r: (r["age"], r["symbol"])):
+    print(f"| {r['symbol']} | close the bought hedge leg | {when(r)} |")

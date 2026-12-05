@@ -1,11 +1,11 @@
 ---
 name: option-scan
-description: Read-only intraday Heikin-Ashi (HK) scan of every Nifty F&O stock plus Nifty and Bank Nifty - HK flips, HK crossing the 21 EMA, HK breaching or rejecting support / resistance - with a delta price cache so it can run many times a day, the F&O ban list called out, and one action table each for the user's AZ (Zerodha), ND (Dhan) and DI (ICICI) option positions. Places nothing. Use when the user says "option scan", "/option-scan", "scan the market", "any HK signals", "F&O ban check", or wants to know what to do with open option positions during the session.
+description: Read-only intraday Heikin-Ashi (HK) scan of every Nifty F&O stock plus Nifty and Bank Nifty - v3 entry / add signals (clean candle on a 21 EMA cross or flip), Hedge and Release signals - with a delta price cache so it can run many times a day, the F&O ban list called out, and one action table each for the user's AZ (Zerodha), ND (Dhan) and DI (ICICI) option positions. Places nothing. Use when the user says "option scan", "/option-scan", "scan the market", "any HK signals", "F&O ban check", or wants to know what to do with open option positions during the session.
 ---
 
 # option-scan - HK signals, F&O ban and position actions (read-only)
 
-Places, cancels and changes nothing. Information plus the V2 decision rules already in `CLAUDE.md` (HA flip x 21 EMA, `HA exit`, spread 2x / 60%, naked 3x stop, strike, event, expiry, F&O ban). It writes only `option-scan/cache/` (git-ignored). Safe to run many times a day.
+Places, cancels and changes nothing. Information plus the option rules in `CLAUDE.md`: the v3 signals (clean-candle entry / add on a 21 EMA cross or colour flip, Hedge signal, Release signal) and the unchanged exits (spread 2x / 60%, naked 3x stop and 70% decay, strike, event, expiry, F&O ban). The old `HA exit` and level-break rules are retired. It writes only `option-scan/cache/` (git-ignored). Safe to run many times a day.
 
 ## Steps
 1. **Live bars (one call, always) from Dhan (user, 2026-12-04).** Dhan `market_data_agent_tool` action `ohlc` with `{"NSE_EQ": [<security_id of every F&O stock>]}`; save the raw text to a scratch file. Ids come from `dhan-live/data/dhan_security_ids.json`, `cc_config.json` and `option-scan/data/dhan_ids.json`; a stock with no id is looked up once with Dhan `search_agent_tool` (`<SYMBOL>-EQ`, NSE_EQ id) and added to `option-scan/data/dhan_ids.json`. Stocks or indices with no Dhan bar fall back to Yahoo (and the header says how many lag). If Dhan is signed out, say so; a Zerodha `market ohlc` JSON file is accepted too (auto-detected).
@@ -20,10 +20,10 @@ Places, cancels and changes nothing. Information plus the V2 decision rules alre
 
 ## Rules and caveats
 - Dhan's `ohlc` returns O/H/L = 0 outside market hours (last price only, checked 2026-12-04, LTPs equal Zerodha's closes). After the close the scan keeps the O/H/L of Yahoo's unfinished session row (cached as `partial`) and takes only the close from Dhan; during the session Dhan's O/H/L feed the forming bar (not yet seen live: confirm on the first in-session run).
-- Signals mirror the engines (`_flip_pivots`, `_ha_setups`, V2 rules) in an own copy; `python option-scan/test_scan.py` is the self-test. Validated 2026-12-04: HA colour matches the AZ engine on 215 of 215 stocks.
-- A flip needs a clean candle (wick <= 5% of the HA range, body >= 20%) to count as a clean signal. Sizing: red flip = call sale, half above the 21 EMA, full below; green flip = BPS, half below, full above.
-- Today's forming colour is PROVISIONAL (marked 'today so far'); the confirmed colour after 15:45 IST is the one that counts. Provisional exits show as TODAY, not NOW.
+- Signals mirror the engines (`_flip_pivots`, `_ha_setups`, v3 rules) in an own copy; `python option-scan/test_scan.py` is the self-test. Validated 2026-12-04: HA colour matches the AZ engine on 215 of 215 stocks.
+- v3 entries need a CLEAN candle (wick against the trend <= 5% of the HA range, body >= 20%): clean red below the 21 EMA on a cross down or a flip to red = call sale (CS); mirror = BPS; 'Add' when that side is already open at any broker. Signals only: no strike, delta or size. Hedge signal (short without its hedge, clean candle against it) and Release signal (hedge held, original direction back) show in the broker position tables.
+- Today's forming colour is PROVISIONAL (marked 'today so far'); the confirmed colour after 15:45 IST is the one that counts. Provisional hedge signals show as TODAY, not NOW.
 - ND and DI legs come from their last refresh (as-of stamp in the table title); run `/refresh-dhan` or `/refresh-icici` for fresh positions. Their prices are not live.
-- Spreads take no stop; only the 2x and 60% alerts on the short leg. Naked shorts keep the 3x stop and the 40% target.
+- Spreads take no stop; only the 2x and 60% alerts on the short leg. Naked shorts keep the 3x stop and the 30%-of-sold target (70% decay).
 - HK flips are frequent (about 140 of 215 stocks flip within 3 bars); the signal list is information, not an instruction. The backtests show no edge in the cross or the level filters.
 - ND, AZ and DI stay separate: this tool reads each broker's own `covered_call_signals.json` and never mixes data between them.

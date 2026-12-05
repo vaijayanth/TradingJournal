@@ -50,4 +50,4 @@ The engine only gives ENTRY / EXIT / HEDGE signals and tests which side is open 
 - **Hedge release:** HA turns clean in the original direction (CS: clean red with no upper wick) = close the bought leg; no new hedge until the next clean candle in the hedge direction above / below the EMA.
 - **Exits:** the 70% decay target (30% of sold) for naked shorts, spread 60% / 2x alerts, events, expiry, ban, 3x stop for naked shorts: unchanged. The Level break alert and the earlier 'rule 3 / rule 4' loss ladder do not apply.
 
-**Status 2026-12-05 (latest):** strategy v3 is built on ND, AZ and DI (`v3_signals.py`); the V2 score, flip x EMA rule, HA exit and Level break alerts are retired; uncommitted until the user says push.
+**Status 2026-12-05 (latest):** strategy v3 is built on ND, AZ and DI (`v3_signals.py`); the V2 score, flip x EMA rule, HA exit and Level break alerts are retired; committed `ba09b70`; the option-v2-signal skills and option-scan were moved to v3 on 2026-12-05.
