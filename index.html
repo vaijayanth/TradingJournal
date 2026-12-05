@@ -11969,6 +11969,25 @@ function p2OptPerf() {
   if (WS.optLedger[id]) { draw(WS.optLedger[id]); return; }
   fetch(url + '?t=' + Date.now()).then(r => r.ok ? r.json() : Promise.reject()).then(j => { WS.optLedger[id] = j; draw(j); }).catch(() => { if (id === WS.id) panel.style.display = 'none'; });
 }
+// Pair closed legs into spreads (user, 2026-12-05: 'pair spreads for per-spread P&L'): same stock, expiry and option type, a short and a hedge (long) leg closed within 3 days of each other form one spread; the rest stay unpaired.
+function p2OptParse(c) {
+  const m = /^([A-Z0-9&]+?)-?(\d{2}[A-Z]{3}|[A-Z][a-z]{2}\d{4})-?(\d+(?:\.\d+)?)-?(CE|PE)$/.exec(String(c || '')); if (!m) return null;
+  const e = m[2], exp = /^\d/.test(e) ? e.slice(2).toUpperCase() + e.slice(0, 2) : e.slice(0, 3).toUpperCase() + e.slice(5);
+  return { sym: m[1], exp, strike: +m[3], type: m[4] };
+}
+function p2OptPair(all) {
+  const groups = {}, unp = [];
+  all.forEach(e => { const p = p2OptParse(e.contract); if (!p || (e.side !== 'short' && e.side !== 'long')) { unp.push(e); return; } const k = p.sym + '|' + p.exp + '|' + p.type; (groups[k] = groups[k] || []).push({ e, p }); });
+  const spreads = [], rest = [];
+  Object.keys(groups).forEach(k => {
+    const legs = groups[k].sort((a, b) => a.e.date < b.e.date ? -1 : 1), cl = []; let cur = [];
+    legs.forEach(l => { if (cur.length && (Date.parse(l.e.date) - Date.parse(cur[cur.length - 1].e.date)) / 86400000 > 3) { cl.push(cur); cur = []; } cur.push(l); }); if (cur.length) cl.push(cur);
+    cl.forEach(c => { const sh = c.filter(l => l.e.side === 'short'), lg = c.filter(l => l.e.side === 'long');
+      if (sh.length && lg.length) spreads.push({ sym: c[0].p.sym, exp: c[0].p.exp, type: c[0].p.type, date: c[c.length - 1].e.date, short: sh.reduce((t, l) => t + l.e.pnl_rs, 0), hedge: lg.reduce((t, l) => t + l.e.pnl_rs, 0), shorts: sh.map(l => l.p.strike), hedges: lg.map(l => l.p.strike), ivp: sh[0].e.ivp, reason: sh[0].e.reason, net: c.reduce((t, l) => t + l.e.pnl_rs, 0) });
+      else c.forEach(l => rest.push(l.e)); });
+  });
+  return { spreads, shortOnly: rest.filter(e => e.side === 'short'), hedgeOnly: rest.filter(e => e.side === 'long'), other: unp };
+}
 function p2OptDraw(j) {
   const panel = document.getElementById('p2-opt-panel'), body = document.getElementById('p2-opt-body'); if (!panel || !body) return;
   const all = ((j && j.entries) || []).filter(e => e.date >= OPT_PERF_FROM);
@@ -11993,6 +12012,19 @@ function p2OptDraw(j) {
   const days = {}; all.forEach(e => { days[e.date] = (days[e.date] || 0) + (e.pnl_rs || 0); });
   let run = 0; const dayRows = Object.keys(days).sort().map(d => { run += days[d]; return `<tr><td>${dhFmtDate(d)}</td><td class="n ${cls(days[d])}">${dhFmtRs(days[d])}</td><td class="n ${cls(run)}">${dhFmtRs(run)}</td></tr>`; }).join('');
   const worst = sh.slice().sort((a, b) => a.pnl_rs - b.pnl_rs).slice(0, 5).map(e => `<tr><td>${dhEsc(e.contract)}</td><td>${dhFmtDate(e.date)}</td><td>${dhEsc(e.reason || '')}</td><td class="n neg">${dhFmtRs(e.pnl_rs)}</td></tr>`).join('');
+  const pr = p2OptPair(all), sp = pr.spreads, spW = sp.filter(x => x.net > 0), spL = sp.filter(x => x.net < 0), spGW = spW.reduce((t, x) => t + x.net, 0), spGL = -spL.reduce((t, x) => t + x.net, 0);
+  const spTier = sp.length < 10 ? ['anecdote', 'var(--red, #ef4444)'] : sp.length < 30 ? ['weak evidence', 'var(--amber)'] : ['moderate evidence', 'var(--green, #22c55e)'];
+  const spKp = [['Closed spreads', sp.length, `${spW.length} won · ${spL.length} lost`], ['Win rate', sp.length ? Math.round(spW.length / sp.length * 100) + '%' : '—', 'whole spread'],
+    ['Avg win / avg loss', `${dhFmtRs(spW.length ? spGW / spW.length : null)} / ${dhFmtRs(spL.length ? -spGL / spL.length : null)}`, spW.length && spL.length ? 'payoff ratio ' + ((spGW / spW.length) / (spGL / spL.length)).toFixed(2) : ''],
+    ['Profit factor', spGL ? (spGW / spGL).toFixed(2) : '—', 'gross wins ÷ gross losses', spGL && spGW < spGL ? 'neg' : 'pos'], ['Expectancy / spread', sp.length ? dhFmtRs(sum(sp.map(x => ({ pnl_rs: x.net })))/ sp.length) : '—', 'short + hedge', sp.length ? cls(sum(sp.map(x => ({ pnl_rs: x.net })))) : ''],
+    ['Net, paired spreads', dhFmtRs(sp.reduce((t, x) => t + x.net, 0)), `short ${dhFmtRs(sp.reduce((t, x) => t + x.short, 0))} · hedge ${dhFmtRs(sp.reduce((t, x) => t + x.hedge, 0))}`, cls(sp.reduce((t, x) => t + x.net, 0))]];
+  const spRows = sp.slice().sort((a, b) => a.net - b.net).map(x => `<tr><td>${dhEsc(x.sym)}</td><td>${x.type === 'CE' ? 'CS' : 'BPS'} ${x.shorts.join('/')} · hedge ${x.hedges.join('/')}</td><td>${dhFmtDate(x.date)}</td><td>${dhEsc(x.reason || '')}</td><td class="n ${cls(x.short)}">${dhFmtRs(x.short)}</td><td class="n ${cls(x.hedge)}">${dhFmtRs(x.hedge)}</td><td class="n ${cls(x.net)}"><b>${dhFmtRs(x.net)}</b></td></tr>`).join('');
+  const spreadHtml = `<div class="d2-title" style="font-size:14px;margin:22px 0 8px">Per-spread P&amp;L (short + hedge legs paired)</div>`
+    + (sp.length ? '<div class="d2-kpis a2-kpis" style="margin:0 0 12px">' + spKp.map(([l, v, d, c]) => `<div class="d2-kpi"><div class="d2-label">${l}</div><div class="d2-value ${c || ''}">${v}</div><div class="d2-note">${d || ''}</div></div>`).join('') + '</div>'
+      + `<div class="d2-note" style="margin-bottom:8px">Sample: ${sp.length} paired spreads — <b style="color:${spTier[1]}">${spTier[0]}</b>. Paired by stock, expiry and option type with the short and hedge legs closed within 3 days of each other (a stock traded twice in the same expiry could be merged).</div>`
+      + `<table class="p2-table"><thead><tr><th>Stock</th><th>Spread</th><th>Closed</th><th>Short exit</th><th class="n">Short P&amp;L</th><th class="n">Hedge P&amp;L</th><th class="n">Net</th></tr></thead><tbody>${spRows}</tbody></table>`
+      : '<div class="d2-note">No spread has both legs closed yet.</div>')
+    + `<div class="d2-note" style="margin-top:10px">Not paired: <b>${pr.shortOnly.length}</b> short legs closed with the hedge still open or closed earlier (${dhFmtRs(sum(pr.shortOnly))}) · <b>${pr.hedgeOnly.length}</b> hedge legs closed alone (${dhFmtRs(sum(pr.hedgeOnly))})${pr.other.length ? ' · ' + pr.other.length + ' intraday / unparsed (' + dhFmtRs(sum(pr.other)) + ')' : ''}. These sit in the leg tables above and in the net.</div>`;
   body.innerHTML = kpis
     + `<div class="d2-note" style="margin-bottom:8px">Sample: ${n} closed short trades — <b style="color:${tier[1]}">${tier[0]}</b> (under 10 anecdote, 10-29 weak, 30+ moderate). Legs are judged one by one: a spread's hedge leg is counted under hedge, not as a trade. Exit reasons are the engine's inference from the positions pull.</div>`
     + '<div style="display:flex;flex-wrap:wrap;gap:18px">'
@@ -12001,7 +12033,7 @@ function p2OptDraw(j) {
     + tbl('Implied-vol percentile', 'IVP at close', grp(sh, ivb, ['IVP 80+', 'IVP 50-79', 'IVP under 50', 'IVP n/a']))
     + `<div style="flex:1 1 300px;min-width:280px"><div class="d2-title" style="font-size:13px;margin:6px 0">By day (all legs)</div><table class="p2-table"><thead><tr><th>Day</th><th class="n">P&amp;L</th><th class="n">Running</th></tr></thead><tbody>${dayRows}</tbody></table></div>`
     + `<div style="flex:1 1 420px;min-width:280px"><div class="d2-title" style="font-size:13px;margin:6px 0">Worst 5 short trades</div><table class="p2-table"><thead><tr><th>Contract</th><th>Closed</th><th>Reason</th><th class="n">P&amp;L</th></tr></thead><tbody>${worst}</tbody></table></div>`
-    + '</div>';
+    + '</div>' + spreadHtml;
 }
 // ── Equity projection panel (user, 2026-11-26): this workspace's own data/projection.json (compute_projection.py, run by the refresh). Information only.
 WS.proj = WS.proj || {}; WS.projScen = WS.projScen || 'since_2022';
