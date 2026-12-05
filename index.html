@@ -1248,6 +1248,11 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk { font-weight:700; }
     </section>
   </div>
 
+  <section class="d2-panel" id="p2-opt-panel" style="display:none">
+    <div class="d2-panel-head"><div><div class="d2-title" id="p2-opt-title">Options performance</div></div></div>
+    <div class="p2-body" id="p2-opt-body"></div>
+  </section>
+
   <section class="d2-panel" id="p2-proj-panel" style="display:none">
     <div class="d2-panel-head">
       <div><div class="d2-title">Equity projection · next 12 months</div><div class="d2-hint" id="p2-proj-hint">Total P&amp;L (realised + unrealised) from today's book and sizing, simulated from the backtest trades</div></div>
@@ -8862,7 +8867,7 @@ const WS_KEY = 'tj_workspace';
 const WORKSPACES = {
   dhan:    { id: 'dhan',    label: 'ND',      strategy: 'dh252', source: 'MCP snapshot',  status: 'live',
              snapshotUrl: 'dhan-live/dhan_live_signals.json', insightsUrl: 'dhan-live/insights.json', banUrl: 'dhan-live/data/fno_ban.json',
-             ordersUrl: 'dhan-live/data/orders_snapshot.json', projectionUrl: 'dhan-live/data/projection.json', niftyUrl: 'dhan-live/data/nifty_trend.json', crosscheckUrl: 'dhan-live/data/signal_crosscheck.json', guardUrl: 'dhan-live/data/guardrails.json',
+             ordersUrl: 'dhan-live/data/orders_snapshot.json', projectionUrl: 'dhan-live/data/projection.json', optLedgerUrl: 'dhan-live/data/option_ledger.json', niftyUrl: 'dhan-live/data/nifty_trend.json', crosscheckUrl: 'dhan-live/data/signal_crosscheck.json', guardUrl: 'dhan-live/data/guardrails.json',
              copy: { refreshCmd: '/refresh-dhan', hasCC: true, strat: 'dh252', liveTitle: 'ND Live · dh252',
                      liveSub: "Live ND positions vs. backtester's daily Supertrend / 52-week-high signals", logoA: 'dh', logoB: '252', logoSub: '52-week-high swing',
                      entryShort: '52-week high, trend green', addShort: 'Down 6%+, trend green',
@@ -8878,7 +8883,7 @@ const WORKSPACES = {
              pages: { live: true, covcall: true, dashboard: 'v2', performance: 'v2', analysis: 'v2' } },   // 'v2' = contract-driven page-dashboard2
   zerodha: { id: 'zerodha', label: 'AZ',      strategy: 'F&O Supertrend', source: 'MCP snapshot', status: 'live',
              snapshotUrl: 'zerodha-live/zerodha_live_signals.json', insightsUrl: 'zerodha-live/insights.json', banUrl: 'zerodha-live/data/fno_ban.json',
-             ordersUrl: 'zerodha-live/data/orders_snapshot.json', projectionUrl: 'zerodha-live/data/projection.json', niftyUrl: 'zerodha-live/data/nifty_trend.json', crosscheckUrl: 'zerodha-live/data/signal_crosscheck.json', guardUrl: 'zerodha-live/data/guardrails.json',
+             ordersUrl: 'zerodha-live/data/orders_snapshot.json', projectionUrl: 'zerodha-live/data/projection.json', optLedgerUrl: 'zerodha-live/data/option_ledger.json', niftyUrl: 'zerodha-live/data/nifty_trend.json', crosscheckUrl: 'zerodha-live/data/signal_crosscheck.json', guardUrl: 'zerodha-live/data/guardrails.json',
              ccUrl: 'zerodha-live/covered_call_signals.json',
              cfg: { staleDays: 3, addTriggerPct: -6, addCooldownDays: 7, addFraction: 0.1,
                     bt: { label: '10-yr backtest · Rs30L start · Rs20k + Rs5k ladder · flip-today entry · 6% on idle cash', cagr: 20.21, maxDd: -21.32, winRate: 41.2, pf: 1.75, avgWin: 21.0, avgLoss: -6.8, holdWin: 106, holdLoss: 36, maxPos: 136, trades: 3656 } },
@@ -11875,6 +11880,7 @@ function p2Render(d) {
 
   document.getElementById('p2-chart').innerHTML = d2CurveSvg(d, 'p2');
   p2Projection(d);
+  p2OptPerf();
 
   // Monthly returns
   const ms = p2MonthSums(ser), keys = Object.keys(ms).sort();
@@ -11950,6 +11956,53 @@ function p2Render(d) {
 }
 
 
+// ── Options performance (user, 2026-12-05: 'how can I track my option trading performance', 'let's start from Dec 1'): this workspace's own data/option_ledger.json
+// (closed option contracts with P&L and exit reason, built by compute_insights_facts.py). Stats are on SHORT legs (the trade decisions); hedge legs and intraday rows
+// are shown separately and inside the net. Information only.
+const OPT_PERF_FROM = '2026-12-01';
+WS.optLedger = WS.optLedger || {};
+function p2OptPerf() {
+  const id = WS.id, panel = document.getElementById('p2-opt-panel'); if (!panel) return;
+  const url = (WORKSPACES[id] || {}).optLedgerUrl;
+  if (!url) { panel.style.display = 'none'; return; }
+  const draw = j => { if (id === WS.id) p2OptDraw(j); };
+  if (WS.optLedger[id]) { draw(WS.optLedger[id]); return; }
+  fetch(url + '?t=' + Date.now()).then(r => r.ok ? r.json() : Promise.reject()).then(j => { WS.optLedger[id] = j; draw(j); }).catch(() => { if (id === WS.id) panel.style.display = 'none'; });
+}
+function p2OptDraw(j) {
+  const panel = document.getElementById('p2-opt-panel'), body = document.getElementById('p2-opt-body'); if (!panel || !body) return;
+  const all = ((j && j.entries) || []).filter(e => e.date >= OPT_PERF_FROM);
+  panel.style.display = '';
+  document.getElementById('p2-opt-title').textContent = WORKSPACES[WS.id].label + ' options performance · closed trades since ' + dhFmtDate(OPT_PERF_FROM);
+  const sh = all.filter(e => e.side === 'short'), hedge = all.filter(e => e.side === 'long'), intra = all.filter(e => e.side === 'intraday');
+  const sum = a => a.reduce((t, e) => t + (e.pnl_rs || 0), 0), cls = v => v >= 0 ? 'pos' : 'neg';
+  if (!all.length) { body.innerHTML = '<div class="d2-note">No closed option trades yet since ' + dhFmtDate(OPT_PERF_FROM) + '.</div>'; return; }
+  const win = sh.filter(e => e.pnl_rs > 0), loss = sh.filter(e => e.pnl_rs < 0);
+  const gw = sum(win), gl = -sum(loss), n = sh.length;
+  const pf = gl ? (gw / gl) : null, avgW = win.length ? gw / win.length : null, avgL = loss.length ? -gl / loss.length : null, exp = n ? sum(sh) / n : null;
+  const tier = n < 10 ? ['anecdote', 'var(--red, #ef4444)'] : n < 30 ? ['weak evidence', 'var(--amber)'] : ['moderate evidence', 'var(--green, #22c55e)'];
+  const kp = [['Closed short trades', n, `${win.length} won · ${loss.length} lost`], ['Win rate', n ? Math.round(win.length / n * 100) + '%' : '—', 'short legs'],
+    ['Avg win / avg loss', `${dhFmtRs(avgW)} / ${dhFmtRs(avgL)}`, avgW && avgL ? 'payoff ratio ' + (avgW / Math.abs(avgL)).toFixed(2) : ''], ['Profit factor', pf == null ? '—' : pf.toFixed(2), 'gross wins ÷ gross losses', pf != null && pf < 1 ? 'neg' : 'pos'],
+    ['Expectancy / trade', dhFmtRs(exp), 'short legs', exp != null ? cls(exp) : ''], ['Net P&L, all legs', dhFmtRs(sum(all)), `short ${dhFmtRs(sum(sh))} · hedge ${dhFmtRs(sum(hedge))}${intra.length ? ' · intraday ' + dhFmtRs(sum(intra)) : ''}`, cls(sum(all))]];
+  const kpis = '<div class="d2-kpis a2-kpis" style="margin:0 0 12px">' + kp.map(([l, v, d, c]) => `<div class="d2-kpi"><div class="d2-label">${l}</div><div class="d2-value ${c || ''}">${v}</div><div class="d2-note">${d || ''}</div></div>`).join('') + '</div>';
+  const grp = (rows, keyf, order) => { const m = {}; rows.forEach(e => { const k = keyf(e); (m[k] = m[k] || []).push(e); });
+    return (order || Object.keys(m).sort((a, b) => m[b].length - m[a].length)).filter(k => m[k]).map(k => { const a = m[k], w = a.filter(e => e.pnl_rs > 0).length;
+      return `<tr><td>${dhEsc(k)}</td><td class="n">${a.length}</td><td class="n">${Math.round(w / a.length * 100)}%</td><td class="n ${cls(sum(a))}">${dhFmtRs(sum(a))}</td><td class="n ${cls(sum(a) / a.length)}">${dhFmtRs(sum(a) / a.length)}</td></tr>`; }).join(''); };
+  const tbl = (title, first, rows) => `<div style="flex:1 1 300px;min-width:280px"><div class="d2-title" style="font-size:13px;margin:6px 0">${title}</div><table class="p2-table"><thead><tr><th>${first}</th><th class="n">Trades</th><th class="n">Win</th><th class="n">P&amp;L</th><th class="n">Avg</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const ivb = e => e.ivp == null ? 'IVP n/a' : e.ivp >= 80 ? 'IVP 80+' : e.ivp >= 50 ? 'IVP 50-79' : 'IVP under 50';
+  const days = {}; all.forEach(e => { days[e.date] = (days[e.date] || 0) + (e.pnl_rs || 0); });
+  let run = 0; const dayRows = Object.keys(days).sort().map(d => { run += days[d]; return `<tr><td>${dhFmtDate(d)}</td><td class="n ${cls(days[d])}">${dhFmtRs(days[d])}</td><td class="n ${cls(run)}">${dhFmtRs(run)}</td></tr>`; }).join('');
+  const worst = sh.slice().sort((a, b) => a.pnl_rs - b.pnl_rs).slice(0, 5).map(e => `<tr><td>${dhEsc(e.contract)}</td><td>${dhFmtDate(e.date)}</td><td>${dhEsc(e.reason || '')}</td><td class="n neg">${dhFmtRs(e.pnl_rs)}</td></tr>`).join('');
+  body.innerHTML = kpis
+    + `<div class="d2-note" style="margin-bottom:8px">Sample: ${n} closed short trades — <b style="color:${tier[1]}">${tier[0]}</b> (under 10 anecdote, 10-29 weak, 30+ moderate). Legs are judged one by one: a spread's hedge leg is counted under hedge, not as a trade. Exit reasons are the engine's inference from the positions pull.</div>`
+    + '<div style="display:flex;flex-wrap:wrap;gap:18px">'
+    + tbl('Exit reason (short legs)', 'Reason', grp(sh, e => e.reason || 'unclear'))
+    + tbl('Calls vs puts', 'Short leg', grp(sh, e => e.type === 'CE' ? 'Call (CS)' : 'Put (BPS)'))
+    + tbl('Implied-vol percentile', 'IVP at close', grp(sh, ivb, ['IVP 80+', 'IVP 50-79', 'IVP under 50', 'IVP n/a']))
+    + `<div style="flex:1 1 300px;min-width:280px"><div class="d2-title" style="font-size:13px;margin:6px 0">By day (all legs)</div><table class="p2-table"><thead><tr><th>Day</th><th class="n">P&amp;L</th><th class="n">Running</th></tr></thead><tbody>${dayRows}</tbody></table></div>`
+    + `<div style="flex:1 1 420px;min-width:280px"><div class="d2-title" style="font-size:13px;margin:6px 0">Worst 5 short trades</div><table class="p2-table"><thead><tr><th>Contract</th><th>Closed</th><th>Reason</th><th class="n">P&amp;L</th></tr></thead><tbody>${worst}</tbody></table></div>`
+    + '</div>';
+}
 // ── Equity projection panel (user, 2026-11-26): this workspace's own data/projection.json (compute_projection.py, run by the refresh). Information only.
 WS.proj = WS.proj || {}; WS.projScen = WS.projScen || 'since_2022';
 function p2Projection(d) {
