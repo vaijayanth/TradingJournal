@@ -1071,6 +1071,7 @@ tr.cc-det td { background:var(--surface2); white-space:normal !important; paddin
 .dhm-tab.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600; }
 #cc-otabs .dhm-tab.dhm-zero:not(.active) { opacity:.55; }
 #cc-otabs .dhm-sep { flex:0 0 1px; background:var(--border); margin:4px 8px; }
+@media (max-width:640px) { table.cc-fixed { min-width:800px; } table.cc-fixed th:first-child, table.cc-fixed td:first-child { position:sticky; left:0; z-index:2; background:var(--surface, var(--bg)); box-shadow:1px 0 0 var(--border); width:104px; min-width:104px; max-width:104px; overflow:hidden; text-overflow:ellipsis; } }
 @media (max-width:700px) { #cc-otabs { -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent); } #cc-otabs .dhm-tab { min-height:40px; } }
 .dhm-tab .dhm-count { font-family:var(--font-mono); font-size:11px; margin-left:6px; opacity:.75; }
 .dhm-toolbar { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
@@ -9800,6 +9801,7 @@ function dhGuardGo(id) {
 function dhGuardHtml(g, d, alerts) {
   // ONE status bar for the Dashboard: stale-data alerts + guardrail summary + refresh command; the guardrail table opens on click
   alerts = alerts || [];
+  g = null;   // guardrail box hidden everywhere (user, 2026-12-05: 'i am not using this'); the guardrail engine and the order gate still run
   const f = (g && g.findings) || [];
   const bl = f.filter(x => x.level === 'BLOCK'), wa = f.filter(x => x.level === 'WARN');
   const stale = !!(g && d && d.meta && g.market_data_date && d.meta.marketDate && g.market_data_date !== d.meta.marketDate);
@@ -9846,7 +9848,7 @@ function dhRenderStale(d) {
   const paint = ex => {
     const a = dhStaleAlerts(d, ex);
     // full detail only on the Dashboard; every other tab gets one crisp chip row that jumps to the Dashboard
-    const g = ex && ex.guard && ex.guard.findings || [], nb = g.filter(x => x.level === 'BLOCK').length, nw = g.filter(x => x.level === 'WARN').length;
+    const g = [], nb = g.filter(x => x.level === 'BLOCK').length, nw = g.filter(x => x.level === 'WARN').length;
     const chips = [];
     if (a.length) chips.push(`<span class="dh-chip ${a.some(x => x.sev === 'high') ? 'high' : ''}" title="${dhEsc(a.map(x => x.title + ': ' + x.text).join(' | '))}">⚠ STALE</span>`);
     if (nb) chips.push(`<span class="dh-chip high">⛔ ${nb} BLOCKED</span>`);
@@ -11042,7 +11044,7 @@ function ccActionsBox(d, pfx, tierRows, showEntry) {
   const R = d.rules || {};
   const tierIntro = 'Supertrend only, no RSI: green = BPS (bull put spread), red = sell call. Tier = when the current colour began: 1 today, 2 within a week, 3 within 30 days, 4 within 90 days, 5 older. Stocks with open option legs are not listed. The Issue column warns of results / ex-dividend dates and, in bold red, the NSE F&amp;O ban (no new position in a banned stock): <b>✕ Do not open</b> = inside the ' + (R.event_close_days ?? 15) + '-day close window now, <b>⚠ Close by</b> = the window opens before the expiry. Click a tier row for details. ' + (WS.id === 'zerodha' ? 'Place with /zerodha-option-order' : 'Place with /dhan-superorder (Part 3)') + ' (strikes and premiums come from live quotes there).';
   const meta = {
-    exit: { title: 'Exit', hint: 'Confirmed exit signals only, most urgent first: a short with no hedge and HA against it (also in the Hedge tab; it leaves here once you hedge), F&O ban, results / ex-dividend within 7 days, 3× stop on a naked short, through the hedge, beyond the strike, expiry risk, 70% profit exit. P&L is the whole position (short and hedge legs of that expiry). Watch items are in the Watch tab.', empty: 'No confirmed exit signal: nothing to close.' },
+    exit: { title: 'Exit', hint: 'Confirmed exit signals only, most urgent first: a short with no hedge and HA against it (also in the Hedge tab; it leaves here once you hedge), F&O ban, results / ex-dividend within 7 days, 3× stop on a naked short, through the hedge, beyond the strike, expiry risk, 70% profit exit. P&L is the whole position (short and hedge legs of that expiry).', empty: 'No confirmed exit signal: nothing to close.' },
     fix: { title: 'Fix', hint: 'Open positions that are not properly protected: stop or GTT problems, missing or partial hedge, leftover long legs.', empty: 'Nothing to fix: every short has its stop and hedge.' },
     entry: { title: 'Entry (Options Strategy V2)', hint: haveV2 ? (window._ccV3On ? 'Options strategy v3, signals only (no strike or size): a CLEAN Heikin-Ashi candle (red: no upper wick, green: no lower wick) that crossed the 21 EMA or flipped colour in the last 3 bars. Red below the EMA = call sale (CS), green above = bull put spread (BPS); new = that side is not open, add = it is. Provisional = today\'s candle is still forming. Open = BPS / CS already held. Events within 7 days only. Information only.' : 'Options Strategy V2, read-only. Signal = Heikin-Ashi colour: red = call sale (CS), green = bull put spread (BPS). BPS / CS = already open. Score 0-100 = flip + location at the HA level + structure. Events within 15 days only. Information only.') : tierIntro, empty: haveV2 ? 'No V2 setup today.' : 'No entry signals: no stock has flipped without already having open option legs.' },
     hedge: { title: 'Hedge and release', hint: 'v3 signals on shorts you already hold. Hedge: a short with no hedge and a clean HA candle against it (call: clean green above the 21 EMA, put: clean red below). Release: the hedge is held and a clean candle in the original direction is back, close the bought leg. Naked shorts keep their GTT; cancel it when you hedge, re-place it on release.', empty: 'No hedge or release signal.' },
