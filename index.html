@@ -10279,6 +10279,7 @@ function diHoldingsBlock(H) {
   });
   return due + kpis + tbl;
 }
+const DI_ADD_RS = 20000;   // size of one add when a signal comes (user, 2026-12-05): whole shares, at least 1; once placed it holds for that week
 function diRender(d) {
   const root = document.getElementById('di-root'); if (!root) return;
   const S = d.stocks || [], R = d.rules || {}, tier = R.position_rs || 20000;
@@ -10305,7 +10306,7 @@ function diRender(d) {
       + `<div class="d2-hint">Each stock closed at a new 52-week low: add a ₹${diNum(tier, 0)} position (at most once a week per stock). Averaging in at the bottom lifts the dividend yield.</div></div></div>`
       + `<div class="p2-scroll"><table class="p2-table a2-t"><thead><tr><th class="txt">Stock</th><th class="num">Price</th><th class="num">Buy qty</th><th class="num">Cost</th><th class="num">Yield now</th><th class="num">Yield on the new cost</th><th class="txt">Last buy</th></tr></thead><tbody>`
       + entries.map(s => `<tr><td class="txt"><b class="stk">${dhEsc(s.symbol)}</b></td><td class="num">₹${diNum(s.price)}</td><td class="num">${s.qty_to_buy}</td><td class="num">₹${diNum(s.cost_at_signal, 0)}</td><td class="num">${s.div_yield_pct != null ? s.div_yield_pct + '%' : '—'}</td><td class="num">${s.div_ttm ? diNum(s.div_ttm / s.price * 100) + '%' : '—'}</td><td class="txt">${s.last_buy ? dhFmtDate(s.last_buy) : 'none recorded'}</td></tr>`).join('')
-      + `</tbody></table></div>${cool.length ? `<div class="d2-edge-foot" style="border:0">In cooldown (bought in the last 7 days): ${cool.map(s => dhEsc(s.symbol)).join(', ')}</div>` : ''}</div>`;
+      + `</tbody></table></div>${cool.length ? `<div class="d2-edge-foot" style="border:0">In cooldown (recent recorded buy): ${cool.map(s => dhEsc(s.symbol)).join(', ')}</div>` : ''}</div>`;
   } else {
     const nearest = S.filter(s => !s.short_history_days).slice().sort((a, b) => a.pct_above_low - b.pct_above_low).slice(0, 5);
     banner = `<div class="d2-panel"><div class="d2-panel-head"><div><div class="d2-title">No entry signal today</div><div class="d2-hint">A signal needs a close at a new 52-week closing low. Nearest to one: `
@@ -10322,6 +10323,7 @@ function diRender(d) {
       { h: 'Stock', txt: true, v: s => s.symbol, c: s => `<b class="stk">${dhEsc(s.symbol)}</b>${s.yahoo_symbol && /\.BO$/.test(s.yahoo_symbol) ? ' <span title="Priced from BSE: Yahoo has no NSE price" style="color:var(--text-muted)">(BSE)</span>' : ''}` },
       { h: 'Price', num: true, v: s => s.price, c: s => '₹' + diNum(s.price) },
       { h: '52w low (above it)', num: true, v: s => s.pct_above_low, c: s => s.low_52w_close != null ? '₹' + diNum(s.low_52w_close) + (s.pct_above_low != null ? ` <span class="${s.pct_above_low <= 5 ? 'neg' : ''}" style="${s.pct_above_low <= 5 ? '' : 'color:var(--text-muted)'}">(${s.pct_above_low.toFixed(1)}%)</span>` : '') : '—' },
+      { h: 'Shares for ₹' + diL(DI_ADD_RS), num: true, v: s => s.price > 0 ? Math.max(1, Math.floor(DI_ADD_RS / s.price)) : null, c: s => { if (!(s.price > 0)) return '—'; const q = Math.max(1, Math.floor(DI_ADD_RS / s.price)); return `<span title="${q} × ₹${diNum(s.price)} = ₹${diNum(q * s.price, 0)}">${diNum(q, 0)}</span>`; } },
       { h: '% below high', num: true, v: s => s.pct_below_high, c: s => s.pct_below_high != null ? s.pct_below_high.toFixed(1) + '%' : '—' },
       { h: 'Yield', num: true, v: s => s.div_yield_pct, c: s => s.div_yield_pct == null ? '—' : (s.div_yield_pct > 12 ? `<span class="neg" title="Unusually high: check for a one-off or special dividend">${s.div_yield_pct}% ⚠</span>` : s.div_yield_pct + '%') },
       { h: 'Dividend / yr', num: true, v: s => s.div_ttm, c: s => s.div_ttm ? '₹' + diNum(s.div_ttm) + (s.div_count_12m ? ` <span style="color:var(--text-muted)">(${s.div_count_12m}×)</span>` : '') : '—' },
@@ -10345,7 +10347,7 @@ function diRender(d) {
   if ((sm.short_history || []).length) notes.push(`${sm.short_history.join(', ')}: too little price history on Yahoo, so no 52-week low or signal`);
   if (S.some(s => /\.BO$/.test(s.yahoo_symbol || ''))) notes.push(`${S.filter(s => /\.BO$/.test(s.yahoo_symbol || '')).map(s => s.symbol).join(', ')}: priced from BSE (no NSE price on Yahoo)`);
   if ((d.failed || []).length) notes.push('no data: ' + d.failed.join(', '));
-  const foot = `<div class="d2-edge-foot" style="border:0">Signal rule: today's close is the lowest close of the last ${R.window_sessions || 252} sessions (unadjusted prices), at most one ₹${diNum(tier, 0)} buy per stock per ${R.cooldown_days || 7} days. Source: Yahoo Finance (daily bars and dividend history)${notes.length ? ' · ' + dhEsc(notes.join(' · ')) : ''}. Holdings and tradebook uploads are not connected yet, so positions and the weekly cooldown are not tracked automatically.</div>`;
+  const foot = `<div class="d2-edge-foot" style="border:0">Signal rule: today's close is the lowest close of the last ${R.window_sessions || 252} sessions (unadjusted prices), one ₹${diNum(tier, 0)} add per stock per weekend refresh (trades are placed on weekends, from the latest snapshot). Source: Yahoo Finance (daily bars and dividend history)${notes.length ? ' · ' + dhEsc(notes.join(' · ')) : ''}. Holdings and tradebook uploads are not connected yet, so positions and the weekly cooldown are not tracked automatically.</div>`;
   root.innerHTML = '<div id="di-chart-alert"></div>' + diHoldingsBlock(window._diH) + (entries.length ? banner : '');   // Dashboard: holdings and dividends, plus the green entry banner when there is a signal
   const uroot = document.getElementById('di-uni-root');
   if (uroot) uroot.innerHTML = (entries.length ? '' : banner) + kpis + tbl + cal + foot;   // Universe tab

@@ -32,6 +32,8 @@ def main():
         out.append(f"  total about Rs{total:,.0f}. Run /refresh-icici first if the data is not today's. The user buys in ICICIdirect; then record the date in data/di_trades.json last_buy.")
     if cool:
         out.append("  in cooldown (bought in the last 7 days, no new buy): " + ", ".join(s["symbol"] for s in cool))
+    if entries and datetime.now(IST).weekday() < 5:
+        out.append("  NOTE: today is a weekday. DI trades are placed on weekends only: treat this as a heads-up and use the weekend /refresh-icici for the weekly signal.")
     if entries and age is not None and age > 4:
         out.append(f"  NOTE: the DI data is {age} days old, so confirm with /refresh-icici before buying.")
     if out:
