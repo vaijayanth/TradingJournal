@@ -78,6 +78,14 @@ def alerts(now):
     need = today if (today.weekday() < 5 and mins >= 17 * 60) else prev_weekday(today)
     if not cao or not cao.get("as_of") or date.fromisoformat(cao["as_of"]) < need:
         out.append(f"the Heikin-Ashi hover-chart data is {'from ' + cao['as_of'] if cao and cao.get('as_of') else 'not built yet'} but should hold {need}'s close (due by 5 pm IST): run /refresh-zerodha after 15:45 IST")
+    uni = load("data/fno_universe.json")
+    if uni:
+        mon = today.strftime("%Y-%m")
+        ch = uni.get("changes") or {}
+        if uni.get("month") and uni["month"] < mon:
+            out.append(f"the NSE F&O stock list has not been checked for {mon} yet (stored list is {uni['month']}): run /refresh-zerodha to check for added / removed stocks")
+        elif (ch.get("added") or ch.get("removed")) and ch.get("checked_at") and (today - date.fromisoformat(ch["checked_at"][:10])).days <= 7:
+            out.append(f"NSE CHANGED THE F&O STOCK LIST ({ch['checked_at'][:10]}): ADDED {ch.get('added') or 'none'}, REMOVED {ch.get('removed') or 'none'} - say this in BOLD in the first reply and check any open positions in removed stocks")
     return out
 
 

@@ -9623,15 +9623,15 @@ const d2ReentryRule = () => WS.id === 'zerodha' ? 're-enter only when the Supert
 // Order status + cross-check, read from the committed snapshots (a browser cannot call the Dhan MCP)
 function dhCopy() { return (WORKSPACES[WS.id] || {}).copy || {}; }
 function dhExtras(force) {
-  const wsCfg = WORKSPACES[WS.id] || {}, DH_ORD_URL = wsCfg.ordersUrl, DH_XC_URL = wsCfg.crosscheckUrl, DH_GD_URL = wsCfg.guardUrl, DH_CH_URL = ccUrlFor(WS.id).replace('covered_call_signals.json', 'data/ha_chart_asof.json');
+  const wsCfg = WORKSPACES[WS.id] || {}, DH_ORD_URL = wsCfg.ordersUrl, DH_XC_URL = wsCfg.crosscheckUrl, DH_GD_URL = wsCfg.guardUrl, DH_CH_URL = ccUrlFor(WS.id).replace('covered_call_signals.json', 'data/ha_chart_asof.json'), DH_UN_URL = WS.id === 'zerodha' ? ccUrlFor(WS.id).replace('covered_call_signals.json', 'data/fno_universe.json') : null;
   window._dhXs = window._dhXs || {};
   if (!force && window._dhXs[WS.id]) return window._dhXs[WS.id];
   const get = u => u ? fetch(u + '?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
-  window._dhXs[WS.id] = Promise.all([get(DH_ORD_URL), get(DH_XC_URL), get(DH_GD_URL), get(DH_CH_URL)]).then(([o, x, gd, ch]) => {
+  window._dhXs[WS.id] = Promise.all([get(DH_ORD_URL), get(DH_XC_URL), get(DH_GD_URL), get(DH_CH_URL), get(DH_UN_URL)]).then(([o, x, gd, ch, un]) => {
     const orders = (o && o.orders) || [], amo = {}, blocked = {};
     orders.filter(r => r.status === 'PENDING' && r.amo !== false).forEach(r => { const k = r.symbol + '|' + r.side; amo[k] = (amo[k] || 0) + (r.qty || 0); });
     ((x && x.results) || []).filter(r => !r.ok).forEach(r => { blocked[r.symbol] = (r.reasons || []).join('; '); });
-    return { orders, amo, blocked, fetchedAt: o && o.fetched_at, hasOrders: !!o, guard: gd, chartAsOf: ch && ch.as_of, hasChartMeta: !!DH_CH_URL };
+    return { orders, amo, blocked, fetchedAt: o && o.fetched_at, hasOrders: !!o, guard: gd, chartAsOf: ch && ch.as_of, hasChartMeta: !!DH_CH_URL, fnoUni: un };
   });
   return window._dhXs[WS.id];
 }
@@ -9741,7 +9741,12 @@ function dhStaleAlerts(d, ex) {
   const fmt = iso => dhFmtDate(iso);
   if (md && md < exp) out.push({ sev: 'warn', title: 'Signals are out of date', text: `The data is from ${fmt(md)}, but the market has closed since (${fmt(exp)}).` });
   { const f = wsFresh(d.meta); if (f.stale) out.push({ sev: 'warn', title: 'Refresh overdue: the market is open', text: f.text + '. Prices, positions and strike alerts may be out of date.' }); }
-  if (ex && ex.hasChartMeta) { const ca = ccChartAlert(ex.chartAsOf); if (ca) out.push(ca); }   // ex is null until the extra files have loaded
+  if (ex && ex.hasChartMeta) { const ca = ccChartAlert(ex.chartAsOf); if (ca) out.push(ca); }
+  // AZ: NSE's monthly F&O stock list (user, 2026-12-05: 'on every 1st of the month and highlight very boldly'): changes found on the month's first refresh stay in bold for 7 days; after the 1st with no check yet, a reminder
+  if (ex && ex.fnoUni) { const u = ex.fnoUni, ch = u.changes, mon = now.iso.slice(0, 7);
+    if (u.month && u.month < mon) out.push({ sev: 'warn', title: `F&O stock list not checked for ${mon} yet`, text: `NSE publishes the new list on the 1st. Run the refresh to check for added or removed stocks (stored list is from ${u.month}).` });
+    else if (ch && ((ch.added || []).length || (ch.removed || []).length) && ch.checked_at && (Date.parse(now.iso) - Date.parse(String(ch.checked_at).slice(0, 10))) / 86400000 <= 7)
+      out.push({ sev: 'high', title: '🔔 NSE CHANGED THE F&O STOCK LIST', text: `${(ch.added || []).length ? 'ADDED: ' + ch.added.join(', ') : ''}${(ch.added || []).length && (ch.removed || []).length ? '  ·  ' : ''}${(ch.removed || []).length ? 'REMOVED: ' + ch.removed.join(', ') : ''} (checked ${dhFmtDate(String(ch.checked_at).slice(0, 10))}). Removed stocks drop out of the AZ signals and option tabs; check any open positions in them.`, big: true }); }   // ex is null until the extra files have loaded
   const hf = d.meta.fetchedAt ? String(d.meta.fetchedAt).slice(0, 10) : null;
   if (hf && hf < exp) out.push({ sev: 'warn', title: 'Holdings not pulled since ' + fmt(hf), text: 'Quantities, average costs and P&L may be wrong.' });
   // Orders that should have executed at a session open since they were placed, with no refresh after that open
@@ -9831,7 +9836,7 @@ function dhGuardHtml(g, d, alerts) {
   const high = bl.length || stale || alerts.some(x => x.sev === 'high');
   const guardTxt = (stale ? 'Check older than signals · ' : '') + (g && g.global_block ? 'ALL ORDERS BLOCKED · ' : '')
     + (bl.length || wa.length ? `Guardrails: ${bl.length} blocked · ${wa.length} to check` : (g ? 'Guardrails: all clear' : ''));
-  const parts = alerts.map(x => `<span><b>⚠ ${dhEsc(x.title)}</b> <span style="color:var(--text-secondary)">${dhEsc(x.text)}</span></span>`).join('')
+  const parts = alerts.map(x => x.big ? `<span style="flex:1 1 100%;font-size:16px;font-weight:800;color:var(--red, #ef4444)">${dhEsc(x.title)}: ${dhEsc(x.text.split(' (checked')[0])}<span style="display:block;font-size:12.5px;font-weight:500;color:var(--text-secondary)">${dhEsc('(checked' + x.text.split(' (checked')[1])}</span></span>` : `<span><b>⚠ ${dhEsc(x.title)}</b> <span style="color:var(--text-secondary)">${dhEsc(x.text)}</span></span>`).join('')
     + (guardTxt ? `<b>${dhEsc(guardTxt)}${all.length ? ' ▾' : ''}</b>` : '');
   const copy = alerts.length ? `<span style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);white-space:nowrap">run <code>${dhEsc(cmd)}</code> <button style="background:var(--surface2);color:var(--text-primary,inherit);border:1px solid var(--border);border-radius:6px;padding:2px 9px;font-size:11px;cursor:pointer" onclick="event.preventDefault();event.stopPropagation();navigator.clipboard&&navigator.clipboard.writeText('${cmd}');this.textContent='Copied'">Copy</button></span>` : '';
   const sumStyle = 'cursor:' + (all.length ? 'pointer' : 'default') + ';display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12.5px;list-style:none';
@@ -10455,7 +10460,7 @@ function ccTbl(id, def) {
     + (def.filters2 ? `<select onchange="ccTblSet('${id}','f2',this.value)" title="Filter on the Supertrend / HA colour and flips, open BPS / CS">${def.filters2.map(([v, l]) => `<option value="${v}"${v === st.f2 ? ' selected' : ''}>${l}</option>`).join('')}</select>` : '');
   // small tables without filters (10 rows or fewer) need no search / export / row-count line; header click still sorts
   const small = def.rows.length <= 10 && !def.filters && !def.filters2;
-  return `<div class="d2-panel"><div class="d2-panel-head"><div><div class="d2-title">${def.title}</div>${def.hint ? `<div class="d2-hint">${def.hint}</div>` : ''}</div>`
+  return `<div class="d2-panel"><div class="d2-panel-head"><div><div class="d2-title">${def.title}</div></div>`
     + (small ? '' : `<div class="dhm-controls"><input type="search" placeholder="Search stock…" value="${ccTblEsc(st.q)}" oninput="ccTblSet('${id}','q',this.value)">${filt}`
     + `<button onclick="ccTblExport('${id}')">Export ↓</button></div>`) + `</div>`
     + `<div class="p2-scroll"><table class="p2-table a2-t${def.fixed ? ' cc-fixed' : ''}"><thead id="cc-th-${id}"></thead><tbody id="cc-tb-${id}"></tbody></table></div>`

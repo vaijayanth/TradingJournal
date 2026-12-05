@@ -24,6 +24,7 @@ INDEX_UNDERLYINGS = {"NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY", "NIFTYNXT50
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true", help="re-download even if this month's list already exists")
+    ap.add_argument("--csv", help="read NSE's lot file from this local path instead of downloading (tests)")
     args = ap.parse_args()
     now = datetime.now(timezone.utc)
     month = now.strftime("%Y-%m")
@@ -33,8 +34,11 @@ def main():
             print(f"F&O universe for {month} already stored ({len(cur['symbols'])} stocks) - nothing to do")
             return 0
     try:
-        req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
-        text = urllib.request.urlopen(req, timeout=30).read().decode("utf-8-sig")
+        if args.csv:
+            text = Path(args.csv).read_text(encoding="utf-8-sig")
+        else:
+            req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
+            text = urllib.request.urlopen(req, timeout=30).read().decode("utf-8-sig")
     except Exception as e:  # noqa: BLE001
         print("WARNING: could not download the NSE F&O list (" + str(e) + ") - keeping the existing file")
         return 0
@@ -47,9 +51,18 @@ def main():
         print("WARNING: could not find the stock section of the NSE file - keeping the existing universe")
         return 0
     syms = sorted({r[1].strip() for r in rows[start + 1:] if len(r) > 2 and r[1].strip() and r[1].strip().upper() not in INDEX_UNDERLYINGS})
-    old = set(json.loads(OUT.read_text()).get("symbols", [])) if OUT.exists() else set()
-    OUT.write_text(json.dumps({"month": month, "fetched_at": now.isoformat(), "source": URL, "count": len(syms), "symbols": syms}, indent=1))
-    print(f"F&O universe {month}: {len(syms)} stocks written" + (f"; added {sorted(set(syms) - old)} removed {sorted(old - set(syms))}" if old else ""))
+    prev = json.loads(OUT.read_text()) if OUT.exists() else {}
+    old = set(prev.get("symbols", []))
+    added, removed = sorted(set(syms) - old), sorted(old - set(syms))
+    # change record shown boldly on the AZ dashboard and by the SessionStart hook (user, 2026-12-05: checked on the first refresh of each month)
+    if prev.get("month") == month and prev.get("changes") and not added and not removed:
+        changes = prev["changes"]          # same month re-run with no new difference: keep this month's record
+    else:
+        changes = {"month": month, "since": prev.get("month"), "added": added, "removed": removed, "checked_at": now.isoformat()}
+    OUT.write_text(json.dumps({"month": month, "fetched_at": now.isoformat(), "source": URL, "count": len(syms), "symbols": syms, "changes": changes}, indent=1))
+    print(f"F&O universe {month}: {len(syms)} stocks written" + (f"; added {added} removed {removed}" if old else ""))
+    if added or removed:
+        print(f"F&O LIST CHANGED by NSE: +{len(added)} {added}  -{len(removed)} {removed}  - tell the user in the report, in bold")
     return 0
 
 
