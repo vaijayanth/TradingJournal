@@ -1105,14 +1105,14 @@ th.te-sort { cursor:pointer; user-select:none; } th.te-sort:hover { color:var(--
   .dhm-controls input { min-width:0; flex:1; }
 }
 /* ── LEGIBLE WEIGHTS (user, 2026-11-16): the heavy white bold titles and numbers were hard to read; use a plain medium weight on the redesigned pages (Stock names stay bold) ── */
-#page-dashboard2 h1, #page-performance2 h1, #page-analysis2 h1, #page-dashboard-di h1, #page-dhanlive h1, #page-covcall h1 { font-weight:500; }
+#page-dashboard2 h1, #page-performance2 h1, #page-analysis2 h1, #page-dashboard-di h1, #page-diuniverse h1, #page-dhanlive h1, #page-covcall h1 { font-weight:500; }
 .d2-title, .d2-name, .d2-act-lab b, .dhm-toolbar h3, .d2-label, .dhm-kpi-label { font-weight:500; }
 .d2-value, .d2-health-total, .d2-count, .d2-edge-m b, .d2-recent-s b, .d2-hstat b, .dhm-kpi-val, .d2-kpi b, .d2-act-st b { font-weight:500; }
 .d2-tag { font-weight:600; }
 .dh-stale b, .dh-stale summary b, .dh-chip { font-weight:500; }
-#page-dashboard2 b:not(.stk), #page-performance2 b:not(.stk), #page-analysis2 b:not(.stk), #page-dashboard-di b:not(.stk), #page-dhanlive b:not(.stk), #page-covcall b:not(.stk),
-#page-dashboard2 strong, #page-performance2 strong, #page-analysis2 strong, #page-dashboard-di strong, #page-dhanlive strong, #page-covcall strong { font-weight:500; }
-b.stk, #cc-root td b.stk, #page-dashboard-di b.stk { font-weight:700; }
+#page-dashboard2 b:not(.stk), #page-performance2 b:not(.stk), #page-analysis2 b:not(.stk), #page-dashboard-di b:not(.stk), #page-diuniverse b:not(.stk), #page-dhanlive b:not(.stk), #page-covcall b:not(.stk),
+#page-dashboard2 strong, #page-performance2 strong, #page-analysis2 strong, #page-dashboard-di strong, #page-diuniverse strong, #page-dhanlive strong, #page-covcall strong { font-weight:500; }
+b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { font-weight:700; }
 </style>
 </head>
 <body>
@@ -1159,6 +1159,7 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk { font-weight:700; }
   <nav>
     <div class="nav-tabs">
       <button class="nav-tab active" id="nav-dashboard" data-page="dashboard" onclick="showPage('dashboard', this)"><span class="nav-label-full">Dashboard</span><span class="nav-label-short">Dash</span></button>
+      <button class="nav-tab" data-page="diuniverse" style="display:none" onclick="showPage('diuniverse', this)"><span class="nav-label-full">Universe</span><span class="nav-label-short">Univ</span></button>
       <button class="nav-tab" data-page="dhanlive" onclick="showPage('dhanlive', this)"><span class="nav-label-full">Live Trading</span><span class="nav-label-short">Live</span></button>
       <button class="nav-tab" data-page="covcall" onclick="showPage('covcall', this)"><span class="nav-label-full">Options</span><span class="nav-label-short">Opt</span></button>
       <button class="nav-tab" data-page="performance" onclick="showPage('performance', this)"><span class="nav-label-full">Performance</span><span class="nav-label-short">Perf</span></button>
@@ -1316,6 +1317,22 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk { font-weight:700; }
   </div>
 
   <div id="di-root"><div class="a2-pending">Loading DI data…</div></div>
+</div>
+
+<!-- DI Universe tab (user, 2026-12-05): entry-signal status, KPIs, universe table and ex-dividend dates moved off the DI Dashboard -->
+<div id="page-diuniverse" class="page" style="display:none">
+  <div class="d2-head">
+    <div>
+      <div class="d2-eyebrow">Dividend portfolio · <span>DI</span> workspace</div>
+      <h1>Universe</h1>
+      <div class="d2-sub">Every stock in the DI universe: 52-week closing low, yield, ex-dividend dates and entry signals.</div>
+    </div>
+    <div class="d2-filters">
+      <span class="d2-chip d2-chip-soft" id="di-asof2">—</span>
+      <button class="d2-chip d2-chip-btn" onclick="wsRefresh()">↻ Refresh</button>
+    </div>
+  </div>
+  <div id="di-uni-root"><div class="a2-pending">Loading DI data…</div></div>
 </div>
 
 <div id="page-dashboard2" class="page page-alt" style="display:none">
@@ -8902,9 +8919,9 @@ const WORKSPACES = {
              snapshotUrl: 'icici-live/icici_live_signals.json', holdingsUrl: 'icici-live/data/holdings_income.json', ccUrl: 'icici-live/covered_call_signals.json', banUrl: 'icici-live/data/fno_ban.json',
              copy: { refreshCmd: '/refresh-icici' },
              alt: { dashboard: { el: 'page-dashboard-di', fn: 'diEnsure' } },   // DI has its own Dashboard (universe, dividends, entry signals)
-             pages: { dashboard: 'v2', covcall: true } },                      // no Live Trading / Performance / Analysis: a dividend-only portfolio
+             pages: { dashboard: 'v2', diuniverse: true, covcall: true } },     // no Live Trading / Performance / Analysis: a dividend-only portfolio
 };
-const WS_PAGE_ORDER = ['dashboard', 'dhanlive', 'covcall', 'performance', 'analysis', 'sheet'];
+const WS_PAGE_ORDER = ['dashboard', 'diuniverse', 'dhanlive', 'covcall', 'performance', 'analysis', 'sheet'];
 const WS = { id: 'zerodha' }; // AZ is always the workspace on launch (user, 2026-12-05); a saved choice is no longer read
 const WS_ALT = { // pages whose DOM differs per workspace version: legacy page id -> { v2 element, ensure fn }
   dashboard:   { el: 'page-dashboard2',   fn: 'd2Ensure' },
@@ -8941,11 +8958,12 @@ function wsGate(pageId) {
   page.style.display = (ok && !useAlt) ? '' : 'none';
   if (altEl) altEl.style.display = (ok && useAlt) ? 'block' : 'none';
   if (ok && useAlt && typeof window[alt.fn] === 'function') window[alt.fn]();
+  if (ok && pageId === 'diuniverse') diEnsure();
   let ph = document.getElementById('ws-empty');
   if (!ph) { ph = document.createElement('div'); ph.id = 'ws-empty'; swing.prepend(ph); }
   if (ok) { ph.style.display = 'none'; return; }
   const ws = WORKSPACES[WS.id];
-  const names = { dashboard: 'Dashboard', performance: 'Performance', analysis: 'Analysis', strategy: 'Strategy', journal: 'Journal', dhanlive: 'Live Trading', covcall: 'Options' };
+  const names = { dashboard: 'Dashboard', performance: 'Performance', analysis: 'Analysis', strategy: 'Strategy', journal: 'Journal', dhanlive: 'Live Trading', covcall: 'Options', diuniverse: 'Universe' };
   const msg = ws.status === 'pending'
     ? `${ws.label} isn't connected yet. Its data will arrive over MCP — this page lights up automatically once a snapshot exists.`
     : (WS.id === 'dhan'
@@ -8971,6 +8989,7 @@ function wsApply() {
   document.querySelectorAll('.app-header .nav-tab[data-page]').forEach(t => {
     t.classList.toggle('nav-tab-off', !wsHasPage(WS.id, t.dataset.page));
     if (t.dataset.page === 'sheet') t.style.display = wsHasPage(WS.id, 'sheet') ? '' : 'none'; // only Zerodha has the old sheet dashboard
+    if (t.dataset.page === 'diuniverse') t.style.display = wsHasPage(WS.id, 'diuniverse') ? '' : 'none'; // only DI has the Universe tab
   });
   const sig = document.getElementById('signal-run-info'); // "Signals: …" comes from the sheet feed only
   if (sig) sig.style.visibility = WS.id === 'zerodha' ? '' : 'hidden';
@@ -10264,7 +10283,9 @@ function diRender(d) {
   const root = document.getElementById('di-root'); if (!root) return;
   const S = d.stocks || [], R = d.rules || {}, tier = R.position_rs || 20000;
   const asof = document.getElementById('di-asof');
+  const asof2 = document.getElementById('di-asof2');
   if (asof) { asof.textContent = 'Market data ' + dhFmtDate(d.market_data_date) + ' · built ' + (wsFmtT(d.generated_at, true) || '') + ' IST · ' + wsAgo(d.generated_at); diFreshPaint(asof, d.market_data_date); }
+  if (asof2 && asof) { asof2.textContent = asof.textContent; diFreshPaint(asof2, d.market_data_date); }
   const entries = S.filter(s => s.signal === 'ENTRY'), cool = S.filter(s => s.signal === 'COOLDOWN');
   const near = S.filter(s => !s.short_history_days && s.pct_above_low != null && s.pct_above_low <= 10);
   const payers = S.filter(s => (s.div_ttm || 0) > 0 && s.div_yield_pct != null);
@@ -10325,7 +10346,9 @@ function diRender(d) {
   if (S.some(s => /\.BO$/.test(s.yahoo_symbol || ''))) notes.push(`${S.filter(s => /\.BO$/.test(s.yahoo_symbol || '')).map(s => s.symbol).join(', ')}: priced from BSE (no NSE price on Yahoo)`);
   if ((d.failed || []).length) notes.push('no data: ' + d.failed.join(', '));
   const foot = `<div class="d2-edge-foot" style="border:0">Signal rule: today's close is the lowest close of the last ${R.window_sessions || 252} sessions (unadjusted prices), at most one ₹${diNum(tier, 0)} buy per stock per ${R.cooldown_days || 7} days. Source: Yahoo Finance (daily bars and dividend history)${notes.length ? ' · ' + dhEsc(notes.join(' · ')) : ''}. Holdings and tradebook uploads are not connected yet, so positions and the weekly cooldown are not tracked automatically.</div>`;
-  root.innerHTML = '<div id="di-chart-alert"></div>' + diHoldingsBlock(window._diH) + banner + kpis + tbl + cal + foot;
+  root.innerHTML = '<div id="di-chart-alert"></div>' + diHoldingsBlock(window._diH) + (entries.length ? banner : '');   // Dashboard: holdings and dividends, plus the green entry banner when there is a signal
+  const uroot = document.getElementById('di-uni-root');
+  if (uroot) uroot.innerHTML = (entries.length ? '' : banner) + kpis + tbl + cal + foot;   // Universe tab
   fetch('icici-live/data/ha_chart_asof.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { const a = ccChartAlert(j && j.as_of), el = document.getElementById('di-chart-alert'); if (el && a) el.innerHTML = `<div class="dh-stale" role="alert" style="padding:8px 14px;margin-bottom:10px;font-size:12.5px"><b>⚠ ${dhEsc(a.title)}</b> <span style="color:var(--text-secondary)">${dhEsc(a.text)} Run <code>/refresh-icici</code> after the close.</span></div>`; });
   if (CC_T.di_hold) ccTblApply('di_hold');
   ccTblApply('di_uni');
