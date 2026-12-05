@@ -1142,8 +1142,8 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk { font-weight:700; }
       <span class="nav-logo-text"><span>VJ</span> TradeIQ</span>
     </div>
     <div class="ws-switch" id="ws-switch" role="group" aria-label="Broker workspace">
-      <button class="ws-btn" data-ws="dhan" onclick="wsSelect('dhan')" aria-pressed="false">ND</button>
       <button class="ws-btn" data-ws="zerodha" onclick="wsSelect('zerodha')" aria-pressed="false">AZ</button>
+      <button class="ws-btn" data-ws="dhan" onclick="wsSelect('dhan')" aria-pressed="false">ND</button>
       <button class="ws-btn" data-ws="icici" onclick="wsSelect('icici')" aria-pressed="false">DI</button>
     </div>
     <div class="nav-right">
@@ -8900,7 +8900,7 @@ const WORKSPACES = {
              pages: { dashboard: 'v2', covcall: true } },                      // no Live Trading / Performance / Analysis: a dividend-only portfolio
 };
 const WS_PAGE_ORDER = ['dashboard', 'dhanlive', 'covcall', 'performance', 'analysis', 'sheet'];
-const WS = { id: 'dhan' }; // default workspace (a saved choice in localStorage overrides it)
+const WS = { id: 'zerodha' }; // AZ is always the workspace on launch (user, 2026-12-05); a saved choice is no longer read
 const WS_ALT = { // pages whose DOM differs per workspace version: legacy page id -> { v2 element, ensure fn }
   dashboard:   { el: 'page-dashboard2',   fn: 'd2Ensure' },
   performance: { el: 'page-performance2', fn: 'p2Ensure' },
@@ -8992,9 +8992,7 @@ function wsSelect(id) {
 }
 
 function wsInit() {
-  let saved = null;
-  try { saved = localStorage.getItem(WS_KEY); } catch (e) {}
-  if (saved && WORKSPACES[saved]) WS.id = saved;
+  WS.id = 'zerodha';   // always open on AZ (user, 2026-12-05)
   // Opening on a workspace whose first page isn't Dashboard: land on a page that has data
   if (!wsHasPage(WS.id, 'dashboard')) {
     const next = WS_PAGE_ORDER.find(p => wsHasPage(WS.id, p));
