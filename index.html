@@ -11379,6 +11379,10 @@ const ccPrioCell = s => s.prio == null ? '<span style="color:var(--text-muted)">
 const ccFlipCell = s => ccFlip(s.flip_date, s.flip_trading_days) + ((s.status === 'ENTER' || s.status === 'FLIP') && s.flip_trading_days != null && s.flip_trading_days <= CC_NEW_FLIP_DAYS
   ? ' <span class="trend-pill" style="background:var(--accent-soft, var(--surface2));color:var(--accent)">NEW FLIP</span>' : '');
 const ccV2On = d => (d.stocks || []).some(x => x.v2);   // V2 mode: Supertrend-flip 'Exit' alerts are not shown (user, 2026-12-03: 'action still says ST flip')
+const ccV3On0 = d => (d.stocks || []).some(x => x.v3);
+const ccV3EntryCard = d => { const r = ccV3Rows(d).filter(e => !e.v2blocked), c = (side, kind) => r.filter(e => e.v3.side === side && (!kind || e.v3.kind === kind)).length;
+  return ['Entry signals', r.length, `${c('CS')} CS · ${c('BPS')} BPS · ${r.filter(e => e.v3.kind === 'add').length} add · clean HA candle vs 21 EMA, open-leg and event stocks left out`]; };
+const ccActNowSub = d => ccV3On0(d) ? 'Exit alerts, hedge / release signals, stop, strike, expiry, profit (see Exit / Fix / Hedge tabs)' : 'Exit, 3× premium, beyond strike, profit exit (other alerts are in the Exit / Fix / Entry tabs)';
 const ccActNow = d => (d.alerts || []).filter(a => !(a.type === 'Exit' && ccV2On(d)) && ['Exit', 'HA exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Expiry risk', 'Profit Exit', 'Level break', 'Spread 2x loss', 'Spread profit', 'Hedge signal', 'Release signal'].includes(a.type)).length;
 const ccActNowBad = d => (d.alerts || []).some(a => !(a.type === 'Exit' && ccV2On(d)) && ['Exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Expiry risk'].includes(a.type));
 const ccEventCell = s => {
@@ -11425,9 +11429,9 @@ function ccOptionsView(d) {
   const shorts = legs.filter(l => l.side === 'SHORT');
   const nearest = shorts.slice().sort((a, b) => Math.abs(a.dist_pct) - Math.abs(b.dist_pct))[0];
   const kpis = a2Metrics([
-    ['Signals', `${S.filter(s => s.desired === 'CALL').length} call · ${S.filter(s => s.desired === 'PUT_SPREAD').length} BPS`, `${S.length} stocks · red = sell call, green = BPS` + ((d.rules || {}).rsi_override === false ? '' : ` · RSI overrides: ${S.filter(s => s.rsi != null && (s.rsi > (d.rules || {}).rsi_sell_call_above || s.rsi < (d.rules || {}).rsi_sell_put_below)).length}`)],
+    ccV3On0(d) ? ccV3EntryCard(d) : ['Signals', `${S.filter(s => s.desired === 'CALL').length} call · ${S.filter(s => s.desired === 'PUT_SPREAD').length} BPS`, `${S.length} stocks · red = sell call, green = BPS` + ((d.rules || {}).rsi_override === false ? '' : ` · RSI overrides: ${S.filter(s => s.rsi != null && (s.rsi > (d.rules || {}).rsi_sell_call_above || s.rsi < (d.rules || {}).rsi_sell_put_below)).length}`)],
     ['Open option legs', legs.length, `${shorts.length} short · ${legs.length - shorts.length} hedge`],
-    ['Act now', ccActNow(d), 'Exit, 3× premium, beyond strike, profit exit (other alerts are in the Exit / Fix / Entry tabs)', ccActNowBad(d) ? 'neg' : ''],
+    ['Act now', ccActNow(d), ccActNowSub(d), ccActNowBad(d) ? 'neg' : ''],
     ['Nearest short strike', nearest ? ccSigned(nearest.dist_pct) : '—', nearest ? `${nearest.symbol} ${ccStrike(nearest.strike)}${nearest.type} · ${ccSD(nearest.expiry)}` : 'No short legs', nearest && Math.abs(nearest.dist_pct) < 5 ? 'neg' : ''],
     ['Options MTM', (mtm >= 0 ? '+' : '−') + dhFmtRs(Math.abs(mtm)), 'Unrealised on the legs', mtm >= 0 ? 'pos' : 'neg'],
   ]);
@@ -11583,9 +11587,9 @@ function ccZerodhaView(d) {
   const zNear = zLegs.filter(l => l.side === 'SHORT').sort((a, b) => Math.abs(a.dist_pct) - Math.abs(b.dist_pct))[0];
   const tierRows = ccTierRows(d), tn = k => tierRows.filter(r => r.tier === k).length;
   const kpis = a2Metrics([
-    ['Entry signals', tierRows.length, `Tier 1: ${tn(1)} · Tier 2: ${tn(2)} · Tier 3: ${tn(3)} · Tier 4: ${tn(4)} · Tier 5: ${tn(5)} · Supertrend only, open-leg stocks left out`],
+    ccV3On0(d) ? ccV3EntryCard(d) : ['Entry signals', tierRows.length, `Tier 1: ${tn(1)} · Tier 2: ${tn(2)} · Tier 3: ${tn(3)} · Tier 4: ${tn(4)} · Tier 5: ${tn(5)} · Supertrend only, open-leg stocks left out`],
     ['Open option legs', (d.positions || {}).legs || 0, 'Expiries from ' + dhFmtDate((d.positions || {}).track_from) + ' · ' + ((d.positions || {}).ignored_legs || 0) + ' earlier legs ignored'],
-    ['Act now', ccActNow(d), 'Exit, 3× premium, beyond strike, profit exit (other alerts are in the Exit / Fix / Entry tabs)', ccActNowBad(d) ? 'neg' : ''],
+    ['Act now', ccActNow(d), ccActNowSub(d), ccActNowBad(d) ? 'neg' : ''],
     ['Nearest short strike', zNear ? ccSigned(zNear.dist_pct) : '—', zNear ? `${zNear.symbol} ${ccStrike(zNear.strike)}${zNear.type} · ${ccSD(zNear.expiry)}` : 'No short legs', zNear && Math.abs(zNear.dist_pct) < 5 ? 'neg' : ''],
     ['Options MTM', (zMtm >= 0 ? '+' : '−') + dhFmtRs(Math.abs(zMtm)), 'Unrealised on the legs (broker P&L)', zMtm >= 0 ? 'pos' : 'neg'],
   ]);
