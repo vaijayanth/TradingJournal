@@ -568,6 +568,7 @@ def spread_alerts(sym, groups):
     (60% earned), EXIT when it has risen to 2x the sold price (spec: loss alert at 2x credit). The hedge leg's own cost is NOT used: a hedge is often left over from an
     earlier trade that was closed for a profit (ANGELONE, 2026-12-03), so its old cost says nothing about the new short; the hedge only caps the loss.
     Information for the user, who closes both legs by hand."""
+    return []   # Spread profit and Spread 2x loss are retired (user, 2026-12-05: 'discard'); the code below is kept for reference
     out = []
     for typ, exp, shorts, longs, sq, lq in groups:
         credit = sum(s["qty"] * (_leg_px(s, True) or 0) for s in shorts)
@@ -660,11 +661,9 @@ def leftover_hedge_alerts(sym, my_legs, today):
         longs = [l for l in ls if l["side"] == "LONG"]
         if not longs:
             continue
-        if shorts:
-            s_min, s_max = min(l["strike"] for l in shorts), max(l["strike"] for l in shorts)
-            stray = [l for l in longs if (l["strike"] >= s_max if typ == "PE" else l["strike"] <= s_min)]
-        else:
-            stray = longs
+        # v3 (user, 2026-12-05): a long of the same type and expiry beside a short is a hedge on EITHER side of it (a long call below the short call / a long put above the short put is the
+        # v3 debit hedge); only a long with no short at all is a leftover
+        stray = [] if shorts else longs
         days = (date.fromisoformat(exp) - today).days
         for l in stray:
             pnl = l.get("pnl_rs") or 0

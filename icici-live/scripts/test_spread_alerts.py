@@ -40,14 +40,14 @@ g = cc._mark_spreads(ps)
 check("put spread: the short is marked as a spread", ps[0]["spread"] is True and len(g) == 1)
 check("put spread inside its limits raises nothing", alerts([leg(100, "SHORT", 50, 10, 6), leg(90, "LONG", 50, 4, 2)]) == [])
 a = alerts([leg(100, "SHORT", 50, 10, 4), leg(90, "LONG", 50, 4, 1.8)])   # short premium 4 = 40% of 10 -> 60% earned
-check("spread profit: short premium at 40% of the sold price (60% earned) -> PROFIT", len(a) == 1 and a[0]["type"] == "Spread profit" and a[0]["level"] == "PROFIT")
+check("spread profit alert is retired (2026-12-05): nothing raised at 60% earned", a == [])
 check("spread profit: short premium 4.1 (59% earned) -> nothing", alerts([leg(100, "SHORT", 50, 10, 4.1), leg(90, "LONG", 50, 4, 1.6)]) == [])
 a = alerts([leg(100, "SHORT", 50, 10, 20), leg(90, "LONG", 50, 4, 3)])   # short premium 20 = 2x sold
-check("spread loss: short premium at 2x the sold price -> EXIT", len(a) == 1 and a[0]["type"] == "Spread 2x loss" and a[0]["level"] == "EXIT")
+check("spread 2x loss alert is retired (2026-12-05): nothing raised at 2x", a == [])
 check("spread loss: short premium 19.9 (< 2x) -> nothing", alerts([leg(100, "SHORT", 50, 10, 19.9), leg(90, "LONG", 50, 4, 3.5)]) == [])
 # ANGELONE (2026-12-03): the new short 330 sold 3.00, now 2.45; the old hedge 300 was bought at 2.35 and is now 0.80. The old hedge cost must not create a loss alert.
 check("ANGELONE: a leftover expensive hedge does not trigger a loss alert on the new short", alerts([leg(330, "SHORT", 5000, 3.0, 2.45), leg(300, "LONG", 5000, 2.35, 0.8)]) == [])
-check("a hedge that has lost money does not change a short-leg profit alert", len(alerts([leg(100, "SHORT", 50, 10, 3), leg(90, "LONG", 50, 9, 0.5)])) == 1)
+check("retired: no profit alert even at 70% earned", alerts([leg(100, "SHORT", 50, 10, 3), leg(90, "LONG", 50, 9, 0.5)]) == [])
 # call spread: sold 200 @ 8, bought 210 @ 3 -> credit 5
 cs = [leg(200, "SHORT", 40, 8, 5, "CE"), leg(210, "LONG", 40, 3, 2, "CE")]
 cc._mark_spreads(cs)
@@ -72,7 +72,6 @@ check("a naked short raises no spread alert and stays naked", alerts(naked) == [
 check("a long-only position raises nothing", alerts([leg(90, "LONG", 50, 4, 2)]) == [])
 two = [leg(100, "SHORT", 50, 10, 4), leg(90, "LONG", 50, 4, 1.8), leg(120, "SHORT", 30, 6, 6, "CE"), leg(130, "LONG", 30, 2, 2, "CE")]
 a = alerts(two)
-check("a put spread and a call spread on one stock are judged separately", len(a) == 1 and a[0]["opt_type"] == "PE")
-check("the alert names the short premium and carries the short strike", "Short premium" in a[0]["concern"] and a[0]["strike"] == 100.0)
+check("spread alerts are retired (2026-12-05): a put spread and a call spread raise nothing", a == [])
 print("\nALL SPREAD TESTS PASSED" if not fails else f"\n{len(fails)} FAILED: {fails}")
 sys.exit(1 if fails else 0)

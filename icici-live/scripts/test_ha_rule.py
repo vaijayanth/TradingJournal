@@ -71,10 +71,10 @@ def alerts(hc, legs):
 
 pe = {"side": "SHORT", "type": "PE", "strike": 140, "expiry": "2027-01-27", "qty": 100}
 a = [x for x in alerts(up + [158, 170], [ce]) if x["type"] == "HA exit"]
-check("short call + HA green above EMA = HA exit (EXIT, CE)", len(a) == 1 and a[0]["level"] == "EXIT" and a[0]["opt_type"] == "CE")
+check("HA exit is retired in v3 (2026-12-05): a short call with HA green above the EMA raises no HA exit", len(a) == 0)
 check("...and the softer 'HA green on call' prompt is not duplicated", not [x for x in alerts(up + [158, 170], [ce]) if x["type"] == "HA green on call"])
 a = [x for x in alerts(down + [150, 149], [pe]) if x["type"] == "HA exit"]
-check("short put + HA red below EMA = HA exit (EXIT, PE)", len(a) == 1 and a[0]["level"] == "EXIT" and a[0]["opt_type"] == "PE")
+check("HA exit is retired in v3: a short put with HA red below the EMA raises no HA exit", len(a) == 0)
 check("short call but HA green BELOW the EMA = no HA exit", not [x for x in alerts(down + [142], [ce]) if x["type"] == "HA exit"])
 check("short put but HA red ABOVE the EMA = no HA exit", not [x for x in alerts(up + [158], [pe]) if x["type"] == "HA exit"])
 check("no short leg = no HA exit", not [x for x in alerts(up + [158, 170], []) if x["type"] == "HA exit"])

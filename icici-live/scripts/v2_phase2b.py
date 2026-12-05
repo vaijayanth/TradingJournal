@@ -118,7 +118,7 @@ def spread_dte_alerts(stocks, today):
                 continue
             done.add((l["expiry"], l["type"]))
             dte = (datetime.strptime(l["expiry"], "%Y-%m-%d").date() - td).days
-            if dte < 0 or dte > 21:
+            if dte < 0 or dte > 7:
                 continue
             seven = dte <= 7
             out.append({"level": "WARN", "type": "Spread 7 DTE" if seven else "Spread 21 DTE", "symbol": s["symbol"], "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "qty": l["qty"],

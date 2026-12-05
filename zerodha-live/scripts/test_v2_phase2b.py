@@ -47,7 +47,7 @@ pe = [stock(spot=87, legs=[leg("PE", 80)])]
 stp = p.track(pe, None, "2026-12-05", "2026-12-05T10:00:00", None, {"AAA": 2.0})
 check("put frozen at support 90 and breaks below 89", stp["open"]["AAA26DEC80PE"]["level"] == 90 and len(p.level_break_alerts(pe, stp)) == 1)
 d = p.spread_dte_alerts([stock(legs=[leg("PE", 80, spread=True, exp="2026-12-20"), leg("PE", 70, "LONG", exp="2026-12-20")])], "2026-12-05")
-check("15 days = Spread 21 DTE", len(d) == 1 and d[0]["type"] == "Spread 21 DTE")
+check("15 days = no DTE alert (only 7 days or less, 2026-12-05)", not d)
 d = p.spread_dte_alerts([stock(legs=[leg("PE", 80, spread=True, exp="2026-12-10")])], "2026-12-05")
 check("5 days = Spread 7 DTE", d and d[0]["type"] == "Spread 7 DTE")
 check("naked short gets no DTE alert", not p.spread_dte_alerts([stock(legs=[leg("CE", 120, exp="2026-12-10")])], "2026-12-05"))

@@ -104,7 +104,8 @@ def signals(s_, r_, ban):
         b = pick(lambda b: b["clean"] and ((b["colour"] == rel_col) or (b["colour"] == hedge_col and b["pos"] == hedge_pos)))
         if b and b["colour"] == rel_col:
             release = release or {"side": side, "age": b["age"], "prov": bool(b.get("prov")), "date": b["date"]}
-    return {"entries": entries, "hedge": hedge, "release": release, "open": {"cs": bool(cs), "bps": bool(bps), "call_hedged": call_h, "put_hedged": put_h}}
+    lst = raw["last"]; vs = round((lst["hc"] / lst["ema"] - 1) * 100, 2) if lst.get("ema") else None   # HA close vs its 21 EMA, % (Options tabs column, 2026-12-05)
+    return {"entries": entries, "hedge": hedge, "release": release, "vs": vs, "open": {"cs": bool(cs), "bps": bool(bps), "call_hedged": call_h, "put_hedged": put_h}}
 
 
 def alerts(stocks):
