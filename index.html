@@ -996,7 +996,7 @@ tr.cc-det td { background:var(--surface2); white-space:normal !important; paddin
 #cc-root .d2-panel-head .dhm-controls { margin: 0; }
 .a2-g3 { grid-template-columns: 1.15fr 1fr 1fr; } .a2-g2 { grid-template-columns: 1fr 1fr; } .a2-g3e { grid-template-columns: repeat(3, 1fr); }
 .a2-kpis { grid-template-columns: repeat(5, 1fr); margin-bottom: 0; }
-.a2-kpis.a2-kpis7 { grid-template-columns: repeat(7, 1fr); } .a2-kpis7 .d2-kpi { padding: 13px 12px; }
+.a2-kpis.a2-kpis7 { grid-template-columns: repeat(7, 1fr); } .a2-kpis.a2-kpis8 { grid-template-columns: repeat(8, 1fr); } .a2-kpis8 .d2-kpi { padding: 13px 10px; } .a2-kpis7 .d2-kpi { padding: 13px 12px; }
 .a2-insight { border-left: 3px solid var(--amber); background: var(--amber-soft); padding: 11px 14px; border-radius: 7px; font-size: 12.5px; color: var(--text-secondary); margin-top: 13px; line-height: 1.55; }
 .a2-insight strong { color: var(--amber); }
 .a2-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
@@ -11380,6 +11380,11 @@ const ccTradeActs = t => {
   if (kinds.includes('Through hedge')) add('Close now: price is through the hedge strike');
   if (kinds.includes('Beyond strike')) add('Close: price is beyond the short strike');
   if (kinds.includes('Event close')) add('Close before ' + (ev || 'the results / ex-dividend date'));
+  const v3 = (window._ccV3 || {})[t.symbol], of = (window._ccOF || {})[t.symbol] || {};   // not respecting the 21 EMA (user, 2026-12-06): BPS while the HA close is below it, CS while it is above
+  if (v3 && v3.vs != null && t.shorts_n) {
+    if (!call && v3.vs < 0) add('Close the BPS' + (of.cs ? '' : ' and open a CS') + ': HA is ' + Math.abs(v3.vs).toFixed(1) + '% below its 21 EMA');
+    if (call && v3.vs >= 0) add('Close the CS' + (of.ps ? '' : ' and open a BPS') + ': HA is ' + Math.abs(v3.vs).toFixed(1) + '% above its 21 EMA');
+  }
   if (kinds.includes('Release signal')) { add('Close the bought ' + (call ? 'call' : 'put') + ' (hedge released)'); add('Re-place the GTT on the short'); }
   if (kinds.includes('Hedge signal')) { add('Buy the ' + (call ? 'call one strike below' : 'put one strike above') + ' the short'); add('Cancel the short\'s GTT'); }
   if (kinds.includes('Expiry risk')) add('Close or roll: expiry is very near');
@@ -11401,6 +11406,7 @@ const ccToStrikeCell = t => { const n = t.near; if (!n || n.dist_pct == null) re
   return `<div style="white-space:nowrap" title="Price is ${pct.toFixed(1)}% ${itm ? 'beyond (in the money)' : 'away from'} the short strike ${ccStrike(n.strike)}${n.type || ''}"><b style="color:var(--${col})">${pct.toFixed(1)}%</b> <span style="color:var(--text-muted);font-size:11px">${itm ? 'ITM' : 'OTM'}</span></div><div style="height:4px;background:var(--border);border-radius:2px;margin-top:3px;min-width:54px"><div style="height:4px;width:${itm ? 100 : Math.max(4, Math.min(100, pct / 15 * 100))}%;background:var(--${col});border-radius:2px"></div></div>`; };
 // Open positions columns (user, 2026-12-06): Stock, 21 EMA, HA (Red / Green), BPS, CS, Position P/L %, Short P/L %, Action.
 // Short P/L % = short leg P&L as a % of the premium sold; Position P/L % = whole structure (short + hedge legs) P&L as a % of its net credit (net debit if it was a debit).
+const ccRsTxt = x => (x >= 0 ? '+' : '−') + dhFmtRs(Math.abs(x));
 const ccPctCell = (v, tip) => v == null ? ccDash : `<b class="${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}" title="${tip}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v) >= 1000 ? '>1000' : Math.abs(v).toFixed(0)}%</b>`;
 const ccTradeBase = t => { const sh = t.legs.filter(l => l.side === 'SHORT'), lg = t.legs.filter(l => l.side === 'LONG'),
   sold = sh.reduce((a, l) => a + l.qty * (l.sell_avg ?? l.avg ?? 0), 0), paid = lg.reduce((a, l) => a + l.qty * (l.buy_avg ?? l.avg ?? 0), 0), net = Math.abs(sold - paid);
@@ -11410,9 +11416,9 @@ const ccTradeColsV3 = () => [{ h: 'Stock', v: t => t.symbol, c: t => ccStk(t.sym
   { h: 'HA', v: t => { const h = (window._ccHa || {})[t.symbol]; return h ? h.c : ''; }, ctr: true, w: 80, c: t => { const h = (window._ccHa || {})[t.symbol]; return h ? `<b style="color:var(--${h.c === 'green' ? 'green' : 'red'})" title="Latest completed Heikin-Ashi candle${h.d != null ? ', ' + h.d + ' day(s)' : ''}">${h.c === 'green' ? 'GREEN' : 'RED'}</b>` : ccDash; } },
   { h: 'BPS', v: t => ccOF(t).ps ? 1 : 0, ctr: true, w: 64, c: ccBpsCell },
   { h: 'CS', v: t => ccOF(t).cs ? 1 : 0, ctr: true, w: 64, c: ccCsCell },
-  { h: 'Position P/L %', v: t => ccTradeBase(t).posPct ?? -99999, num: true, w: 110, c: t => ccPctCell(ccTradeBase(t).posPct, 'Whole structure P&L (short + hedge legs of this expiry) as a % of its net credit: ' + ccFmtPnl(t.pnl)) },
-  { h: 'Short P/L %', v: t => ccTradeBase(t).shortPct ?? -99999, num: true, w: 100, c: t => ccPctCell(ccTradeBase(t).shortPct, 'Short leg P&L as a % of the premium sold: ' + ccFmtPnl(t.shortPnl)) },
-  { h: 'Action', v: t => ccTradeActs(t)[0], txt: true, nw: 270, c: t => `<b${/^Close now|^Close both/.test(ccTradeActs(t)[0]) ? ' style="color:var(--red)"' : ''}>${ccNum(ccTradeActs(t))}</b>` }];
+  { h: 'Position P/L %', v: t => ccTradeBase(t).posPct ?? -99999, ctr: true, w: 120, c: t => ccPctCell(ccTradeBase(t).posPct, 'Whole structure P&L (short + hedge legs of this expiry) as a % of its net credit: ' + ccRsTxt(t.pnl)) },
+  { h: 'Short P/L %', v: t => ccTradeBase(t).shortPct ?? -99999, ctr: true, w: 110, c: t => ccPctCell(ccTradeBase(t).shortPct, 'Short leg P&L as a % of the premium sold: ' + ccRsTxt(t.shortPnl)) },
+  { h: 'Action', v: t => ccTradeActs(t)[0], txt: true, w: 560, nw: 440, c: t => `<b${/^Close now|^Close both/.test(ccTradeActs(t)[0]) ? ' style="color:var(--red)"' : ''}>${ccNum(ccTradeActs(t))}</b>` }];
 const ccTradeCols = () => window._ccV3On ? ccTradeColsV3() : ccSlimCols({ trade: true, stock: t => ccStk(t.symbol), pnl: { h: 'P&amp;L', v: t => t.shorts_n ? t.shortPnl : t.pnl, num: true, w: 110, c: t => { const v = t.shorts_n ? t.shortPnl : t.pnl, f = x => (x >= 0 ? '+' : '−') + dhFmtRs(Math.abs(x)); return `<span class="${dhPnlCls(v)}" title="${t.shorts_n ? 'The short option only (the hedge leg is not counted). Whole trade including the hedge: ' + f(t.pnl) : 'No short leg: P&L of the open leg'}">${f(v)}</span>` + (t.kept == null ? '' : `<br><span style="color:var(--text-muted);font-size:11px" title="Share of the short option premium already earned; profit exit at 60%">${t.kept < -200 ? '< −200' : Math.round(t.kept)}% decayed</span>`); } }, ex: t => t.expiry, action: { h: 'Action', v: t => ccTradeAct(t)[1], txt: true, nw: 260, c: t => `<b${/^Break(down|out):/.test(ccTradeAction(t)) ? ' style="color:var(--red)"' : t.needs ? '' : ' style="font-weight:600"'}>${dhEsc(ccTradeAction(t))}</b>` } });
 const ccTradeFilters = [['all', 'All trades', () => true], ['profit', 'In profit', t => t.pnl > 0], ['loss', 'In loss', t => t.pnl < 0], ['hed', 'Hedge / release signal', t => (t.alertTypes || []).some(k => k === 'Hedge signal' || k === 'Release signal')], ['close', 'Close now', t => /^Close/.test(window._ccV3On ? ccTradeActs(t)[0] : ccTradeAct(t)[0])], ['gtt', 'No GTT', t => t.noStop], ['bps', 'BPS', t => /^BPS/.test(t.label)], ['cs', 'CS', t => /^CS/.test(t.label)], ['soon', 'Expiry within 7 days', t => t.days <= 7]];
 const ccPrioCell = s => s.prio == null ? '<span style="color:var(--text-muted)">—</span>' : `<b>#${s.prio}</b>`;
@@ -11421,9 +11427,10 @@ const ccFlipCell = s => ccFlip(s.flip_date, s.flip_trading_days) + ((s.status ==
 const ccV2On = d => (d.stocks || []).some(x => x.v2);   // V2 mode: Supertrend-flip 'Exit' alerts are not shown (user, 2026-12-03: 'action still says ST flip')
 const ccV3On0 = d => (d.stocks || []).some(x => x.v3);
 // Call-side header cards (user, 2026-12-06: 'my strategy is predominantly on sell call side'): stocks whose HA close crossed below the 21 EMA in the last 3 bars, and stocks sitting below it.
-const ccEmaCards = d => { if (!ccV3On0(d)) return []; const S = d.stocks || [], vs = S.filter(x => x.v3 && x.v3.vs != null), r = ccV3Rows(d).filter(e => e.v3.how === 'crossed' && e.v3.side === 'CS'), below = vs.filter(x => x.v3.vs < 0).length;
+const ccEmaCards = d => { if (!ccV3On0(d)) return []; const S = d.stocks || [], vs = S.filter(x => x.v3 && x.v3.vs != null), r = ccV3Rows(d).filter(e => e.v3.how === 'crossed' && e.v3.side === 'CS'), ra = ccV3Rows(d).filter(e => e.v3.how === 'crossed' && e.v3.side === 'BPS'), below = vs.filter(x => x.v3.vs < 0).length;
   return [['Crossed below 21 EMA', r.length, `${r.filter(e => e.v3.kind === 'entry').length} new · ${r.filter(e => e.v3.kind === 'add').length} add · HA close crossed below in the last 3 bars (clean red candle, event stocks left out)`],
-    ['Below 21 EMA', below, `of ${vs.length} stocks · HA close under its 21-day EMA`]]; };
+    ['Below 21 EMA', below, `of ${vs.length} stocks · HA close under its 21-day EMA`],
+    ['Crossed above 21 EMA', ra.length, `${ra.filter(e => e.v3.kind === 'entry').length} new BPS · ${ra.filter(e => e.v3.kind === 'add').length} add · HA close crossed above in the last 3 bars (clean green candle)`]]; };
 const ccV3EntryCard = d => { const r = ccV3Rows(d).filter(e => !e.v2blocked), c = (side, kind) => r.filter(e => e.v3.side === side && (!kind || e.v3.kind === kind)).length;
   return ['Entry signals', r.length, `${c('CS')} CS · ${c('BPS')} BPS · ${r.filter(e => e.v3.kind === 'add').length} add · clean HA candle vs 21 EMA, open-leg and event stocks left out`]; };
 const ccActNowSub = d => ccV3On0(d) ? 'Exit alerts, hedge / release signals, stop, strike, expiry, profit (see Exit / Fix / Hedge tabs)' : 'Exit, 3× premium, beyond strike, profit exit (other alerts are in the Exit / Fix / Entry tabs)';
@@ -12160,7 +12167,7 @@ function a2Panel(title, small, body) {
 }
 const a2Rows = rows => '<div class="p2-body">' + rows.map(([l, v, c]) => `<div class="a2-row"><span>${l}</span><b class="${c || ''}">${v}</b></div>`).join('') + '</div>';
 const a2Table = (heads, rows) => `<table class="p2-table a2-t"><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
-const a2Metrics = items => '<section class="d2-kpis a2-kpis' + (items.length === 7 ? ' a2-kpis7' : '') + '">' + items.map(([l, v, desc, c]) => `<div class="d2-kpi"><div class="d2-label">${l}</div><div class="d2-value ${c || ''}">${v}</div><div class="d2-note">${desc}</div></div>`).join('') + '</section>';
+const a2Metrics = items => '<section class="d2-kpis a2-kpis' + (items.length === 7 ? ' a2-kpis7' : items.length === 8 ? ' a2-kpis8' : '') + '">' + items.map(([l, v, desc, c]) => `<div class="d2-kpi"><div class="d2-label">${l}</div><div class="d2-value ${c || ''}">${v}</div><div class="d2-note">${desc}</div></div>`).join('') + '</section>';
 const a2Items = items => '<div class="a2-items">' + items.map(([dot, t, desc]) => `<div class="a2-item"><i class="dot ${dot || ''}"></i><div><b>${t}</b><div class="d">${desc}</div></div></div>`).join('') + '</div>';
 const a2Pending = (what, why) => `<div class="a2-pending"><b>${what}</b><br>${why}</div>`;
 const a2Bars = items => {
