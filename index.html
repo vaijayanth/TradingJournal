@@ -2054,8 +2054,6 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
     <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface2)">
       <div style="font-size:11px;font-weight:800;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.08em">📈 Performance Summary</div>
       <div style="display:flex;gap:6px;align-items:center">
-        <button onclick="exportCsv('open')" style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text-secondary);cursor:pointer" title="Export open positions to CSV">⬇ Open CSV</button>
-        <button onclick="exportCsv('closed')" style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text-secondary);cursor:pointer" title="Export closed trades to CSV">⬇ Closed CSV</button>
         <button onclick="copyDashStats()" style="font-size:11px;font-weight:600;padding:4px 12px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text-secondary);cursor:pointer">📋 Copy</button>
       </div>
     </div>
@@ -3702,7 +3700,6 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
       <div class="dhm-controls">
         <input type="search" id="dh-search-exit" placeholder="Search stock…" oninput="dhLiveApply('exit')">
         <select id="dh-filter-exit" onchange="dhLiveApply('exit')"><option value="all">All signals</option><option value="loss">In loss</option><option value="profit">In profit</option></select>
-        <button onclick="dhLiveExportCsv('exit')">Export ↓</button>
       </div>
     </div>
     <div class="card" style="padding:0"><div class="table-wrap" style="border:none;border-radius:var(--radius)">
@@ -3726,7 +3723,6 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
         <input type="search" id="dh-search-entry" placeholder="Search stock…" oninput="dhLiveApply('entry')">
         <select id="dh-filter-entry" onchange="dhLiveApply('entry')"><option value="all">All breakouts</option><option value="hot">🔥 Hot sectors only</option><option value="today">Hit today only</option></select>
         <label id="dh-blk-wrap" style="display:none;align-items:center;gap:5px;font-size:12px;color:var(--text-muted);cursor:pointer;white-space:nowrap" title="Signals held back by the price cross-check. Hidden by default: they cannot be ordered."><input type="checkbox" id="dh-show-blk" style="width:auto;min-width:0;flex:none;margin:0;padding:0" onchange="dhLiveApply('entry')"><span id="dh-blk-label">Show blocked</span></label>
-        <button onclick="dhLiveExportCsv('entry')">Export ↓</button>
       </div>
     </div>
     <div class="card" style="padding:0"><div class="table-wrap" style="border:none;border-radius:var(--radius)">
@@ -3748,7 +3744,6 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
       <div class="dhm-controls">
         <input type="search" id="dh-search-addon" placeholder="Search stock…" oninput="dhLiveApply('addon')">
         <select id="dh-filter-addon" onchange="dhLiveApply('addon')"><option value="pl">Worst P&amp;L first</option><option value="cooldown">Longest since buy</option></select>
-        <button onclick="dhLiveExportCsv('addon')">Export ↓</button>
       </div>
     </div>
     <div class="card" style="padding:0"><div class="table-wrap" style="border:none;border-radius:var(--radius)">
@@ -3770,7 +3765,6 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
       <div class="dhm-controls">
         <input type="search" id="dh-search-pos" placeholder="Search stock…" oninput="dhLiveApply('pos')">
         <select id="dh-filter-pos" onchange="dhLiveApply('pos')"><option value="all">All positions</option><option value="EXIT">Exit</option><option value="ADD-ON">Add-on</option><option value="HOLD">Hold</option></select>
-        <button onclick="dhLiveExportCsv('pos')">Export ↓</button>
       </div>
     </div>
     <div class="card" style="padding:0"><div class="table-wrap" style="border:none;border-radius:var(--radius)">
@@ -3793,7 +3787,6 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
       <div class="dhm-controls">
         <input type="search" id="dh-search-orders" placeholder="Search stock…" oninput="dhLiveApply('orders')">
         <select id="dh-filter-orders" onchange="dhLiveApply('orders')"><option value="all">All orders</option><option value="BUY">Buys</option><option value="SELL">Sells</option></select>
-        <button onclick="dhLiveExportCsv('orders')">Export ↓</button>
       </div>
     </div>
     <div class="card" style="padding:0"><div class="table-wrap" style="border:none;border-radius:var(--radius)">
@@ -10493,7 +10486,7 @@ function ccTbl(id, def) {
   const small = def.rows.length <= 10 && !def.filters && !def.filters2;
   return `<div class="d2-panel"><div class="d2-panel-head"><div><div class="d2-title">${def.title}</div></div>`
     + (small ? '' : `<div class="dhm-controls"><input type="search" placeholder="Search stock…" value="${ccTblEsc(st.q)}" oninput="ccTblSet('${id}','q',this.value)">${filt}`
-    + `<button onclick="ccTblExport('${id}')">Export ↓</button></div>`) + `</div>`
+    + `</div>`) + `</div>`
     + `<div class="p2-scroll"><table class="p2-table a2-t${def.fixed ? ' cc-fixed' : ''}"><thead id="cc-th-${id}"></thead><tbody id="cc-tb-${id}"></tbody></table></div>`
     + `<div class="d2-edge-foot" id="cc-ft-${id}"${small ? ' style="display:none"' : ''}></div></div>`;
 }
@@ -10760,7 +10753,7 @@ const ccV3Cols0 = () => [ccBaseCols(ccStockCell)[0], ccOpenCol(),
   { h: 'Signal', v: r => r.v3.side + r.v3.kind, ctr: true, w: 96, c: r => `<span class="trend-pill" style="background:var(--${r.v3.side === 'CS' ? 'red' : 'green'}-soft);color:var(--${r.v3.side === 'CS' ? 'red' : 'green'});white-space:nowrap">${r.v3.side} ${r.v3.kind === 'add' ? 'add' : 'new'}</span>` },
   { h: 'Trigger', v: r => r.v3.how + r.v3.side, ctr: true, w: 110, c: r => { const e = r.v3, cs = e.side === 'CS', col = cs ? 'red' : 'green', ar = cs ? '▼' : '▲'; return `<b style="color:var(--${col});white-space:nowrap" title="${e.how === 'crossed' ? 'HA close crossed ' + (cs ? 'below' : 'above') + ' its 21 EMA' : 'HA flipped to ' + (cs ? 'red' : 'green')}">${e.how === 'crossed' ? '21 EMA' : 'HA flip'} ${ar}</b>`; } },
   { h: 'HA colour', v: r => { const h = (window._ccHa || {})[r.symbol]; return h ? h.c : ''; }, ctr: true, w: 100, c: r => { const h = (window._ccHa || {})[r.symbol]; if (!h) return ccDash; const col = h.c === 'green' ? 'green' : 'red', pv = h.p && h.p !== h.c ? `<div style="font-size:10px;color:var(--amber);white-space:nowrap">today: ${h.p}</div>` : ''; return `<b style="color:var(--${col})" title="Latest completed Heikin-Ashi candle: ${h.c}${h.d != null ? ' for ' + h.d + ' day(s)' : ''}">${h.c === 'green' ? 'Green' : 'Red'}</b>${pv}`; } },
-  ccEmaArrowCol(), ccV3StatusCol(), ccV3TradeCol(), ccIvpCol(), ccEvCol15(),
+  ccEmaArrowCol(), ccEvCol15(),
   { h: 'Action', v: r => ccV3Action(r), txt: true, nw: 200, c: r => `<b style="color:var(--${r.v3.blocks.length ? 'text-muted' : r.v3.side === 'CS' ? 'red' : 'green'})">${ccNum([ccV3Action(r)])}</b>` }];
 // entry rows that are not v3 signals (a stray alert of the Entry kind) fall back to a plain cell
 const ccV3Cols = () => ccV3Cols0().map(c => ({ ...c, v: r => r.v3 ? c.v(r) : '', c: r => r.v3 ? c.c(r) : (c.h === 'Signal' ? ccTypePill(r) : c.h === 'Action' ? `<b>${ccNum([ccActText(r)])}</b>` : c.h === 'Trigger' || c.h === 'When' || c.h === 'Status' || c.h === 'Trade' ? ccDash : c.c(r)) }));
@@ -10771,7 +10764,7 @@ const ccV3Status = r => { const e = r.v3, sp = (window._ccSpot || {})[r.symbol],
   if (sp == null || !at || at.slice(0, 10) <= e.date) return { k: 'wait', t: 'Waiting', sub: 'for the open · signal ' + dhFmtDate(e.date) };
   const chg = (sp / e.sig_close - 1) * 100, yes = e.side === 'CS' ? chg < 0 : chg > 0;
   return { k: yes ? 'yes' : 'no', t: (yes ? 'Confirmed ' : 'Not confirmed ') + (chg >= 0 ? '+' : '−') + Math.abs(chg).toFixed(1) + '%', sub: 'price ' + sp + ' vs close ' + e.sig_close, chg }; };
-const ccV3Rows = d => { window._ccSpot = Object.fromEntries((d.stocks || []).map(x => [x.symbol, x.spot])); window._ccLiveAt = d.live_prices_at || ''; const out = []; (d.stocks || []).forEach(x => (x.v3 ? x.v3.entries : []).filter(e => !e.blocks.some(b => /results|dividend|event/i.test(b))).forEach(e => { const row = { symbol: x.symbol, kind: 'entry', type: 'HA ' + e.side + ' ' + e.kind, level: 'ENTER', v3: e, isV3: true, fx: e.side, v2blocked: e.blocks.length > 0 }; const st = ccV3Status(row); row.st = st; row.ord = (e.blocks.length ? 1000 : 0) + ({ yes: 0, wait: 100, forming: 100, old: 300, no: 400 }[st.k]) + (e.side === 'BPS' ? 50 : 0) + (e.prov ? -1 : e.age) * 10 + (e.kind === 'add' ? 5 : 0); out.push(row); })); return out; };
+const ccV3Rows = d => { window._ccSpot = Object.fromEntries((d.stocks || []).map(x => [x.symbol, x.spot])); window._ccLiveAt = d.live_prices_at || ''; const out = []; (d.stocks || []).forEach(x => (x.v3 ? x.v3.entries : []).filter(e => e.kind === 'entry' && !e.blocks.some(b => /results|dividend|event/i.test(b))).forEach(e => { const row = { symbol: x.symbol, kind: 'entry', type: 'HA ' + e.side + ' ' + e.kind, level: 'ENTER', v3: e, isV3: true, fx: e.side, v2blocked: e.blocks.length > 0 }; const st = ccV3Status(row); row.st = st; row.ord = (e.blocks.length ? 1000 : 0) + ({ yes: 0, wait: 100, forming: 100, old: 300, no: 400 }[st.k]) + (e.side === 'BPS' ? 50 : 0) + (e.prov ? -1 : e.age) * 10 + (e.kind === 'add' ? 5 : 0); out.push(row); })); return out; };
 const ccV2Rows = d => { if ((d.stocks || []).some(x => x.v3)) return ccV3Rows(d); const out = []; (d.stocks || []).forEach(x => { if (!x.v2) return; const v = x.v2, e = v.ema_x, h = v.ha_rule;
     // HA flip x 21 EMA rule (user, 2026-12-03): a fresh HA flip sizes the trade by where the flip bar closed against its 21 EMA; it is listed even when that side is already open, and it owns the row of its side
     if (h) out.push({ symbol: x.symbol, kind: 'entry', type: 'V2 HA rule ' + h.side, level: 'ENTER', v2: v, isRule: true, fx: h.side, v2blocked: h.blocks.length > 0, ord: (h.blocks.length ? 1000 : 0) + h.age * 10 + (h.size === 'full' ? 0 : 5) });
@@ -11094,7 +11087,7 @@ function ccActionsBox(d, pfx, tierRows, showEntry) {
   const typeFilters = rows => [['all', 'All types', () => true]].concat(CC_TYPE_ORDER.filter(t => rows.some(r => r.type === t)).map(t => [t, t, r => r.type === t]));
   const entryFilters = rows => [['all', 'All entry signals', () => true]].concat([1, 2, 3, 4, 5].filter(t => rows.some(r => r.tier === t)).map(t => ['t' + t, 'Tier ' + t, r => r.tier === t]),
     [['put', 'BPS', r => r.desired === 'PUT_SPREAD' || /BPS|bull put/i.test(r.action || '')], ['call', 'Sell call', r => r.desired === 'CALL'], ['clear', 'Clear to open (no alert)', r => !ccRowFlag(r)], ['alert', 'Has an alert (event, ban, stop cool-off)', r => ccRowFlag(r)]]);
-  const v2Filters = window._ccV3On ? [['cs', 'CS setups (first preference)', r => r.fx === 'CS'], ['bps', 'BPS setups', r => r.fx === 'BPS'], ['all', 'All setups', () => true], ['yes', 'Confirmed today (trade now)', r => r.st && r.st.k === 'yes'], ['yescs', 'Confirmed today: CS', r => r.st && r.st.k === 'yes' && r.fx === 'CS'], ['yesbps', 'Confirmed today: BPS', r => r.st && r.st.k === 'yes' && r.fx === 'BPS'], ['new', 'New entries', r => r.v3.kind === 'entry'], ['add', 'Add signals', r => r.v3.kind === 'add'], ['prov', 'Provisional (today)', r => !!r.v3.prov], ['below', 'Below 21 EMA', r => { const x = (window._ccV3 || {})[r.symbol]; return !!x && x.vs != null && x.vs < 0; }], ['above', 'Above 21 EMA', r => { const x = (window._ccV3 || {})[r.symbol]; return !!x && x.vs != null && x.vs >= 0; }], ['hkred', 'HK flipped to red', r => r.v3.how === 'flipped' && r.v3.side === 'CS'], ['hkgreen', 'HK flipped to green', r => r.v3.how === 'flipped' && r.v3.side === 'BPS'], ['xbelow', 'HK crossed below 21 EMA', r => r.v3.how === 'crossed' && r.v3.side === 'CS'], ['xabove', 'HK crossed above 21 EMA', r => r.v3.how === 'crossed' && r.v3.side === 'BPS']] : [['all', 'All signals', () => true], ['cs', 'CS (call sale)', r => !r.v2 || (r.fx || r.v2.side) === 'CS'], ['bps', 'BPS (put spread)', r => !r.v2 || (r.fx || r.v2.side) === 'BPS'], ['ema', 'HA × 21 EMA cross', r => !!(r.v2 && r.v2.ema_x && (r.isEma || r.v2.ema_x.side === r.v2.side))], ['nsup', 'Near support', r => (ccLvDist(r.symbol, false) ?? 9) <= 0.03], ['nres', 'Near resistance', r => (ccLvDist(r.symbol, true) ?? 9) <= 0.03]];
+  const v2Filters = window._ccV3On ? [['cs', 'CS New (HA crossed below 21 EMA)', r => r.v3.how === 'crossed' && r.fx === 'CS'], ['bps', 'BPS New (HA crossed above 21 EMA)', r => r.v3.how === 'crossed' && r.fx === 'BPS'], ['hkred', 'HA flipped to red', r => r.v3.how === 'flipped' && r.fx === 'CS'], ['hkgreen', 'HA flipped to green', r => r.v3.how === 'flipped' && r.fx === 'BPS']] : [['all', 'All signals', () => true], ['cs', 'CS (call sale)', r => !r.v2 || (r.fx || r.v2.side) === 'CS'], ['bps', 'BPS (put spread)', r => !r.v2 || (r.fx || r.v2.side) === 'BPS'], ['ema', 'HA × 21 EMA cross', r => !!(r.v2 && r.v2.ema_x && (r.isEma || r.v2.ema_x.side === r.v2.side))], ['nsup', 'Near support', r => (ccLvDist(r.symbol, false) ?? 9) <= 0.03], ['nres', 'Near resistance', r => (ccLvDist(r.symbol, true) ?? 9) <= 0.03]];
   const R = d.rules || {};
   const tierIntro = 'Supertrend only, no RSI: green = BPS (bull put spread), red = sell call. Tier = when the current colour began: 1 today, 2 within a week, 3 within 30 days, 4 within 90 days, 5 older. Stocks with open option legs are not listed. The Issue column warns of results / ex-dividend dates and, in bold red, the NSE F&amp;O ban (no new position in a banned stock): <b>✕ Do not open</b> = inside the ' + (R.event_close_days ?? 15) + '-day close window now, <b>⚠ Close by</b> = the window opens before the expiry. Click a tier row for details. ' + (WS.id === 'zerodha' ? 'Place with /zerodha-option-order' : 'Place with /dhan-superorder (Part 3)') + ' (strikes and premiums come from live quotes there).';
   const meta = {
@@ -11801,12 +11794,11 @@ function teAttach(t) {
   const host = t.closest('.table-wrap, .p2-scroll') || t;
   const sortOnly = t.classList.contains('dh-blotter');   // Live Trading tables already have their own search / filter / export
   const bar = document.createElement('div'); bar.className = 'te-bar';
-  bar.innerHTML = '<input type="search" placeholder="Search…"><select style="display:none"></select><button type="button">Export ↓</button><span class="te-count"></span>';
+  bar.innerHTML = '<input type="search" placeholder="Search…"><select style="display:none"></select><span class="te-count"></span>';
   if (!sortOnly) host.parentNode.insertBefore(bar, host);
   const st = t._te = { q: '', f: '', fc: 0, col: null, dir: 1, sortOnly, sel: bar.querySelector('select'), count: bar.querySelector('.te-count') };
   if (!sortOnly) bar.querySelector('input').addEventListener('input', e => { st.q = e.target.value; teApply(t); });
   st.sel.addEventListener('change', e => { st.f = e.target.value; teApply(t); });
-  bar.querySelector('button').addEventListener('click', () => teExport(t));
   t.addEventListener('click', e => {
     const th = e.target.closest('thead th'); if (!th || !t.contains(th)) return;
     const i = th.cellIndex; if (st.col === i) st.dir = -st.dir; else { st.col = i; st.dir = 1; }
