@@ -1034,6 +1034,12 @@ tr.cc-det td { background:var(--surface2); white-space:normal !important; paddin
 .ws-btn:hover { color: var(--text-primary); border-color: var(--accent); }
 .ws-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .ws-btn.pending:not(.active) { opacity: .6; }
+#ws-fresh ~ .x, .nav-right .refresh-info, .nav-right #signal-run-info, .nav-right .ws-status { display:none !important; }   /* replaced by the two #ws-fresh lines (user, 2026-12-06) */
+.ws-fresh { display:flex; flex-direction:column; align-items:flex-end; gap:1px; font-size:10.5px; line-height:1.35; white-space:nowrap; }
+.ws-fresh span { color:var(--text-muted); cursor:help; }
+.ws-fresh span.ok::before { content:'●'; color:var(--green); margin-right:5px; font-size:8px; }
+.ws-fresh span.bad { color:var(--red); font-weight:700; background:rgba(239,68,68,.12); border-radius:4px; padding:0 6px; }
+.ws-fresh span.bad::before { content:'⚠'; margin-right:4px; }
 .ws-status { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
 .ws-status b { font-weight: 600; color: var(--text-secondary); }
 .mode-chip { display: flex; gap: 4px; margin-left: auto; }
@@ -1152,6 +1158,7 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
         <span class="refresh-info">Updated 2 min ago</span>
         <div id="signal-run-info" style="font-size:11.5px;color:var(--text-muted);white-space:nowrap"></div>
         <div id="ws-status" class="ws-status"></div>
+        <div id="ws-fresh" class="ws-fresh"></div>
       </div>
       <button class="btn-icon" title="Refresh" onclick="wsRefresh()">↻</button>
       <button class="btn-icon" title="Toggle theme" onclick="toggleTheme()">☀️</button>
@@ -9740,11 +9747,15 @@ function wsFreshParts(meta) {
 }
 function wsPaintFresh() {
   const d = WS.data && WS.data[WS.id]; if (!d || !d.meta) return;
-  const p = wsFreshParts(d.meta);
-  const pill = x => `<span class="fr-pill ${x.ok ? 'ok' : 'bad'}" title="${dhEsc(x.tip)}">${x.text}</span>`;
+  const p = wsFreshParts(d.meta), m = d.meta, cc = WS.cc[WS.id] || null, label = (WORKSPACES[WS.id] || {}).label || '';
+  const pulled = [m.fetchedAt, cc && cc.live_prices_at].filter(x => x && !isNaN(new Date(x))).sort().pop() || null;
+  // header top right, two tiny lines; red + warning sign when the data is not the latest (user, 2026-12-06)
+  const line = (x, txt) => `<span class="${x.ok ? 'ok' : 'bad'}" title="${dhEsc(x.tip)}">${txt}</span>`;
+  const hf = document.getElementById('ws-fresh');
+  if (hf) hf.innerHTML = line(p.broker, `${dhEsc(label)} broker ${pulled ? wsFmtT(pulled, true) + ' · ' + wsAgo(pulled) : 'not pulled'}`)
+    + line(p.signals, `Signals ${m.marketDate ? dhFmtDate(m.marketDate) : '?'} close${m.sourceAt ? ' · pub ' + wsFmtT(m.sourceAt) : ''}`);
   ['d2-asof', 'p2-asof', 'a2-asof', 'cc-asof', 'dh-live-asof'].forEach(id => { const el = document.getElementById(id); if (!el) return;
-    el.innerHTML = '<span class="fr-wrap">' + pill(p.broker) + pill(p.signals) + '</span>'; el.removeAttribute('title');
-    el.style.border = 'none'; el.style.padding = '0'; el.style.background = 'transparent'; el.style.color = ''; el.style.whiteSpace = 'normal'; });
+    el.innerHTML = ''; el.style.display = 'none'; });
 }
 setInterval(() => { try { wsPaintFresh(); } catch (e) {} }, 60000);
 // Heikin-Ashi hover-chart data (data/ha_chart_asof.json, written by each engine with the chart): after 5 pm IST on a weekday it must hold today's session, otherwise the last weekday's (user, 2026-11-30).
