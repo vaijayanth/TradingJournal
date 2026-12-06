@@ -10728,8 +10728,17 @@ const ccExitAct = r => { const ev = ccNextEv(r.symbol); switch (r.type) {
   case 'Hedge signal': return 'Buy hedge or close';
   default: return ccActText(r); } };
 const ccStructCell = r => { if (r.strike == null) return ccDash; const lg = ccLegsOf(r.symbol, r.opt_type, r.expiry).filter(l => l.side === 'LONG'); const t = r.opt_type === 'CE' ? 'CS' : lg.length ? 'BPS' : 'Short put'; const n = ccDte(r.expiry); return `<b style="white-space:nowrap" title="${dhEsc(ccStrike(r.strike) + r.opt_type + (r.expiry ? ', expiry ' + dhFmtDate(r.expiry) : '') + (lg.length ? ', hedge ' + lg.map(l => ccStrike(l.strike)).join(' + ') : ', no hedge'))}">${t}</b>${n != null ? ` <span style="color:var(--text-muted)">(${n}d)</span>` : ''}`; };
-const ccExitCols = () => [ccBaseCols(ccStockCell)[0], ccIvpCol(), { h: 'Position', v: r => (r.opt_type || '') + (r.expiry || ''), txt: true, w: 100, c: ccStructCell }, { h: 'Alert', v: r => r.type === 'Hedge signal' ? 'No hedge' : r.type, txt: true, w: 120, c: r => r.type === 'Hedge signal' ? '<span class="pill" style="color:var(--amber);border:1px solid var(--amber);border-radius:10px;padding:1px 8px;white-space:nowrap" title="Clean HA candle against the short and no v3 hedge">No hedge</span>' : ccTypePill(r) }, ccEmaArrowCol(), ccPnlAlertCol(),
-  { h: 'Action', v: r => ccExitAct(r), txt: true, nw: 230, c: r => `<b title="${dhEsc((r.concern || '') + (r.action ? ' | ' + r.action : ''))}">${ccNum([ccExitAct(r)])}</b>${ccInBan(r.symbol) ? '<br>' + ccBanChip(true) : ''}` }];
+// Exit / Fix tabs use the same columns as Open positions (user, 2026-12-06): Stock, 21 EMA, HA, BPS, CS, Position P/L %, Short P/L %, Action.
+// An alert row has no trade object, so the structure's legs (same symbol, type and expiry) are summed here.
+const ccRowTrade = r => { if (r.legs) return r; const legs = ccLegsOf(r.symbol, r.opt_type, r.expiry), sh = legs.filter(l => l.side === 'SHORT');
+  return { symbol: r.symbol, legs, type: r.opt_type, shorts_n: sh.length, pnl: legs.reduce((a, l) => a + (l.pnl_rs || 0), 0), shortPnl: sh.reduce((a, l) => a + (l.pnl_rs || 0), 0) }; };
+const ccExitCols = () => [ccBaseCols(ccStockCell)[0], ccEmaArrowCol(),
+  { h: 'HA', v: r => { const h = (window._ccHa || {})[r.symbol]; return h ? h.c : ''; }, ctr: true, w: 80, c: r => { const h = (window._ccHa || {})[r.symbol]; return h ? `<b style="color:var(--${h.c === 'green' ? 'green' : 'red'})" title="Latest completed Heikin-Ashi candle${h.d != null ? ', ' + h.d + ' day(s)' : ''}">${h.c === 'green' ? 'GREEN' : 'RED'}</b>` : ccDash; } },
+  { h: 'BPS', v: r => ccOF(r).ps ? 1 : 0, ctr: true, w: 64, c: ccBpsCell },
+  { h: 'CS', v: r => ccOF(r).cs ? 1 : 0, ctr: true, w: 64, c: ccCsCell },
+  { h: 'Position P/L %', v: r => ccTradeBase(ccRowTrade(r)).posPct ?? -99999, ctr: true, w: 120, c: r => { const t = ccRowTrade(r); return ccPctCell(ccTradeBase(t).posPct, 'Whole structure P&L (short + hedge legs of this expiry) as a % of its net credit: ' + ccRsTxt(t.pnl)); } },
+  { h: 'Short P/L %', v: r => ccTradeBase(ccRowTrade(r)).shortPct ?? -99999, ctr: true, w: 110, c: r => { const t = ccRowTrade(r); return ccPctCell(ccTradeBase(t).shortPct, 'Short leg P&L as a % of the premium sold: ' + ccRsTxt(t.shortPnl)); } },
+  { h: 'Action', v: r => ccExitAct(r), txt: true, w: 560, nw: 440, c: r => `<b title="${dhEsc((r.concern || '') + (r.action ? ' | ' + r.action : ''))}">${ccNum([ccExitAct(r)])}</b>${ccInBan(r.symbol) ? '<br>' + ccBanChip(true) : ''}` }];
 // Hedge / release tab
 const ccHedgeAct = r => { const x = (window._ccV3 || {})[r.symbol] || {}, rel = r.type === 'Release signal', call = r.opt_type === 'CE';
   if (rel) return ['Close the bought ' + (call ? 'call' : 'put') + ' (clean ' + (call ? 'red' : 'green') + ' candle is back)', 'Re-place the GTT on the short', 'Or close the position'];
