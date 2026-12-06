@@ -1120,6 +1120,29 @@ th.te-sort { cursor:pointer; user-select:none; } th.te-sort:hover { color:var(--
 #page-dashboard2 b:not(.stk), #page-performance2 b:not(.stk), #page-analysis2 b:not(.stk), #page-dashboard-di b:not(.stk), #page-diuniverse b:not(.stk), #page-dhanlive b:not(.stk), #page-covcall b:not(.stk),
 #page-dashboard2 strong, #page-performance2 strong, #page-analysis2 strong, #page-dashboard-di strong, #page-diuniverse strong, #page-dhanlive strong, #page-covcall strong { font-weight:500; }
 b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { font-weight:700; }
+
+/* ── MOBILE CARD TABLES (user, 2026-12-06: 'the entire UI is not optimised for mobile'): at phone width every Options / Live Trading / DI table row becomes a small card (stock on top, label + value pairs, wide cells such as Action full width); labels come from the header (mobLabel script) ── */
+@media (max-width: 640px) {
+  table.mob-cards, table.mob-cards tbody { display:block; width:100%; min-width:0 !important; }
+  table.mob-cards thead { display:none; }
+  table.mob-cards tr { display:grid; grid-template-columns:1fr 1fr; gap:3px 14px; padding:10px 12px; border-bottom:1px solid var(--border); }
+  table.mob-cards td { display:block; width:auto !important; min-width:0 !important; max-width:none !important; padding:2px 0 !important; border:0 !important; white-space:normal !important; text-align:left !important; position:static !important; box-shadow:none !important; overflow:visible; text-overflow:clip; font-size:13px; }
+  table.mob-cards td[data-l]::before { content:attr(data-l); display:block; font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; font-weight:500; }
+  table.mob-cards td:first-child { grid-column:1 / -1; font-size:15px; }
+  table.mob-cards td:first-child[data-l]::before { display:none; }
+  table.mob-cards td.mob-wide, table.mob-cards td[colspan] { grid-column:1 / -1; }
+  table.mob-cards td.mob-empty { display:none; }
+  table.mob-cards tr.cc-grp, table.mob-cards tr.cc-det { display:block; }
+  table.mob-cards tr.cc-grp td, table.mob-cards tr.cc-det td { display:block; }
+  .p2-scroll, .table-wrap { overflow-x:visible; }
+  .a2-kpis, .a2-kpis.a2-kpis7, .a2-kpis.a2-kpis8, .a2-kpis.a2-kpis9, .a2-kpis.a2-kpis10 { display:grid !important; grid-template-columns:repeat(2, 1fr) !important; overflow:visible !important; }
+  .a2-kpis .d2-kpi { padding:12px 14px !important; border-right:0 !important; border-bottom:1px solid var(--border); min-width:0; }
+  .a2-kpis .d2-kpi:nth-child(odd) { border-right:1px solid var(--border) !important; }
+  .a2-kpis .d2-value { font-size:20px; white-space:normal; word-break:break-word; }
+  .dhm-tab, .ws-btn, .btn-icon, .nav-tab { min-height:38px; }
+  .dhm-controls { flex-wrap:wrap; gap:8px; width:100%; } .dhm-controls select, .dhm-controls input { min-height:38px; font-size:14px; flex:1 1 100%; width:100%; min-width:0; }
+  .d2-panel-head { flex-wrap:wrap; gap:8px; }
+}
 </style>
 </head>
 <body>
@@ -9746,6 +9769,7 @@ function wsFreshParts(meta) {
   return { broker, signals, stale: f.stale, ok: f.ok };
 }
 function wsPaintFresh() {
+  if (WS.id === 'icici') return;   // DI writes its own header lines in diRender (it has no broker feed)
   const d = WS.data && WS.data[WS.id]; if (!d || !d.meta) return;
   const p = wsFreshParts(d.meta), m = d.meta, cc = WS.cc[WS.id] || null, label = (WORKSPACES[WS.id] || {}).label || '';
   const pulled = [m.fetchedAt, cc && cc.live_prices_at].filter(x => x && !isNaN(new Date(x))).sort().pop() || null;
@@ -10292,6 +10316,8 @@ function diRender(d) {
   const asof2 = document.getElementById('di-asof2');
   if (asof) { asof.textContent = 'Market data ' + dhFmtDate(d.market_data_date) + ' · built ' + (wsFmtT(d.generated_at, true) || '') + ' IST · ' + wsAgo(d.generated_at); diFreshPaint(asof, d.market_data_date); }
   if (asof2 && asof) { asof2.textContent = asof.textContent; diFreshPaint(asof2, d.market_data_date); }
+  { const hf = document.getElementById('ws-fresh'), okM = !!d.market_data_date && d.market_data_date >= dhExpectedSession(dhNowIst());   // header freshness for DI (user, 2026-12-06)
+    if (hf) hf.innerHTML = `<span class="${okM ? 'ok' : 'bad'}" title="Prices, Supertrend and 52-week lows from Yahoo Finance; there is no broker feed for DI">DI Yahoo ${d.market_data_date ? dhFmtDate(d.market_data_date) : '?'} close${d.generated_at ? ' · built ' + (wsFmtT(d.generated_at, true) || '') : ''}</span>`; }
   const entries = S.filter(s => s.signal === 'ENTRY'), cool = S.filter(s => s.signal === 'COOLDOWN');
   const near = S.filter(s => !s.short_history_days && s.pct_above_low != null && s.pct_above_low <= 10);
   const payers = S.filter(s => (s.div_ttm || 0) > 0 && s.div_yield_pct != null);
@@ -17658,6 +17684,26 @@ function renderAlphaNifty(closed, initialCapital) {
   } catch(e) { console.error('Alpha vs NIFTY error:', e); }
 }
 
+
+// Mobile card tables: copy each table's header labels onto its cells (data-l), flag wide and empty cells; re-runs whenever the page re-renders a table (user, 2026-12-06)
+(function () {
+  const SEL = 'table.a2-t, table.dh-blotter, table.p2-table';
+  function label(t) {
+    const hr = t.querySelector('thead tr:last-child'); if (!hr) return;
+    const hs = [...hr.children].filter(h => getComputedStyle(h).display !== 'none').map(h => h.textContent.replace(/[▲▼]/g, '').replace(/\s+/g, ' ').trim());
+    t.classList.add('mob-cards');
+    t.querySelectorAll('tbody tr').forEach(tr => { if (tr.classList.contains('cc-grp') || tr.classList.contains('cc-det')) return;
+      [...tr.children].filter(td => td.style.display !== 'none').forEach((td, i) => { if (td.colSpan > 1) return; const h = hs[i] || ''; if (h) td.dataset.l = h; else delete td.dataset.l;
+        const tx = td.textContent.replace(/\s+/g, ' ').trim();
+        td.classList.toggle('mob-empty', tx === '' || tx === '—' || tx === '-' || tx === '–');
+        td.classList.toggle('mob-wide', /^(action|actions|note|reason|detail)/i.test(h) || tx.length > 38); }); });
+  }
+  let busy = false, queued = false;
+  function run() { if (busy) { queued = true; return; } busy = true; try { document.querySelectorAll(SEL).forEach(label); } catch (e) {} busy = false; if (queued) { queued = false; setTimeout(run, 50); } }
+  let tm = null;
+  const mo = new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => { mo.disconnect(); run(); mo.observe(document.body, { childList: true, subtree: true }); }, 120); });
+  mo.observe(document.body, { childList: true, subtree: true }); run();
+})();
 </script>
 </body>
 </html>
