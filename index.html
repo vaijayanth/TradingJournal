@@ -11479,14 +11479,14 @@ function ccOptionsView(d) {
   const nSig = S.filter(s => s.status === 'ENTER' || s.status === 'FLIP').length;
   const shorts = legs.filter(l => l.side === 'SHORT');
   const nearest = shorts.slice().sort((a, b) => Math.abs(a.dist_pct) - Math.abs(b.dist_pct))[0];
-  const kpis = a2Metrics([
+  const kpis = a2Metrics(ccBare([
     ccV3On0(d) ? ccV3EntryCard(d) : ['Signals', `${S.filter(s => s.desired === 'CALL').length} call · ${S.filter(s => s.desired === 'PUT_SPREAD').length} BPS`, `${S.length} stocks · red = sell call, green = BPS` + ((d.rules || {}).rsi_override === false ? '' : ` · RSI overrides: ${S.filter(s => s.rsi != null && (s.rsi > (d.rules || {}).rsi_sell_call_above || s.rsi < (d.rules || {}).rsi_sell_put_below)).length}`)],
     ...ccEmaCards(d),
     ['Open option legs', legs.length, `${shorts.length} short · ${legs.length - shorts.length} hedge`],
     ['Act now', ccActNow(d), ccActNowSub(d), ccActNowBad(d) ? 'neg' : ''],
     ['Nearest short strike', nearest ? ccSigned(nearest.dist_pct) : '—', nearest ? `${nearest.symbol} ${ccStrike(nearest.strike)}${nearest.type} · ${ccSD(nearest.expiry)}` : 'No short legs', nearest && Math.abs(nearest.dist_pct) < 5 ? 'neg' : ''],
     ['Options MTM', (mtm >= 0 ? '+' : '−') + dhFmtRs(Math.abs(mtm)), 'Unrealised on the legs', mtm >= 0 ? 'pos' : 'neg'],
-  ]);
+  ]));
 
   const lvlOrd = { EXIT: 0, BREACH: 1, WARN: 2, ENTER: 3 };
   const tierRows = ccTierRows(d), alertsT = ccActionsBox(d, 'cal', tierRows, true), nAct = ccActRows(d, tierRows).length;
@@ -11638,14 +11638,14 @@ function ccZerodhaView(d) {
   const zMtm = zLegs.reduce((a, l) => a + (l.pnl_rs || 0), 0);
   const zNear = zLegs.filter(l => l.side === 'SHORT').sort((a, b) => Math.abs(a.dist_pct) - Math.abs(b.dist_pct))[0];
   const tierRows = ccTierRows(d), tn = k => tierRows.filter(r => r.tier === k).length;
-  const kpis = a2Metrics([
+  const kpis = a2Metrics(ccBare([
     ccV3On0(d) ? ccV3EntryCard(d) : ['Entry signals', tierRows.length, `Tier 1: ${tn(1)} · Tier 2: ${tn(2)} · Tier 3: ${tn(3)} · Tier 4: ${tn(4)} · Tier 5: ${tn(5)} · Supertrend only, open-leg stocks left out`],
     ...ccEmaCards(d),
     ['Open option legs', (d.positions || {}).legs || 0, 'Expiries from ' + dhFmtDate((d.positions || {}).track_from) + ' · ' + ((d.positions || {}).ignored_legs || 0) + ' earlier legs ignored'],
     ['Act now', ccActNow(d), ccActNowSub(d), ccActNowBad(d) ? 'neg' : ''],
     ['Nearest short strike', zNear ? ccSigned(zNear.dist_pct) : '—', zNear ? `${zNear.symbol} ${ccStrike(zNear.strike)}${zNear.type} · ${ccSD(zNear.expiry)}` : 'No short legs', zNear && Math.abs(zNear.dist_pct) < 5 ? 'neg' : ''],
     ['Options MTM', (zMtm >= 0 ? '+' : '−') + dhFmtRs(Math.abs(zMtm)), 'Unrealised on the legs (broker P&L)', zMtm >= 0 ? 'pos' : 'neg'],
-  ]);
+  ]));
   const S_legs = S.flatMap(s => (s.legs || []).map(l => ({ ...l, stock: s })));
   const struct = s => s.desired === 'PUT_SPREAD' ? 'BPS' : 'Sell call';
   ccPrio(S);
@@ -12167,6 +12167,7 @@ function a2Panel(title, small, body) {
 }
 const a2Rows = rows => '<div class="p2-body">' + rows.map(([l, v, c]) => `<div class="a2-row"><span>${l}</span><b class="${c || ''}">${v}</b></div>`).join('') + '</div>';
 const a2Table = (heads, rows) => `<table class="p2-table a2-t"><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+const ccBare = items => items.map(([l, v, , c]) => [l, v, '', c]);   // Options header: no explanation under the numbers (user, 2026-12-06)
 const a2Metrics = items => '<section class="d2-kpis a2-kpis' + (items.length === 7 ? ' a2-kpis7' : items.length === 8 ? ' a2-kpis8' : '') + '">' + items.map(([l, v, desc, c]) => `<div class="d2-kpi"><div class="d2-label">${l}</div><div class="d2-value ${c || ''}">${v}</div><div class="d2-note">${desc}</div></div>`).join('') + '</section>';
 const a2Items = items => '<div class="a2-items">' + items.map(([dot, t, desc]) => `<div class="a2-item"><i class="dot ${dot || ''}"></i><div><b>${t}</b><div class="d">${desc}</div></div></div>`).join('') + '</div>';
 const a2Pending = (what, why) => `<div class="a2-pending"><b>${what}</b><br>${why}</div>`;
