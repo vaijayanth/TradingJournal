@@ -11,7 +11,7 @@ BODY_MIN = 20.0
 ALPHA = 2 / 22
 
 
-def _bar(i, hh, ll, ho, hc, col, ema, dates):
+def _bar(i, hh, ll, ho, hc, col, ema, dates, cl=None):
     rng = hh[i] - ll[i]
     red = col[i] == "red"
     wick = ((hh[i] - ho[i]) if red else (ho[i] - ll[i])) / rng * 100 if rng > 0 else 100.0
@@ -23,7 +23,8 @@ def _bar(i, hh, ll, ho, hc, col, ema, dates):
         elif hc[i - 1] >= ema[i - 1] and hc[i] < ema[i]:
             cross = "down"
     return {"colour": col[i], "pos": "above" if hc[i] > ema[i] else "below", "cross": cross, "flip": bool(i >= 1 and col[i] != col[i - 1]), "wick": round(wick, 1), "body": round(body, 1),
-            "clean": bool(wick <= WICK_MAX and body >= BODY_MIN), "date": str(dates[i])[:10]}
+            "clean": bool(wick <= WICK_MAX and body >= BODY_MIN), "date": str(dates[i])[:10],
+            "hh": round(float(hh[i]), 2), "ll": round(float(ll[i]), 2), "close": None if cl is None else round(float(cl[i]), 2)}
 
 
 def v3raw(hi, lo, cl, hc, ho, col, dates):
@@ -36,7 +37,7 @@ def v3raw(hi, lo, cl, hc, ho, col, dates):
     ema = [hc[0]]
     for i in range(1, n):
         ema.append(hc[i] * ALPHA + ema[-1] * (1 - ALPHA))
-    return {"bars": [_bar(n - 1 - k, hh, ll, ho, hc, col, ema, dates) for k in range(3)], "last": {"hc": round(hc[-1], 4), "ema": round(ema[-1], 4), "colour": col[-1]}}
+    return {"bars": [_bar(n - 1 - k, hh, ll, ho, hc, col, ema, dates, cl) for k in range(3)], "last": {"hc": round(hc[-1], 4), "ema": round(ema[-1], 4), "colour": col[-1]}}
 
 
 def _prov_bar(raw, r):
@@ -53,7 +54,7 @@ def _prov_bar(raw, r):
     body = abs(hc - ho) / rng * 100 if rng > 0 else 0.0
     cross = "up" if last["hc"] <= last["ema"] and hc > ema else "down" if last["hc"] >= last["ema"] and hc < ema else None
     return {"colour": col, "pos": "above" if hc > ema else "below", "cross": cross, "flip": col != last["colour"], "wick": round(wick, 1), "body": round(body, 1),
-            "clean": bool(wick <= WICK_MAX and body >= BODY_MIN), "date": "today", "prov": True}
+            "clean": bool(wick <= WICK_MAX and body >= BODY_MIN), "date": "today", "prov": True, "hh": round(float(hh), 2), "ll": round(float(ll), 2), "close": None}
 
 
 def signals(s_, r_, ban):
@@ -88,7 +89,8 @@ def signals(s_, r_, ban):
     for side, colr, pos, cx, open_ in (("CS", "red", "below", "down", bool(cs)), ("BPS", "green", "above", "up", bool(bps))):
         b = pick(lambda b: b["clean"] and b["colour"] == colr and b["pos"] == pos and (b["cross"] == cx or b["flip"]))
         if b:
-            entries.append({"side": side, "kind": "add" if open_ else "entry", "age": b["age"], "prov": bool(b.get("prov")), "how": "crossed" if b["cross"] == cx else "flipped", "date": b["date"], "blocks": blocks})
+            entries.append({"side": side, "kind": "add" if open_ else "entry", "age": b["age"], "prov": bool(b.get("prov")), "how": "crossed" if b["cross"] == cx else "flipped", "date": b["date"], "blocks": blocks,
+                            "ha_hi": b.get("hh"), "ha_lo": b.get("ll"), "sig_close": b.get("close")})
     hedge = release = None
     if cs and not call_h:
         b = pick(lambda b: b["clean"] and b["colour"] == "green" and b["pos"] == "above")
@@ -106,6 +108,34 @@ def signals(s_, r_, ban):
             release = release or {"side": side, "age": b["age"], "prov": bool(b.get("prov")), "date": b["date"]}
     lst = raw["last"]; vs = round((lst["hc"] / lst["ema"] - 1) * 100, 2) if lst.get("ema") else None   # HA close vs its 21 EMA, % (Options tabs column, 2026-12-05)
     return {"entries": entries, "hedge": hedge, "release": release, "vs": vs, "open": {"cs": bool(cs), "bps": bool(bps), "call_hedged": call_h, "put_hedged": put_h}}
+
+
+MIN_DTE = 21      # plan uses the first listed expiry at least this many days out (assumption, 2026-12-06)
+
+
+def plan(e, m, today):
+    """Strike plan for a v3 entry (user, 2026-12-06): CS = first listed CE strike above the signal candle's HA high, hedge two listed strikes further up;
+    BPS = last listed PE strike below the HA low, hedge two strikes further down. Returns None without a strike list or candle level. Information only."""
+    from datetime import date as _d
+    ks = (m or {}).get("strikes") or {}
+    lots = (m or {}).get("lot") or {}
+    exp = next((x for x in sorted(ks) if (_d.fromisoformat(x) - today).days >= MIN_DTE), None)
+    if not exp:
+        return None
+    cs = e["side"] == "CS"
+    lvl = e.get("ha_hi") if cs else e.get("ha_lo")
+    lst = sorted(ks[exp].get("CE" if cs else "PE") or [])
+    if lvl is None or not lst:
+        return None
+    if cs:
+        i = next((k for k, v in enumerate(lst) if v > lvl), None)
+        j = None if i is None else i + 2
+    else:
+        i = next((k for k in range(len(lst) - 1, -1, -1) if lst[k] < lvl), None)
+        j = None if i is None else i - 2
+    if i is None or j is None or j < 0 or j >= len(lst):
+        return None
+    return {"expiry": exp, "sell": lst[i], "buy": lst[j], "type": "CE" if cs else "PE", "lot": lots.get(exp), "level": lvl}
 
 
 def alerts(stocks):

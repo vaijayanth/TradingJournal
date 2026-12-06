@@ -359,7 +359,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 10 for s in symbols):
+        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 11 for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -391,7 +391,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
                 days += 1
             chart[s] = _ha_chart(op, hi, lo, cl, hc, ho, x.index)
             out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 10, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), "v3raw": __import__("v3_signals").v3raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
+                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 11, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), "v3raw": __import__("v3_signals").v3raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:
@@ -935,6 +935,12 @@ def main():
             s_["v3"] = p3.signals(s_, _ha.get(s_.get("symbol")), _bans)
         except Exception:  # noqa: BLE001
             s_["v3"] = None
+    for s_ in stocks:   # strike plan for each v3 entry (user, 2026-12-06): first strike beyond the signal candle's HA high / low, hedge two listed strikes further out
+        for e_ in ((s_.get("v3") or {}).get("entries") or []):
+            try:
+                e_["plan"] = p3.plan(e_, master.get(s_.get("symbol")) or {}, datetime.now(timezone(timedelta(hours=5, minutes=30))).date())
+            except Exception:  # noqa: BLE001
+                e_["plan"] = None
     alerts.extend(p3.alerts(stocks))
     # V2 Phase 2b (user, 2026-12-05): frozen levels, level-break alert, spread DTE alerts, journal. Information only. Own copy per broker.
     try:
