@@ -37,7 +37,13 @@ def v3raw(hi, lo, cl, hc, ho, col, dates):
     ema = [hc[0]]
     for i in range(1, n):
         ema.append(hc[i] * ALPHA + ema[-1] * (1 - ALPHA))
-    return {"bars": [_bar(n - 1 - k, hh, ll, ho, hc, col, ema, dates, cl) for k in range(3)], "last": {"hc": round(hc[-1], 4), "ema": round(ema[-1], 4), "colour": col[-1]}}
+    # crossing age (user, 2026-12-06): completed bars since the HA close last crossed its 21 EMA (0 = the latest bar crossed), the colour of that crossing bar and its date
+    up = hc[-1] > ema[-1]
+    run = 1
+    while run < n and ((hc[n - 1 - run] > ema[n - 1 - run]) == up):
+        run += 1
+    xc = None if run >= n else {"side": "above" if up else "below", "age": run - 1, "colour": col[n - run], "date": str(dates[n - run])[:10]}
+    return {"bars": [_bar(n - 1 - k, hh, ll, ho, hc, col, ema, dates, cl) for k in range(3)], "last": {"hc": round(hc[-1], 4), "ema": round(ema[-1], 4), "colour": col[-1]}, "xc": xc}
 
 
 def _prov_bar(raw, r):
@@ -107,7 +113,10 @@ def signals(s_, r_, ban):
         if b and b["colour"] == rel_col:
             release = release or {"side": side, "age": b["age"], "prov": bool(b.get("prov")), "date": b["date"]}
     lst = raw["last"]; vs = round((lst["hc"] / lst["ema"] - 1) * 100, 2) if lst.get("ema") else None   # HA close vs its 21 EMA, % (Options tabs column, 2026-12-05)
-    return {"entries": entries, "hedge": hedge, "release": release, "vs": vs, "open": {"cs": bool(cs), "bps": bool(bps), "call_hedged": call_h, "put_hedged": put_h}}
+    xc = raw.get("xc")   # crossing age: today's forming bar on the other side of the EMA = a provisional cross today (age -1)
+    if pb and xc and pb["pos"] != xc["side"]:
+        xc = {"side": pb["pos"], "age": -1, "colour": pb["colour"], "date": "today", "prov": True}
+    return {"entries": entries, "hedge": hedge, "release": release, "vs": vs, "xc": xc, "open": {"cs": bool(cs), "bps": bool(bps), "call_hedged": call_h, "put_hedged": put_h}}
 
 
 MIN_DTE = 21      # plan uses the first listed expiry at least this many days out (assumption, 2026-12-06)

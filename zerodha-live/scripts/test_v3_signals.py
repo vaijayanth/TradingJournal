@@ -78,5 +78,14 @@ e = v.signals(stock(), pv, set())["entries"]
 check("today's forming clean red bar under the EMA = provisional entry (age -1)", e and e[0]["prov"] and e[0]["age"] == -1 and e[0]["side"] == "CS")
 al = v.alerts([{**stock([leg("CE", 120)]), "v3": v.signals(stock([leg("CE", 120)]), row(g), set()), "symbol": "AAA"}])
 check("hedge signal becomes a WARN alert on the short leg", len(al) == 1 and al[0]["type"] == "Hedge signal" and al[0]["level"] == "WARN" and al[0]["strike"] == 120.0)
+# crossing age (user, 2026-12-06): flat then a 3-bar rise through the EMA
+import datetime as _dt
+_n = 60; _hc = [100.0] * 50 + [90.0] * 5 + [101.0, 103.0, 105.0, 107.0, 109.0]   # below the EMA, then crosses up on bar 55
+_ho = [h - 0.5 for h in _hc]; _col = ["green" if _hc[i] >= _ho[i] else "red" for i in range(_n)]
+_dates = [_dt.date(2026, 1, 1) + _dt.timedelta(days=i) for i in range(_n)]
+_r = v.v3raw(_hc, _hc, _hc, _hc, _ho, _col, _dates)
+check("crossing age counts bars since the cross", _r["xc"] and _r["xc"]["side"] == "above" and _r["xc"]["age"] == 4 and _r["xc"]["colour"] == "green")
+_s = v.signals({"symbol": "X", "legs": []}, {"v3raw": _r}, set())
+check("signals carries xc", _s["xc"]["age"] == 4)
 print("ALL PASS" if not fails else f"{len(fails)} FAILED")
 sys.exit(1 if fails else 0)
