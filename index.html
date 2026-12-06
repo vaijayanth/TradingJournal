@@ -1122,6 +1122,7 @@ th.te-sort { cursor:pointer; user-select:none; } th.te-sort:hover { color:var(--
 b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { font-weight:700; }
 
 /* ── MOBILE CARD TABLES (user, 2026-12-06: 'the entire UI is not optimised for mobile'): at phone width every Options / Live Trading / DI table row becomes a small card (stock on top, label + value pairs, wide cells such as Action full width); labels come from the header (mobLabel script) ── */
+.mob-sort { display:none; }
 @media (max-width: 640px) {
   table.mob-cards, table.mob-cards tbody { display:block; width:100%; min-width:0 !important; }
   table.mob-cards thead { display:none; }
@@ -1132,6 +1133,8 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
   table.mob-cards td:first-child[data-l]::before { display:none; }
   table.mob-cards td.mob-wide, table.mob-cards td[colspan] { grid-column:1 / -1; }
   table.mob-cards td.mob-empty { display:none; }
+  .mob-sort { display:flex !important; align-items:center; gap:8px; margin:6px 0; font-size:12px; color:var(--text-muted); }
+  .mob-sort select { flex:1; min-height:38px; background:var(--surface,var(--bg)); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:4px 8px; font-size:13px; }
   table.mob-cards tr.cc-grp, table.mob-cards tr.cc-det { display:block; }
   table.mob-cards tr.cc-grp td, table.mob-cards tr.cc-det td { display:block; }
   .p2-scroll, .table-wrap { overflow-x:visible; }
@@ -10770,11 +10773,12 @@ const ccExitCols = () => [ccBaseCols(ccStockCell)[0], { h: 'Position', v: r => (
     if (!x) return '<span style="color:var(--text-muted)" title="No cross in the stored history">no cross</span>';
     const col = x.colour === 'green' ? 'green' : 'red', t = x.age < 0 ? 'today (forming)' : ccAgoTxt(ccAgo(x.age, h.b));
     return `<span style="white-space:nowrap" title="HA close crossed ${x.side === 'above' ? 'above' : 'below'} its 21 EMA on ${x.date}; the crossing candle was ${x.colour}${r.xcOk ? ' (confirms the exit)' : ' (colour does not confirm: the new-colour candle is missing)'}">${t} <b style="color:var(--${col})">${x.colour}</b>${r.xcOk ? '' : ' <span style="color:var(--amber)">?</span>'}</span>`; } },
-  { h: 'Rule', v: r => ccExitRuleLbl(r), txt: true, w: 150, c: r => `<span style="white-space:nowrap${r.type === 'EMA exit' ? ';font-weight:600' : ''}">${dhEsc(ccExitRuleLbl(r))}</span>` }, ccEmaArrowCol(),
+  ccEmaArrowCol(),
   { h: 'HA', v: r => { const h = (window._ccHa || {})[r.symbol]; return h ? h.c : ''; }, ctr: true, w: 80, c: r => { const h = (window._ccHa || {})[r.symbol]; return h ? `<b style="color:var(--${h.c === 'green' ? 'green' : 'red'})" title="Latest completed Heikin-Ashi candle${h.d != null ? ', ' + h.d + ' day(s)' : ''}">${h.c === 'green' ? 'GREEN' : 'RED'}</b>` : ccDash; } },
   { h: 'Position P/L %', v: r => ccTradeBase(ccRowTrade(r)).posPct ?? -99999, ctr: true, w: 120, c: r => { const t = ccRowTrade(r); return ccPctCell(ccTradeBase(t).posPct, 'Whole structure P&L (short + hedge legs of this expiry) as a % of its net credit: ' + ccRsTxt(t.pnl)); } },
   { h: 'Short P/L %', v: r => ccTradeBase(ccRowTrade(r)).shortPct ?? -99999, ctr: true, w: 110, c: r => { const t = ccRowTrade(r); return ccPctCell(ccTradeBase(t).shortPct, 'Short leg P&L as a % of the premium sold: ' + ccRsTxt(t.shortPnl)); } },
-  { h: 'Action', v: r => ccExitAct(r), txt: true, w: 560, nw: 440, c: r => `<b title="${dhEsc((r.concern || '') + (r.action ? ' | ' + r.action : ''))}">${ccNum([ccExitAct(r)])}</b>${ccInBan(r.symbol) ? '<br>' + ccBanChip(true) : ''}` }];
+  { h: 'Action', v: r => ccExitAct(r), txt: true, w: 560, nw: 440, c: r => `<b title="${dhEsc((r.concern || '') + (r.action ? ' | ' + r.action : ''))}">${ccNum([ccExitAct(r)])}</b>${ccInBan(r.symbol) ? '<br>' + ccBanChip(true) : ''}` },
+  { h: 'Rule', v: r => ccExitRuleLbl(r), txt: true, w: 150, c: r => `<span style="white-space:nowrap${r.type === 'EMA exit' ? ';font-weight:600' : ''}">${dhEsc(ccExitRuleLbl(r))}</span>` }];
 // Fix tab on the new rules (user, 2026-12-06: build 1-4)
 const ccEmaWrong = (sym, t) => { const v = ((window._ccV3 || {})[sym] || {}).vs, h = (window._ccHa || {})[sym]; return v != null && !!h && ((t === 'CE' && v >= 0 && h.c === 'green') || (t === 'PE' && v < 0 && h.c === 'red')); };   // the Exit-tab EMA rule
 const ccFixEma = r => r.type !== 'Leftover hedge' && r.opt_type && ccEmaWrong(r.symbol, r.opt_type);
@@ -17698,8 +17702,29 @@ function renderAlphaNifty(closed, initialCapital) {
         td.classList.toggle('mob-empty', tx === '' || tx === '—' || tx === '-' || tx === '–');
         td.classList.toggle('mob-wide', /^(action|actions|note|reason|detail)/i.test(h) || tx.length > 38); }); });
   }
+  function sortBar(t) {
+    const hr = t.querySelector('thead tr:last-child'); if (!hr) return;
+    const ths = [...hr.children].map((h, i) => ({ i, h, tx: h.textContent.replace(/[▲▼]/g, '').replace(/\s+/g, ' ').trim() })).filter(o => o.tx && getComputedStyle(o.h).display !== 'none');
+    let mode = null, id = null;
+    if (t.querySelector('thead[id^="cc-th-"]')) { id = t.querySelector('thead').id.slice(6); if (typeof CC_T !== 'undefined' && CC_T[id]) mode = 'cc'; }
+    else if (t._te) mode = 'te';
+    const host = t.closest('.p2-scroll, .table-wrap') || t;
+    let bar = host.previousElementSibling && host.previousElementSibling.classList.contains('mob-sort') ? host.previousElementSibling : null;
+    if (!mode || !ths.length) { if (bar) bar.remove(); return; }
+    const sig = ths.map(o => o.i + o.tx).join('|');
+    const cur = mode === 'cc' ? CC_T[id].st : t._te;
+    const curKey = mode === 'cc' ? (cur.sort == null ? '' : cur.sort + '|' + cur.dir) : (cur.col == null ? '' : cur.col + '|' + cur.dir);
+    if (!bar) { bar = document.createElement('div'); bar.className = 'mob-sort'; bar.innerHTML = '<span>Sort by</span><select></select>'; host.parentNode.insertBefore(bar, host);
+      bar.querySelector('select').addEventListener('change', e => { const v = e.target.value;
+        if (mode === 'cc') { const st = CC_T[id].st; if (!v) { st.sort = null; st.dir = 1; } else { const [c, d] = v.split('|').map(Number); st.sort = c; st.dir = d; } ccTblApply(id); }
+        else { const st = t._te; if (!v) { st.col = null; st.dir = 1; } else { const [c, d] = v.split('|').map(Number); st.col = c; st.dir = d; } teApply(t); } }); }
+    const sel = bar.querySelector('select');
+    if (bar.dataset.sig !== sig) { bar.dataset.sig = sig;
+      sel.innerHTML = '<option value="">Default order</option>' + ths.map(o => `<option value="${o.i}|1">${o.tx} ↑</option><option value="${o.i}|-1">${o.tx} ↓</option>`).join(''); }
+    sel.value = curKey; if (sel.value !== curKey) sel.value = '';
+  }
   let busy = false, queued = false;
-  function run() { if (busy) { queued = true; return; } busy = true; try { document.querySelectorAll(SEL).forEach(label); } catch (e) {} busy = false; if (queued) { queued = false; setTimeout(run, 50); } }
+  function run() { if (busy) { queued = true; return; } busy = true; try { document.querySelectorAll(SEL).forEach(t => { label(t); sortBar(t); }); } catch (e) {} busy = false; if (queued) { queued = false; setTimeout(run, 50); } }
   let tm = null;
   const mo = new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => { mo.disconnect(); run(); mo.observe(document.body, { childList: true, subtree: true }); }, 120); });
   mo.observe(document.body, { childList: true, subtree: true }); run();
