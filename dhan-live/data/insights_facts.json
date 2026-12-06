@@ -1,6 +1,6 @@
 {
  "broker": "ND",
- "generated_at": "2026-12-05T17:43:26+05:30",
+ "generated_at": "2026-12-06T09:18:32+05:30",
  "as_of": "2026-12-04",
  "scope": "ND swing shares and ND stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
@@ -368,38 +368,38 @@
    "grid_pct_of_capital": {
     "market_-8pct": -0.29,
     "market_-5pct": -0.06,
-    "market_-3pct": 0.03,
+    "market_-3pct": 0.02,
     "market_+3pct": -0.25,
     "market_+5pct": -0.57,
-    "market_+10pct": -1.95,
+    "market_+10pct": -1.94,
     "market_-5pct_iv_x1.25": -0.19,
     "market_-8pct_iv_x1.5": -0.19
    },
    "grid_pnl_rs": {
-    "market_-8pct": -14345.0,
-    "market_-5pct": -2943.0,
-    "market_-3pct": 1252.0,
-    "market_+3pct": -12736.0,
-    "market_+5pct": -28692.0,
-    "market_+10pct": -97395.0,
-    "market_-5pct_iv_x1.25": -9694.0,
-    "market_-8pct_iv_x1.5": -9536.0
+    "market_-8pct": -14412.0,
+    "market_-5pct": -2982.0,
+    "market_-3pct": 1229.0,
+    "market_+3pct": -12706.0,
+    "market_+5pct": -28634.0,
+    "market_+10pct": -97223.0,
+    "market_-5pct_iv_x1.25": -9729.0,
+    "market_-8pct_iv_x1.5": -9585.0
    },
    "single_stock_gap_worst": [
     {
      "symbol": "BPCL",
      "move": "up 20%",
-     "pnl_rs": -113257.0
+     "pnl_rs": -113096.0
     },
     {
      "symbol": "CGPOWER",
      "move": "up 20%",
-     "pnl_rs": -69995.0
+     "pnl_rs": -69904.0
     },
     {
      "symbol": "BANKINDIA",
      "move": "down 20%",
-     "pnl_rs": -57497.0
+     "pnl_rs": -57553.0
     }
    ],
    "method": "Black-Scholes repricing of every open leg, implied vol solved from the live option price (fallback stock IV or 30%), all underlyings shocked together (beta 1), expiry unchanged, risk-free 0.065.",
@@ -923,17 +923,17 @@
    "stress_pct_of_capital": {
     "market_-8pct": -0.29,
     "market_-5pct": -0.06,
-    "market_-3pct": 0.03,
+    "market_-3pct": 0.02,
     "market_+3pct": -0.25,
     "market_+5pct": -0.57,
-    "market_+10pct": -1.95,
+    "market_+10pct": -1.94,
     "market_-5pct_iv_x1.25": -0.19,
     "market_-8pct_iv_x1.5": -0.19
    },
    "worst_single_stock_gap": {
     "symbol": "BPCL",
     "move": "up 20%",
-    "pnl_rs": -113257.0
+    "pnl_rs": -113096.0
    },
    "naked_call_stocks": 4
   },
@@ -1009,6 +1009,24 @@
     "unrealised_pl_rs": 12099.28,
     "combined_pl_rs": 9067.48,
     "combined_pl_pct_of_deployed": 2.3
+   },
+   "calmar": {
+    "backtest": {
+     "cagr_pct": 28.0,
+     "max_drawdown_pct": -15.4,
+     "calmar": 1.82
+    },
+    "walk_forward_note": "ND walk-forward since 2022 about 20-23% CAGR and about -15% drawdown (Calmar about 1.3-1.5)",
+    "live": {
+     "sessions": 33,
+     "available": false,
+     "max_drawdown_pct": -0.1,
+     "return_pct": 0.2,
+     "from": "2026-10-16",
+     "to": "2026-12-04",
+     "note": "Too early: 33 sessions of curve, a live Calmar needs about 250. The drawdown so far is shown for information."
+    },
+    "reading": "Calmar = CAGR / max drawdown. Backtest is the benchmark; judge live against it only after about a year. Below 1.0 on a live year means the book earns less than one point per point of drawdown suffered."
    },
    "note_closed_bias": "The closed trades are only what the Supertrend stop has already ejected, so their win rate understates the system (winners are still open); part of the rising green share with age is survivorship, because failed trades leave the cohort. Judge the open book and wait for the winners to exit.",
    "scale_up_gate": {

@@ -112,6 +112,33 @@ def passes(q):
 
 
 # ---------------------------------------------------------------- layers
+BT_CAGR, BT_DD = 28.0, -15.4            # 10-year live-rule backtest (CLAUDE.md, swing-backtest/RESULTS.md); Calmar = CAGR / |max drawdown|
+CALMAR_MIN_SESSIONS = 250             # a live Calmar is shown only after about a year of curve
+
+
+def calmar(sig):
+    """Backtest, walk-forward note and live Calmar. Live is suppressed until the curve has ~250 sessions (annualising weeks is noise)."""
+    ec = sig.get("equity_curve") or []
+    eq = [p["equity"] for p in ec if p.get("equity")]
+    live = {"sessions": len(eq), "available": False}
+    if eq:
+        peak, dd = eq[0], 0.0
+        for v in eq:
+            peak = max(peak, v)
+            dd = min(dd, v / peak - 1)
+        live.update({"max_drawdown_pct": r1(100 * dd), "return_pct": r1(100 * (eq[-1] / eq[0] - 1)), "from": ec[0].get("date"), "to": ec[-1].get("date")})
+        if len(eq) >= CALMAR_MIN_SESSIONS and dd < 0:
+            yrs = len(eq) / 250
+            c = (eq[-1] / eq[0]) ** (1 / yrs) - 1
+            live.update({"available": True, "cagr_pct": r1(100 * c), "calmar": round(c / -dd, 2)})
+        else:
+            live["note"] = f"Too early: {len(eq)} sessions of curve, a live Calmar needs about {CALMAR_MIN_SESSIONS}. The drawdown so far is shown for information."
+    return {"backtest": {"cagr_pct": BT_CAGR, "max_drawdown_pct": BT_DD, "calmar": round(BT_CAGR / -BT_DD, 2)},
+            "walk_forward_note": "ND walk-forward since 2022 about 20-23% CAGR and about -15% drawdown (Calmar about 1.3-1.5)",
+            "live": live,
+            "reading": "Calmar = CAGR / max drawdown. Backtest is the benchmark; judge live against it only after about a year. Below 1.0 on a live year means the book earns less than one point per point of drawdown suffered."}
+
+
 def book_shape(sig, Q):
     holds, closed = sig.get("holds") or [], sig.get("closed_trades") or []
     pl = [h["pl_pct"] for h in holds]
@@ -137,6 +164,7 @@ def book_shape(sig, Q):
     out["money"] = {"deployed_rs": round(deployed), "capital_base_rs": base, "deployed_pct_of_base": r1(100 * deployed / base) if base else None,
                     "realised_pl_rs": sz.get("realized_pl_rs"), "unrealised_pl_rs": sz.get("unrealized_pl_rs"), "combined_pl_rs": sz.get("combined_pl_rs"),
                     "combined_pl_pct_of_deployed": r1(100 * sz["combined_pl_rs"] / deployed) if deployed and sz.get("combined_pl_rs") is not None else None}
+    out["calmar"] = calmar(sig)
     out["note_closed_bias"] = ("The closed trades are only what the Supertrend stop has already ejected, so their win rate understates the system (winners are still open); "
                                "part of the rising green share with age is survivorship, because failed trades leave the cohort. Judge the open book and wait for the winners to exit.")
     out["scale_up_gate"] = {"closed_trades_needed": 100, "closed_trades_now": len(closed),

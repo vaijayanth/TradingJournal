@@ -422,3 +422,16 @@ Standalone call sale on the live V2 trigger (clean HA red flip, next open, 21-se
 | Spread, 2 lots | +Rs55.8L | 5.6% | 1.43 | -3.3% | -2.0% | 20 / 74 |
 
 Decomposition (naked, 1 lot, unlimited margin): held to expiry 92% expire worthless but the mean is -0.095% of spot (PF 0.75, worst -85%); with the live exits +0.058% (HA signal) against +0.040% (random entries), so the HA trigger adds about 0.02% of spot, about the cost. The spread edge turns negative at 2x cost (Rs30L: -Rs25.6L, PF 0.68) and its 0.05-delta wings are the illiquid strikes. The proxy sigma (max(30d realised x 1.15, 22%)) ran about 9% ABOVE real ATM IV (median 31.2% against 29.2%, bhavcopy Sep 2025 to Dec 2026), so real premiums are thinner, not richer. Open check: rerun on NSE bhavcopy settlement prices of the real 0.10-delta strikes. Information only; no rule, engine or order changed. The results CSVs in `results/` hold the Rs30L runs; the Rs1 Cr runs are in this section only.
+
+## AZ sector cap (2026-12-06, `sector_cap_study.py`, `results/sector_cap_az.csv`)
+Live AZ rules (flip-window 0, Rs30L, ladder every 50 trades, 6% idle cash). An entry is skipped when its sector would exceed the cap of invested cost (10+ positions open). Today's sector map applied to all years.
+
+| Cap | CAGR | Max DD | Calmar | PF | Entries skipped |
+|---|---|---|---|---|---|
+| none | 20.9% | -21.8% | 0.96 | 1.76 | 0 |
+| 40% | 21.4% | -21.8% | 0.98 | 1.77 | 6 |
+| 30% | 21.9% | -21.5% | 1.02 | 1.78 | 120 |
+| 25% | 20.9% | -20.5% | 1.02 | 1.73 | 268 |
+| 20% | 20.8% | -20.4% | 1.02 | 1.75 | 725 |
+
+Reading: a cap moves Calmar from 0.96 to about 1.02 and the drawdown by 0.3 to 1.4 points. That is inside single-path noise (random fill order, one history), so no edge is claimed and no rule changed. The live 45% Financial Services share is a risk in a financials sell-off, not something this 10-year path penalised.

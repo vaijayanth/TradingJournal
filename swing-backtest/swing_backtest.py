@@ -73,7 +73,7 @@ def load(data_dir, symbols, start, with_high_window):
     return raw
 
 
-def run(strategy, data_dir, symbols, start, slip, seed=0, fresh_only=True, cash_rate=0.0, tier_cap=None, flip_window=None, capital=None, size_pct=None, size_base="realised", base=None, step=None, double=False, every=None, block=None, block_adds=False):
+def run(strategy, data_dir, symbols, start, slip, seed=0, fresh_only=True, cash_rate=0.0, tier_cap=None, flip_window=None, capital=None, size_pct=None, size_base="realised", base=None, step=None, double=False, every=None, block=None, block_adds=False, sector_cap=None, sectors=None):
     cfg = dict(CFG[strategy])
     # market gate (user test, 2026-11-24): `block` = {date: True} on days when NEW entries are not allowed (e.g. Nifty Supertrend red); `block_adds` also stops
     # add-ons on those days. Exits are never blocked. Signals are read at the day's close, so the gate uses the same close.
@@ -137,6 +137,13 @@ def run(strategy, data_dir, symbols, start, slip, seed=0, fresh_only=True, cash_
                 qty = max(1, int(tier // px))
                 val = qty * px
                 ch = charges(val, "buy")
+                if sector_cap and sectors:   # study (2026-12-06): skip an entry when its sector would exceed `sector_cap` of the invested cost
+                    sec = sectors.get(sym)
+                    tot_inv = sum(p_["avg"] * p_["qty"] for p_ in pos.values())
+                    sec_inv = sum(p_["avg"] * p_["qty"] for s_, p_ in pos.items() if sectors.get(s_) == sec)
+                    if sec and tot_inv > 0 and (sec_inv + val) / (tot_inv + val) > sector_cap and len(pos) >= 10:
+                        missed.setdefault("sector", 0); missed["sector"] += 1
+                        continue
                 if cash >= val + ch:
                     cash -= val + ch
                     fees += ch
