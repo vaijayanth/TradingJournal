@@ -10510,7 +10510,7 @@ function ccPick(bar, prefix, keys, name, store) {
   try { localStorage.setItem(store, name); } catch (e) {}
 }
 function ccTab(name) { ccPick('cc-tabs', 'cc-v-', CC_TABS, CC_TABS.includes(name) ? name : 'options', CC_TAB_KEY); }
-function ccOTab(name) { ccTop(['legs', 'rules'].includes(name) && document.getElementById('cc-ov-' + name) ? name : 'alerts'); }
+function ccOTab(name) { ccTop(['legs', 'rules', 'cover'].includes(name) && document.getElementById('cc-ov-' + name) ? name : 'alerts'); }
 function ccSTab(name) { ccPick('cc-stabs', 'cc-sv-', CC_STABS, CC_STABS.includes(name) ? name : 'entry', CC_STAB_KEY); }
 
 const ccSD = iso => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[2] + '-' + P2_MONTHS[+m[1] - 1] : '—'; };
@@ -10703,7 +10703,7 @@ function ccTopBar(segs, nLegs, nActAll) {
   // tab order (user, 2026-11-30): the action tabs, then Open positions, then All, then Rules
   const mk = g => btn(g.k, g.label, g.n, g.k === 'exit' && g.n > 0), allTab = segs.find(g => g.k === 'all');
   const head = segs.length ? segs.filter(g => g.k !== 'all').map(g => (g.k === 'ha' ? btn('legs', 'Open positions', nLegs) : '') + mk(g)).join('') + (segs.some(g => g.k === 'ha') ? '' : btn('legs', 'Open positions', nLegs)) + (allTab ? mk(allTab) : '') : btn('alerts', 'Actions', nActAll) + btn('legs', 'Open positions', nLegs);
-  return `<div class="dhm-tabs" id="cc-otabs" role="tablist" onkeydown="ccTabKey(event)" style="margin-top:14px">` + head + '<span class="dhm-sep" aria-hidden="true"></span>' + btn('rules', 'Rules', null) + '</div>';
+  return `<div class="dhm-tabs" id="cc-otabs" role="tablist" onkeydown="ccTabKey(event)" style="margin-top:14px">` + head + (window._ccCoverN != null ? btn('cover', 'Covered calls', window._ccCoverN) : '') + '<span class="dhm-sep" aria-hidden="true"></span>' + btn('rules', 'Rules', null) + '</div>';
 }
 // Arrow / Home / End move between the tabs (tab pattern)
 function ccTabKey(e) {
@@ -10716,10 +10716,10 @@ function ccTabKey(e) {
 function ccTop(key) {
   const segs = (window._ccSegs || []).map(g => g.k);
   let k = key === 'alerts' ? (segs.includes(window._ccSeg) ? window._ccSeg : (segs.find(x => x !== 'all' && (window._ccSegN || {})[x] > 0) || segs[0] || 'alerts')) : key;
-  if (!segs.includes(k) && !['alerts', 'legs', 'rules'].includes(k)) k = segs[0] || 'alerts';
+  if (!segs.includes(k) && !['alerts', 'legs', 'rules', 'cover'].includes(k)) k = segs[0] || 'alerts';
   const view = segs.includes(k) || k === 'alerts' ? 'alerts' : k;
   if (segs.includes(k)) ccSegShow(k);
-  ['alerts', 'legs', 'rules'].forEach(v => { const el = document.getElementById('cc-ov-' + v); if (el) el.classList.toggle('active', v === view); });
+  ['alerts', 'legs', 'rules', 'cover'].forEach(v => { const el = document.getElementById('cc-ov-' + v); if (el) el.classList.toggle('active', v === view); });
   document.querySelectorAll('#cc-otabs .dhm-tab').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && b.scrollIntoView) { try { b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} } });
   try { localStorage.setItem(CC_OTAB_KEY, view); localStorage.setItem('tj_ccz_tab', view); } catch (e) {}
 }
@@ -11739,7 +11739,51 @@ function ccSharesView(d) {
 
 // Zerodha covered call: signals only (no option quotes / positions are pulled), every Nifty F&O stock
 const CCZ_TABS = ['alerts', 'signals', 'legs', 'rules'];
-function ccZTab(name) { ccTop(['legs', 'rules'].includes(name) && document.getElementById('cc-ov-' + name) ? name : 'alerts'); }
+function ccZTab(name) { ccTop(['legs', 'rules', 'cover'].includes(name) && document.getElementById('cc-ov-' + name) ? name : 'alerts'); }
+// DI covered-call eligibility (user, 2026-12-07: 'show covered call eligible stocks'): a stock is eligible when the shares held cover at least one full lot not already used by a short call. Information only: no premium, rule or order uses it.
+function ccCoverRows(d) {
+  const H = (window._diH && window._diH.rows) || [], hm = Object.fromEntries(H.map(r => [r.symbol, r]));
+  return (d.stocks || []).filter(s => hm[s.symbol] && (s.expiries || [])[0] && s.expiries[0].lot).map(s => {
+    const h = hm[s.symbol], lot = s.expiries[0].lot, held = Math.floor(h.qty / lot);
+    const shortQ = (s.legs || []).filter(l => l.side === 'SHORT' && l.type === 'CE').reduce((a, l) => a + (l.qty || 0), 0), usedL = Math.ceil(shortQ / lot - 1e-9), free = Math.max(0, held - usedL);
+    const ha = s.ha_colour, vs = (s.v3 || {}).vs, below = vs != null && vs < 0, ban = ccInBan(s.symbol), ev = (s.events || []).filter(e => { const n = Math.round((new Date(e.date + 'T00:00:00') - new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00')) / 864e5); return n >= 0 && n <= 7; });
+    let fit, cls = '', act;
+    if (held < 1) { fit = 'Under 1 lot'; act = `Hold ${h.qty.toLocaleString('en-IN')} of ${lot.toLocaleString('en-IN')} shares: ${(lot - h.qty).toLocaleString('en-IN')} more make one lot`; }
+    else if (usedL > held) { fit = 'Over-sold'; cls = 'neg'; act = `${usedL} lots of calls sold against ${held} lot${held > 1 ? 's' : ''} of shares: ${usedL - held} lot${usedL - held > 1 ? 's are' : ' is'} naked`; }
+    else if (free < 1) { fit = 'Fully covered'; act = `${usedL} lot${usedL > 1 ? 's' : ''} already sold against the shares`; }
+    else if (ban || ev.length) { fit = 'Blocked'; cls = 'neg'; act = ban ? 'In the F&O ban' : ev.map(e => e.label + ' ' + dhFmtDate(e.date)).join(', ') + ' inside 7 days'; }
+    else if (ha === 'red' && below) { fit = 'Good'; cls = 'pos'; act = `Sell ${free} lot${free > 1 ? 's' : ''} of calls: HA red and below its 21 EMA`; }
+    else if (ha === 'red') { fit = 'Fair'; act = 'HA red but still above its 21 EMA: wait for the cross, or sell ' + free + ' lot' + (free > 1 ? 's' : '') + ' now'; }
+    else { fit = 'Not now'; act = 'HA green: no pullback to sell into'; }
+    if (free >= 1 && fit !== 'Blocked' && h.unrealised_pct < -10) act += ' · below cost (' + Math.round(h.unrealised_pct) + '%): a strike above cost ' + h.avg_cost.toFixed(1) + ' sits far out of the money';
+    else if (free >= 1 && fit !== 'Blocked') act += ' · strike above your cost ' + h.avg_cost.toFixed(1);
+    return { symbol: s.symbol, qty: h.qty, lot, held, usedL, free, fit, cls, act, pl: h.unrealised_pct, yld: h.yield_on_value_pct, cost: h.avg_cost, ord: { Good: 0, Fair: 1, Blocked: 2, 'Not now': 3, 'Over-sold': 4, 'Fully covered': 5, 'Under 1 lot': 6 }[fit] };
+  });
+}
+function ccCoverView(d) {
+  if (window._diH === undefined) { window._diH = null; fetch(((WORKSPACES.icici || {}).holdingsUrl) + '?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { window._diH = j; if (WS.id === 'icici' && window._cc) ccRender(window._cc); }).catch(() => {}); }
+  if (!window._diH) return { n: null, html: '' };
+  const rows = ccCoverRows(d), elig = rows.filter(r => r.free >= 1);
+  const age = window._diH.holdings_age_days, pill = r => `<b class="${r.cls}">${dhEsc(r.fit)}</b>`;
+  const t = ccTbl('cover', {
+    title: 'Covered calls', hint: 'Eligible = the shares you hold cover at least one full lot that no short call already uses. Good = HA red and below its 21 EMA (selling into weakness), Fair = HA red above the EMA, Not now = HA green. Holdings as of ' + dhFmtDate(window._diH.holdings_as_of) + (age != null ? ' (' + age + ' days ago)' : '') + '; no option prices are pulled, so premiums are not shown. Information only.',
+    rows, search: r => r.symbol, empty: 'No holdings with listed options.', sort: [-1, 1], defKey: r => r.ord * 1e6 - r.free, fixed: true,
+    filters: [['elig', 'Eligible (1+ free lot)', r => r.free >= 1], ['all', 'All holdings with options', () => true], ['under', 'Under 1 lot', r => r.held < 1], ['over', 'Over-sold', r => r.fit === 'Over-sold']], defFilter: 'elig',
+    cols: [
+      { h: 'Stock', v: r => r.symbol, c: r => ccStk(r.symbol), txt: true, w: 130 },
+      { h: 'Fit', v: r => r.ord, c: pill, ctr: true, w: 100 },
+      { h: 'Free lots', v: r => r.free, c: r => r.free ? '<b>' + r.free + '</b> <span style="color:var(--text-muted)">of ' + r.held + '</span>' : ccDash, ctr: true, w: 84 },
+      { h: 'Shares / lot', v: r => r.qty / r.lot, c: r => r.qty.toLocaleString('en-IN') + ' <span style="color:var(--text-muted)">/ ' + r.lot.toLocaleString('en-IN') + '</span>', ctr: true, w: 130 },
+      { h: 'Vs cost', v: r => r.pl, c: r => ccPctCell(r.pl, 'Unrealised gain / loss on cost, avg ' + r.cost.toFixed(2)), ctr: true, w: 80 },
+      { h: 'Supertrend', v: r => ccTrendOf(r.symbol), c: ccStCell, txt: true, ctr: true, w: 96 },
+      { h: 'HA', v: r => ((window._ccHa || {})[r.symbol] || {}).c || '', c: ccHaCell, txt: true, ctr: true, w: 118 },
+      ccEmaArrowCol(),
+      { h: 'Yield', v: r => r.yld, c: r => r.yld != null ? r.yld.toFixed(1) + '%' : ccDash, ctr: true, w: 66 },
+      { h: 'Action', v: r => r.act, txt: true, nw: 300, c: r => dhEsc(r.act) },
+    ],
+  });
+  return { n: elig.length, html: t };
+}
 function ccZerodhaView(d) {
   const S = d.stocks || [], R = d.rules || {}, C = d.counts || {};
   const di = WS.id === 'icici', nd = WS.id === 'dhan', rcmd = di ? '/refresh-icici' : nd ? '/refresh-dhan' : '/refresh-zerodha', dir = di ? 'icici-live' : nd ? 'dhan-live' : 'zerodha-live', who = di ? 'DI' : nd ? 'ND' : 'AZ';
@@ -11792,9 +11836,10 @@ function ccZerodhaView(d) {
       ['Universe', di ? 'The DI dividend universe: only the stocks with listed options appear here' : nd ? 'The ND option universe (the investment-portfolio stocks with listed options)' : 'All Nifty F&O stocks except ' + ((d.excluded || []).join(', ') || 'none')],
     ]).concat(ccRulesCommon(R, di ? ['Stop protection', 'Not tracked for DI: place and watch the 3× stop in ICICIdirect'] : nd ? ['Stop protection', 'Each naked short should have a super order stop leg (about 3× the sold price); an orphaned or missing one raises Invalid stop order / No stop placed (scan_super_orders.py, the dhan-superorder skill)'] : ['Stop protection', 'Each short should have a buy-back GTT (stop 3× + profit target); an invalid or missing one raises Invalid GTT / No GTT placed (scan_gtts.py, the zerodha-gtt-order skill)']))));
   const foot = `<div class="d2-edge-foot" style="border:0">Market data ${dhFmtDate(d.market_data_date)} · no option quotes are pulled, so strikes and premiums for new trades are not shown · positions fetched ${PO.fetched_at ? dhFmtDate(String(PO.fetched_at).slice(0, 10)) : (di ? 'never (upload not connected yet)' : 'never (run ' + rcmd + ')')}.</div>`;
+  const cover = di ? ccCoverView(d) : null; window._ccCoverN = cover ? cover.n : null;
   const bar = ccTopBar(window._ccSegs || [], trades.length, nAct);
   const allStocks = `<details class="cc-allstocks" style="margin-top:12px"><summary style="cursor:pointer;font-size:12.5px;color:var(--text-secondary)">All stocks (${S.length}): trend, flip, open legs, events</summary>${sigT}</details>`;
-  return ccStrikeBanner(d) + kpis + bar + `<div id="cc-ov-alerts" class="a2-view">${alertsT}</div><div id="cc-ov-legs" class="a2-view">${legT}${allStocks}</div><div id="cc-ov-rules" class="a2-view">${rulesPanel}${foot}</div>`;
+  return ccStrikeBanner(d) + kpis + bar + `<div id="cc-ov-alerts" class="a2-view">${alertsT}</div><div id="cc-ov-legs" class="a2-view">${legT}${allStocks}</div>` + (cover ? `<div id="cc-ov-cover" class="a2-view">${cover.html}</div>` : '') + `<div id="cc-ov-rules" class="a2-view">${rulesPanel}${foot}</div>`;
 }
 
 function ccRender(d) {
