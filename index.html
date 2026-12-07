@@ -1403,6 +1403,11 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
     <div class="d2-nf-line" id="d2-nf-line" style="display:none"></div>
   </section>
 
+  <section class="d2-panel" id="d2-metals" style="display:none;margin-bottom:13px">
+    <div class="d2-panel-head"><div><div class="d2-title">Gold and silver</div></div><span class="d2-pill muted" id="d2-mt-pill">—</span></div>
+    <div class="d2-nf" id="d2-mt-body"></div>
+  </section>
+
   <section class="d2-panel" id="d2-insights" style="display:none;margin-bottom:13px">
     <div class="d2-panel-head"><div><div class="d2-title">Strategy insights</div><div class="d2-hint" id="d2-ins-sub">Written by Claude at each end-of-day refresh</div></div><span class="d2-pill muted" id="d2-ins-pill">—</span></div>
     <div class="d2-ins-body" id="d2-ins-body"></div>
@@ -8913,7 +8918,7 @@ const WS_KEY = 'tj_workspace';
 const WORKSPACES = {
   dhan:    { id: 'dhan',    label: 'ND',      strategy: 'dh252', source: 'MCP snapshot',  status: 'live',
              snapshotUrl: 'dhan-live/dhan_live_signals.json', insightsUrl: 'dhan-live/insights.json', banUrl: 'dhan-live/data/fno_ban.json',
-             ordersUrl: 'dhan-live/data/orders_snapshot.json', projectionUrl: 'dhan-live/data/projection.json', optLedgerUrl: 'dhan-live/data/option_ledger.json', niftyUrl: 'dhan-live/data/nifty_trend.json', crosscheckUrl: 'dhan-live/data/signal_crosscheck.json', guardUrl: 'dhan-live/data/guardrails.json',
+             ordersUrl: 'dhan-live/data/orders_snapshot.json', projectionUrl: 'dhan-live/data/projection.json', optLedgerUrl: 'dhan-live/data/option_ledger.json', niftyUrl: 'dhan-live/data/nifty_trend.json', metalsUrl: 'dhan-live/data/metals_trend.json', crosscheckUrl: 'dhan-live/data/signal_crosscheck.json', guardUrl: 'dhan-live/data/guardrails.json',
              copy: { refreshCmd: '/refresh-dhan', hasCC: true, strat: 'dh252', liveTitle: 'ND Live · dh252',
                      liveSub: "Live ND positions vs. backtester's daily Supertrend / 52-week-high signals", logoA: 'dh', logoB: '252', logoSub: '52-week-high swing',
                      entryShort: '52-week high, trend green', addShort: 'Down 6%+, trend green',
@@ -8929,7 +8934,7 @@ const WORKSPACES = {
              pages: { live: true, covcall: true, dashboard: 'v2', performance: 'v2', analysis: 'v2' } },   // 'v2' = contract-driven page-dashboard2
   zerodha: { id: 'zerodha', label: 'AZ',      strategy: 'F&O Supertrend', source: 'MCP snapshot', status: 'live',
              snapshotUrl: 'zerodha-live/zerodha_live_signals.json', insightsUrl: 'zerodha-live/insights.json', banUrl: 'zerodha-live/data/fno_ban.json',
-             ordersUrl: 'zerodha-live/data/orders_snapshot.json', projectionUrl: 'zerodha-live/data/projection.json', optLedgerUrl: 'zerodha-live/data/option_ledger.json', niftyUrl: 'zerodha-live/data/nifty_trend.json', crosscheckUrl: 'zerodha-live/data/signal_crosscheck.json', guardUrl: 'zerodha-live/data/guardrails.json',
+             ordersUrl: 'zerodha-live/data/orders_snapshot.json', projectionUrl: 'zerodha-live/data/projection.json', optLedgerUrl: 'zerodha-live/data/option_ledger.json', niftyUrl: 'zerodha-live/data/nifty_trend.json', metalsUrl: 'zerodha-live/data/metals_trend.json', crosscheckUrl: 'zerodha-live/data/signal_crosscheck.json', guardUrl: 'zerodha-live/data/guardrails.json',
              ccUrl: 'zerodha-live/covered_call_signals.json',
              cfg: { staleDays: 3, addTriggerPct: -6, addCooldownDays: 7, addFraction: 0.1,
                     bt: { label: '10-yr backtest · Rs30L start · Rs20k + Rs5k ladder · flip-today entry · 6% on idle cash', cagr: 20.21, maxDd: -21.32, winRate: 41.2, pf: 1.75, avgWin: 21.0, avgLoss: -6.8, holdWin: 106, holdLoss: 36, maxPos: 136, trades: 3656 } },
@@ -10102,7 +10107,7 @@ function d2Render(d) {
     + `Marked to market at the last close.`);
 
   try { d2RenderScore(d); } catch (e) { console.error('Scorecard error:', e); }
-  d2RenderNifty();
+  d2RenderNifty(); d2RenderMetals();
   d2RenderInsights();
 
   // Attention queues
@@ -10139,6 +10144,38 @@ function d2Render(d) {
 // ── Strategy insights (user, 2026-11-18): one box per workspace, written by Claude at each refresh into <broker>-live/insights.json ──
 // ── Nifty direction strip (user, 2026-11-28): this workspace's own data/nifty_trend.json (scripts/nifty_trend.py, run by the refresh). Information only.
 WS.nifty = WS.nifty || {};
+// Gold and silver strip (user, 2026-12-07): Supertrend, Heikin-Ashi, 21 EMA side and cross for GC=F / SI=F, the gold / silver ratio and rupee equivalents (no duty or GST). Information only.
+WS.metals = WS.metals || {};
+function d2RenderMetals() {
+  const id = WS.id, panel = document.getElementById('d2-metals'); if (!panel) return;
+  const url = (WORKSPACES[id] || {}).metalsUrl;
+  if (!url) { panel.style.display = 'none'; return; }
+  const draw = j => { if (id === WS.id) d2MetalsDraw(j); };
+  if (WS.metals[id]) { draw(WS.metals[id]); return; }
+  fetch(url + '?t=' + Date.now()).then(r => r.ok ? r.json() : Promise.reject()).then(j => { WS.metals[id] = j; draw(j); }).catch(() => { if (id === WS.id) panel.style.display = 'none'; });
+}
+function d2MetalsDraw(j) {
+  const panel = document.getElementById('d2-metals'); panel.style.display = '';
+  const fmtD = x => new Date(x + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), sg = x => (x >= 0 ? '+' : '') + x.toFixed(2) + '%', n0 = x => Math.round(x).toLocaleString('en-IN');
+  const cell = (lab, val, note, cls) => `<div class="d2-kpi"><div class="d2-label">${lab}</div><div class="d2-value ${cls || ''}">${val}</div><div class="d2-note">${note}</div></div>`;
+  const row = (name, m, unit) => {
+    const h = m.ha, up = m.st === 'GREEN', xc = h.xc || {}, above = h.side === 'above';
+    return cell(name + ' (' + unit + ')', m.close.toLocaleString('en-US', { maximumFractionDigits: 2 }), sg(m.chg_pct) + ' on the day · ' + fmtD(m.as_of) + ' close', m.chg_pct >= 0 ? 'pos' : 'neg')
+      + cell('Supertrend', up ? 'Green' : 'Red', 'since ' + fmtD(m.since) + ' · ' + m.age_td + ' session' + (m.age_td === 1 ? '' : 's') + ' · ' + m.to_flip_pct.toFixed(1) + '% to flip line', up ? 'pos' : 'neg')
+      + cell('Heikin-Ashi', h.colour === 'green' ? 'Green' : 'Red', h.colour + ' for ' + h.run + ' bar' + (h.run > 1 ? 's' : ''), h.colour === 'green' ? 'pos' : 'neg')
+      + cell('Vs 21 EMA (HA close)', above ? 'Above' : 'Below', sg(h.vs_ema_pct), above ? 'pos' : 'neg')
+      + cell('21 EMA cross', 'Crossed ' + (xc.side || ''), (xc.age != null ? xc.age + ' sessions ago · ' : '') + (xc.colour || '') + ' candle' + (xc.date ? ' · ' + fmtD(xc.date) : ''), xc.side === 'above' ? 'pos' : 'neg');
+  };
+  document.getElementById('d2-mt-body').innerHTML = row('Gold', j.gold, 'USD/oz') + row('Silver', j.silver, 'USD/oz')
+    + cell('Gold / silver ratio', j.ratio.toFixed(1), sg(j.ratio_chg_20d_pct) + ' in 20 sessions · ' + (j.ratio_chg_20d_pct > 0 ? 'gold leading' : 'silver leading'))
+    + cell('USD / INR', j.usdinr ? j.usdinr.toFixed(2) : '—', 'rupee converts the dollar price')
+    + cell('Gold in rupees', j.gold_inr_10g ? '₹' + n0(j.gold_inr_10g) : '—', 'per 10 g, estimate · no duty or GST')
+    + cell('Silver in rupees', j.silver_inr_kg ? '₹' + n0(j.silver_inr_kg) : '—', 'per kg, estimate · no duty or GST')
+    + cell('20-session return', sg(j.gold.ret_20d_pct), 'gold · silver ' + sg(j.silver.ret_20d_pct), j.gold.ret_20d_pct >= 0 ? 'pos' : 'neg');
+  const pill = document.getElementById('d2-mt-pill'), g = j.gold.st === 'GREEN', s2 = j.silver.st === 'GREEN';
+  pill.textContent = g && s2 ? 'BOTH UP' : !g && !s2 ? 'BOTH DOWN' : 'MIXED'; pill.className = 'd2-pill' + (g && s2 ? '' : !g && !s2 ? ' down' : ' muted');
+  pill.title = 'Gold Supertrend ' + j.gold.st.toLowerCase() + ', silver ' + j.silver.st.toLowerCase() + '. Yahoo futures, daily, completed sessions.';
+}
 function d2RenderNifty() {
   const id = WS.id, panel = document.getElementById('d2-nifty'); if (!panel) return;
   const url = (WORKSPACES[id] || {}).niftyUrl;
