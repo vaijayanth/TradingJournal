@@ -25,6 +25,8 @@ AZ trades one kind of stock: **swing shares** (the Nifty F&O Supertrend stocks).
 
 ## Steps
 
+**0. Recent-refresh check (user, 2026-12-07: 'if I invoke a refresh skill, check if I did it within the last 2 hours and ask whether I want to run; balance token cost against freshness').** FIRST, before any other step, run `python scripts/recent_refresh.py --broker zerodha`. Exit 10 / a line starting `RECENT:` means this broker was already refreshed inside the last 2 hours: ask ONE question (AskUserQuestion) quoting the time and age, with options **Run a full refresh anyway** and **Skip: use the data from <HH:MM IST>** (recommend skipping when the market is closed and nothing was traded since). On Skip, stop, say what the existing data holds and give the next step; on Run, continue with step 1. Any other result: carry on. The user saying 'force' or 'full refresh' skips the question.
+
 **Swing-share add-ons switch OFF from 2026-11-30 (user, 2026-11-26; `add_on_off_from` in this broker's `data/rules.json`).** From that date the engine emits 0 add-ons: counts, plans and checklists show `0 add-ons (off)`, never an add-on step. 
 1. **Prep.** `git status`, `git pull --ff-only`. Stop and tell the user if the tree has unrelated uncommitted changes. If `data/baseline_from_sheet.json` does not exist, run `python zerodha-live/scripts/freeze_baseline.py` ONCE (never again; re-freezing double counts).
 2. **Zerodha login.** Call `mcp__claude_ai_Zerodha_Mcp__get_holdings` with `limit: 1`. If it says to log in (or "Failed to execute"), call `mcp__claude_ai_Zerodha_Mcp__login`, show the user the warning text it returns plus the link, and wait for them to confirm they authorised it.

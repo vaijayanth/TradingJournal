@@ -11,6 +11,8 @@ Run from the repo root of TradingJournal on branch `claude/beautiful-hamilton-fw
 
 ## Steps
 
+**0. Recent-refresh check (user, 2026-12-07: 'if I invoke a refresh skill, check if I did it within the last 2 hours and ask whether I want to run; balance token cost against freshness').** FIRST, before any other step, run `python scripts/recent_refresh.py --broker dhan`. Exit 10 / a line starting `RECENT:` means this broker was already refreshed inside the last 2 hours: ask ONE question (AskUserQuestion) quoting the time and age, with options **Run a full refresh anyway** and **Skip: use the data from <HH:MM IST>** (recommend skipping when the market is closed and nothing was traded since). On Skip, stop, say what the existing data holds and give the next step; on Run, continue with step 1. Any other result: carry on. The user saying 'force' or 'full refresh' skips the question.
+
 **Swing-share add-ons switch OFF from 2026-11-30 (user, 2026-11-26; `add_on_off_from` in this broker's `data/rules.json`).** From that date the engine emits 0 add-ons: counts, plans and checklists show `0 add-ons (off)`, never an add-on step. Investment-share averaging (green, loss >= 6%, 1/10, 7 days) is NOT affected and stays in the plan.
 
 
