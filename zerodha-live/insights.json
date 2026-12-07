@@ -1,13 +1,13 @@
 {
- "as_of": "4 Dec close, refreshed 7 Dec before the open (facts computed by code)",
- "written_at": "2026-12-07T08:55:46+05:30",
+ "as_of": "3 Dec signals, refreshed 7 Dec midday (facts computed by code)",
+ "written_at": "2026-12-07T13:16:46+05:30",
  "confidence": "low",
  "maturity": "7 closed trades (anecdote): outcome statistics are descriptive only; process and risk numbers are the signal.",
- "headline": "Quiet weekend: no new entries, two stop-outs already ordered, and every naked short call now has its stop.",
+ "headline": "No new swing entries, both red exits filled, and the day went into hedging: the open option book is mostly spreads now, with a pile of stale GTTs to clear.",
  "points": [
   {
    "label": "Swing",
-   "text": "No new entries on the latest signals. CROMPTON and CUB are red and both exits were ordered on Friday, so nothing is missing. Seven closed trades is still too few to read, and the closed list is only what the stop has cut, so the open book is the better guide. Financial stocks make up a large share of the money deployed.",
+   "text": "CROMPTON and CUB both sold this morning at a loss, which is the Supertrend exit doing its job. No new entries. Nine closed trades is still too few to judge, and the closed list is only what the stop has cut, so the open book is the better guide.",
    "facts": [
     "swing.today",
     "swing.earlier_trades",
@@ -16,7 +16,7 @@
   },
   {
    "label": "Options",
-   "text": "Nothing closed today because the market has not opened. ADANIENSOL's December call now has its protective GTT, so every naked short is covered. The unhedged short puts on CONCOR, INDUSINDBK, PAYTM and SHRIRAMFIN need a hedge or a close, and six puts show a clean red candle below the 21 EMA.",
+   "text": "You closed or rolled 56 option contracts today for roughly Rs3,000 net, buying hedges against the clean-candle signals. The biggest losers were the COFORGE call and the VMM put, which you closed. Unhedged now: INDUSINDBK 850 put. A few shorts, such as CGPOWER, COLPAL, LTF and NAUKRI, still show a signal for a hedge.",
    "facts": [
     "options_today.today",
     "risk_daily.discipline_checks"
@@ -24,19 +24,19 @@
   },
   {
    "label": "Events",
-   "text": "Only PATANJALI goes ex-dividend inside the 7-day window, on 11 Dec, and you hold neither its shares nor options. Results season starts mid-January.",
+   "text": "Nothing inside the 7-day window touches your open positions. Results season starts mid-January.",
    "facts": [
     "events.in_window"
    ]
   },
   {
    "label": "Risk management",
-   "text": "The ADANIENSOL stop was the one failed discipline check and is now placed. Financial Services is above the 40% sector warning, and 15 stocks carry open option alerts. The signals are provisional on Yahoo bars until the backtester publishes, so re-run after it does.",
+   "text": "All five discipline checks pass. Financial Services is above the 40% sector warning. The main housekeeping item is 26 GTTs on contracts you no longer hold, which would buy a new long if triggered, so they should be deleted before they fire. Market data is one session behind, so re-run after the backtester publishes.",
    "facts": [
     "risk_daily.discipline_checks",
     "risk_daily.swing_risk"
    ]
   }
  ],
- "action": "Decide on the four unhedged short puts before the open."
+ "action": "Delete the stale GTTs with /zerodha-gtt-order, then re-run the refresh after the close."
 }
