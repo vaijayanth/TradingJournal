@@ -1,43 +1,42 @@
 {
- "as_of": "4 Dec close (facts computed by code)",
- "written_at": "2026-12-05T16:07:37+05:30",
+ "as_of": "4 Dec close, refreshed 7 Dec before the open (facts computed by code)",
+ "written_at": "2026-12-07T08:53:06+05:30",
  "confidence": "low",
  "maturity": "7 closed trades (anecdote): outcome statistics are descriptive only; process and risk numbers are the signal.",
- "headline": "Options need attention: seven 3x stops fired today and cost more than the profit targets earned; the swing book is small and mixed.",
+ "headline": "Quiet weekend: no new entries, two stop-outs already ordered, and one short call still has no stop.",
  "points": [
   {
    "label": "Swing",
-   "text": "Seven closed trades is too few to read, and as on ND the closed list is only what the stop has cut. Of 47 open positions 60% are green, but the newest ones are mostly red, too fresh to judge. The one large loss was APLAPOLLO at -31%, a large company, so this was not a small-cap problem. Winners lean a little stronger on profit growth than losers, in groups too small to read. CROMPTON and CUB flipped red and both exits are ordered; no entries today.",
+   "text": "No new entries on the latest signals. CROMPTON and CUB are red and both exits were ordered on Friday, so nothing is missing. Seven closed trades is still too few to read, and the closed list is only what the stop has cut, so the open book is the better guide. Financial stocks make up a large share of the money deployed.",
    "facts": [
-    "strategy_layers.book_shape",
-    "strategy_layers.quality",
-    "swing.today"
+    "swing.today",
+    "swing.earlier_trades",
+    "strategy_layers.book_shape"
    ]
   },
   {
    "label": "Options",
-   "text": "39 contracts closed for a net loss of Rs20,812. Profit targets made Rs68,645, but seven 3x stops cost Rs67,283 and hedge-leg closes cost Rs22,494 (the price of protection). Since 26 Nov, 16 stops have cost Rs129,244 against 52 profit targets earning Rs198,374: stops are the price of selling premium, so the question is whether their frequency matches what you expect.",
+   "text": "Nothing closed today because the market has not opened. ADANIENSOL's December call still has no protective order and is the one gap to close. The unhedged short puts on CONCOR, INDUSINDBK, PAYTM and SHRIRAMFIN need a hedge or a close, and six puts show a clean red candle below the 21 EMA.",
    "facts": [
     "options_today.today",
-    "options_today.exit_reasons"
+    "risk_daily.discipline_checks"
    ]
   },
   {
    "label": "Events",
-   "text": "Only PATANJALI goes ex-dividend inside the 7-day window, on 11 Dec, and you hold neither its shares nor options. IOC around 18 Dec is an estimate and outside the window.",
+   "text": "Only PATANJALI goes ex-dividend inside the 7-day window, on 11 Dec, and you hold neither its shares nor options. Results season starts mid-January.",
    "facts": [
     "events.in_window"
    ]
   },
   {
    "label": "Risk management",
-   "text": "Financial Services is 45.5% of deployed capital, above the 40% guardrail warning. The bigger exposure is the call side: the stress estimate shows a 5% market rally costing about 10% of capital in the options book, and a 10% rally about 36%. The scale-up gate counts closed trades only (7 of 100), so it will read poorly until winners exit.",
+   "text": "Four of five discipline checks pass; the failed one is the short call on ADANIENSOL with no stop. Financial Services is above the 40% sector warning, and 15 stocks carry open option alerts. The signals are provisional on Yahoo bars until the backtester publishes, so re-run after it does.",
    "facts": [
-    "risk_daily.swing_risk",
-    "risk_daily.option_risk",
-    "strategy_layers.book_shape.scale_up_gate"
+    "risk_daily.discipline_checks",
+    "risk_daily.swing_risk"
    ]
   }
  ],
- "action": "Review how much short-call exposure you want carried into a sharp rally; no change to the stock rules."
+ "action": "Place the ADANIENSOL stop, then decide on the four unhedged puts before the open."
 }
