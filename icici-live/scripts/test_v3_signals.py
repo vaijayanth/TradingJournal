@@ -87,5 +87,21 @@ _r = v.v3raw(_hc, _hc, _hc, _hc, _ho, _col, _dates)
 check("crossing age counts bars since the cross", _r["xc"] and _r["xc"]["side"] == "above" and _r["xc"]["age"] == 4 and _r["xc"]["colour"] == "green")
 _s = v.signals({"symbol": "X", "legs": []}, {"v3raw": _r}, set())
 check("signals carries xc", _s["xc"]["age"] == 4)
+# validity of old setups (user, 2026-12-07: LTM)
+old_cs = [bar("green", "above", "up", True, date="2026-12-07"), bar("red", "below", "down", True, date="2026-12-04"), bar("green", "above", date="2026-12-03")]
+e = [x for x in v.signals(stock(), row(old_cs), set())["entries"] if x["side"] == "CS"]
+check("old CS setup is invalid once a later completed bar crossed back above the EMA", e and e[0]["age"] == 1 and e[0]["valid"] is False and "above" in e[0]["invalid"])
+old_ok = [bar("red", "below", None, False, clean=False, date="2026-12-07"), bar("red", "below", "down", True, date="2026-12-04"), bar("green", "above", date="2026-12-03")]
+e = v.signals(stock(), row(old_ok), set())["entries"]
+check("old CS setup stays valid while every later bar is still below the EMA", e and e[0]["age"] == 1 and e[0]["valid"] is True)
+prov = {"prov_colour": "green", "prov_close": 103.0, "next_open": 99.0, "live_high": 104.0, "live_low": 98.5}
+r = row(old_ok, prov); r["v3raw"]["last"] = {"hc": 100.0, "ema": 101.0, "colour": "red"}
+e = v.signals(stock(), r, set())["entries"]
+check("old CS setup is invalid when today's forming bar closes above the EMA", [x for x in e if x["side"] == "CS" and x["age"] == 1 and x["valid"] is False])
+check("a fresh setup (age 0) is always valid", v.signals(stock(), row(idle), set())["entries"][0]["valid"] is True)
+old_bps = [bar("red", "below", "down", True, date="2026-12-07"), bar("green", "above", "up", True, date="2026-12-04"), bar("red", "below", date="2026-12-03")]
+e = [x for x in v.signals(stock(), row(old_bps), set())["entries"] if x["side"] == "BPS"]
+check("old BPS setup is invalid once a later bar crossed back below the EMA", e and e[0]["valid"] is False and "below" in e[0]["invalid"])
+
 print("ALL PASS" if not fails else f"{len(fails)} FAILED")
 sys.exit(1 if fails else 0)

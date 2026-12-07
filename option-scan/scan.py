@@ -143,11 +143,13 @@ def analyse(bars, live=None):
         up, dn = hc[i - 1] <= ema[i - 1] and hc[i] > ema[i], hc[i - 1] >= ema[i - 1] and hc[i] < ema[i]
         cb.append({"age": age, "prov": prov, "col": col[i], "clean": clean, "above": hc[i] > ema[i], "cross_up": up, "cross_dn": dn, "flip": col[i] != col[i - 1], "date": d2[i]})
     ents = []
-    for b in cb:
+    for bi, b in enumerate(cb):
+        # validity (user, 2026-12-07): an older setup is dead once ANY later bar (the forming bar included) has its HA close back on the wrong side of the 21 EMA
+        later = cb[:bi]
         if b["clean"] and b["col"] == "red" and not b["above"] and (b["cross_dn"] or b["flip"]):
-            ents.append({"side": "CS", "age": b["age"], "prov": b["prov"], "how": "crossed below the 21 EMA" if b["cross_dn"] else "flipped to red", "date": b["date"]})
+            ents.append({"side": "CS", "age": b["age"], "prov": b["prov"], "how": "crossed below the 21 EMA" if b["cross_dn"] else "flipped to red", "date": b["date"], "valid": not any(x["above"] for x in later)})
         if b["clean"] and b["col"] == "green" and b["above"] and (b["cross_up"] or b["flip"]):
-            ents.append({"side": "BPS", "age": b["age"], "prov": b["prov"], "how": "crossed above the 21 EMA" if b["cross_up"] else "flipped to green", "date": b["date"]})
+            ents.append({"side": "BPS", "age": b["age"], "prov": b["prov"], "how": "crossed above the 21 EMA" if b["cross_up"] else "flipped to green", "date": b["date"], "valid": not any(not x["above"] for x in later)})
     out["v3"] = {"entries": ents, "bars": cb}
     # ---- level breach / retest against the immediate HA levels (completed-bar levels, live price)
     lv = []
@@ -500,6 +502,8 @@ def run(a):
     keys = {}
     for s, r in res.items():
         for e in r["v3"]["entries"]:
+            if e.get("valid") is False:
+                continue
             keys[f"{s}|v3|{e['side']}|{e['date']}"] = 1
     new = {k for k in keys if k not in prev.get("keys", {})} if prev else set()
     CACHE.mkdir(exist_ok=True)
@@ -526,6 +530,8 @@ def run(a):
     rows = []
     for s, r in res.items():
         for e in r["v3"]["entries"]:
+            if e.get("valid") is False and not a.all:   # cancelled by a later bar
+                continue
             k = f"{s}|v3|{e['side']}|{e['date']}"
             h = held.get(s, {})
             add = any(e["side"] in v for v in h.values())

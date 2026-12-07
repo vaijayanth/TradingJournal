@@ -21,6 +21,8 @@ for s in d["stocks"]:
             continue
         if e["blocks"] and not a.all:
             continue
+        if e.get("valid") is False and not a.all:   # old setup that a later bar has already cancelled (2026-12-07)
+            continue
         ent.append(dict(symbol=s["symbol"], ivp=s.get("ivp"), **e))
     for key, bucket in (("hedge", hed), ("release", rel)):
         if v.get(key):

@@ -105,6 +105,16 @@ def test_v3_entry_clean_only():
     assert not any(e["side"] == "CS" for e in r2["v3"]["entries"])
 
 
+def test_old_setup_validity():
+    # (user, 2026-12-07, LTM) a CS setup is cancelled once a later bar closes back above the 21 EMA
+    up = [100 + i for i in range(70)]
+    down = [up[-1] - 6 * (i + 1) for i in range(3)]
+    base = scan.analyse(bars(up + down))["v3"]["entries"]
+    assert all(e.get("valid") is not False for e in base if e["age"] == 0)
+    r = scan.analyse(bars(up + down + [down[-1] + 60, down[-1] + 120]))
+    assert not any(e["side"] == "CS" and e.get("valid") is not False for e in r["v3"]["entries"])
+
+
 if __name__ == "__main__":
     n = 0
     for k, v in list(globals().items()):

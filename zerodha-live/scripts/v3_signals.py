@@ -95,8 +95,13 @@ def signals(s_, r_, ban):
     for side, colr, pos, cx, open_ in (("CS", "red", "below", "down", bool(cs)), ("BPS", "green", "above", "up", bool(bps))):
         b = pick(lambda b: b["clean"] and b["colour"] == colr and b["pos"] == pos and (b["cross"] == cx or b["flip"]))
         if b:
+            # validity (user, 2026-12-07, LTM: 'big green candle above the 21 EMA, then why CS?'): an OLD setup (the signal bar is not the latest bar) is dead as soon as ANY later bar, today's forming bar included,
+            # has its HA close back on the wrong side of the 21 EMA (the user's exit rule: HA crosses back through the EMA). One definition for every table; the page and the CLI list only valid setups.
+            later = [x for x in seq if x["age"] < b["age"]]
+            bad = next((x for x in later if x["pos"] != pos), None) if b["age"] > 0 else None
             entries.append({"side": side, "kind": "add" if open_ else "entry", "age": b["age"], "prov": bool(b.get("prov")), "how": "crossed" if b["cross"] == cx else "flipped", "date": b["date"], "blocks": blocks,
-                            "ha_hi": b.get("hh"), "ha_lo": b.get("ll"), "sig_close": b.get("close")})
+                            "ha_hi": b.get("hh"), "ha_lo": b.get("ll"), "sig_close": b.get("close"), "valid": bad is None,
+                            "invalid": "" if bad is None else ("HA close is back %s its 21 EMA (%s)" % ("above" if pos == "below" else "below", "today so far" if bad.get("prov") else bad["date"]))})
     hedge = release = None
     if cs and not call_h:
         b = pick(lambda b: b["clean"] and b["colour"] == "green" and b["pos"] == "above")

@@ -68,7 +68,7 @@ $('side').onchange=drawSig;$('own').onchange=drawSig;drawSig();
 def main(src, out):
     d = json.load(open(src))
     keep = {k: d[k] for k in ("at", "market_open", "stats", "live_src", "ban", "res", "actions")}
-    keep["res"] = {k: {"entries": v.get("v3", {}).get("entries", [])} for k, v in d["res"].items()}
+    keep["res"] = {k: {"entries": [e for e in v.get("v3", {}).get("entries", []) if e.get("valid") is not False]} for k, v in d["res"].items()}
     open(out, "w", encoding="utf-8").write(PAGE.replace("__DATA__", json.dumps(keep, separators=(",", ":")).replace("</", "<\\/")))
 
 
