@@ -829,6 +829,27 @@ tbody tr:hover { filter: brightness(0.97); }
 .cc-hapop { position:fixed; z-index:9999; display:none; pointer-events:none; background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 28px rgba(0,0,0,.45); padding:10px 12px 8px; }
 .cc-hapop .hd { display:flex; gap:10px; align-items:baseline; font-size:12px; margin-bottom:4px; }
 .cc-hapop .hd b { font-size:14px; }
+.cc-op { cursor:help; border-bottom:1px dashed var(--amber); }
+.cc-op.hot { background:rgba(232,169,59,.18); border:1px solid var(--amber); color:var(--amber); border-radius:99px; padding:0 7px; }
+.cc-oppop { position:fixed; z-index:9999; display:none; gap:12px; pointer-events:none; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 10px 34px rgba(0,0,0,.5); padding:12px 14px; max-width:calc(100vw - 16px); }
+.cc-oppop .pn { width:500px; }
+.cc-oppop .ph { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; font-size:12px; }
+.cc-oppop .ph b { font-size:14px; }
+.cc-oppop .m { color:var(--text-muted); } .cc-oppop .g { color:var(--green); } .cc-oppop .r { color:var(--red); }
+.cc-oppop .kpg { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:6px 0; }
+.cc-oppop .kpg div { border:1px solid var(--border); border-radius:8px; padding:4px 8px; }
+.cc-oppop .kpg small { display:block; font-size:10px; color:var(--text-muted); text-transform:uppercase; }
+.cc-oppop .kpg span { font-weight:600; font-size:13px; }
+.cc-oppop .cap { margin:6px 0 2px; } .cc-oppop .cap .row { display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; gap:8px; } .cc-oppop .cap .row > span:last-child { white-space:nowrap; }
+.cc-oppop .bar { position:relative; height:9px; background:var(--border); border-radius:99px; }
+.cc-oppop .bar i { display:block; height:100%; border-radius:99px; background:var(--accent); } .cc-oppop .bar i.hot { background:var(--amber); }
+.cc-oppop .bar u { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--text-primary); opacity:.7; }
+.cc-oppop .alert { display:inline-block; margin-left:8px; padding:0 8px; border-radius:99px; border:1px solid var(--amber); background:rgba(232,169,59,.18); color:var(--amber); font-size:11px; font-weight:700; }
+.cc-oppop .lgd { display:flex; gap:12px; flex-wrap:wrap; font-size:11px; color:var(--text-muted); margin-top:4px; }
+.cc-oppop .lgd i { display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:4px; }
+.cc-oppop .lgt { width:100%; font-size:12px; border-collapse:collapse; margin-top:6px; } .cc-oppop .lgt th { text-align:left; color:var(--text-muted); font-weight:500; border-bottom:1px solid var(--border); padding:2px 6px; } .cc-oppop .lgt td { padding:2px 6px; }
+.cc-oppop .nt { font-size:11px; color:var(--text-muted); margin-top:6px; }
+@media (max-width:640px) { .cc-oppop { display:none !important; } }
 .cc-hapop svg { display:block; }
 .cc-lv { display:inline-block; margin-top:3px; font-size:10px; font-weight:600; border-radius:8px; padding:1px 6px; background:var(--amber-soft, rgba(255,176,32,.16)); color:var(--amber); white-space:nowrap; }
 .cc-stk-note{}
@@ -1136,7 +1157,7 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
   table.mob-cards td.mob-wide, table.mob-cards td[colspan] { grid-column:1 / -1; }
   table.mob-cards td.mob-empty { display:none; }
   .mob-sort { display:flex !important; align-items:center; gap:8px; margin:6px 0; font-size:12px; color:var(--text-muted); }
-  .mob-sort select { flex:1; min-height:38px; background:var(--surface,var(--bg)); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:4px 8px; font-size:13px; }
+  .mob-sort select { flex:1; min-height:38px; background:var(--surface,var(--bg)); color:var(--text-primary); border:1px solid var(--border); border-radius:8px; padding:4px 8px; font-size:13px; }
   table.mob-cards tr.cc-grp, table.mob-cards tr.cc-det { display:block; }
   table.mob-cards tr.cc-grp td, table.mob-cards tr.cc-det td { display:block; }
   .p2-scroll, .table-wrap { overflow-x:visible; }
@@ -10711,7 +10732,7 @@ const ccRightPos = r => { const c = ccTrendOf(r.symbol); return c === 'green' ? 
 const ccIvpOf = sym => ((window._ccIvp || {})[sym] || {}).ivp ?? -1;
 const ccIvpCell = sym => {
   const x = (window._ccIvp || {})[sym]; if (!x) return '<span style="color:var(--text-muted)">—</span>';
-  const col = x.ivp >= 70 ? 'var(--green)' : x.ivp >= 50 ? 'var(--text)' : x.ivp >= 30 ? 'var(--amber)' : 'var(--text-muted)';
+  const col = x.ivp >= 70 ? 'var(--green)' : x.ivp >= 50 ? 'var(--text-primary)' : x.ivp >= 30 ? 'var(--amber)' : 'var(--text-muted)';
   return `<b style="color:${col}" title="IV percentile ${x.ivp}: share of the last 252 sessions with a lower ATM IV · IV ${x.iv}% · IV rank ${x.ivr} · ${x.asof || '?'} close. 70+ = premium rich, below 30 = cheap. Information only.">${x.ivp}</b>`;
 };
 // Distance to the Supertrend flip (user, 2026-11-26): green = % the price can fall to the lower line before it turns red, red = % it can rise to the upper line before it turns green.
@@ -10719,7 +10740,7 @@ const ccIvpCell = sym => {
 const ccToFlipOf = sym => ((window._ccSt || {})[sym] || {}).d ?? 999;
 const ccToFlipCell = sym => {
   const x = (window._ccSt || {})[sym]; if (!x) return '<span style="color:var(--text-muted)">—</span>';
-  const edge = x.d <= 1.5, col = edge ? 'var(--amber)' : 'var(--text)';
+  const edge = x.d <= 1.5, col = edge ? 'var(--amber)' : 'var(--text-primary)';
   return `<span style="color:${col};white-space:nowrap" title="Supertrend ${x.c}, line ${x.line} vs price ${x.px} (bar ${x.bar}). ${edge ? 'Within 1.5% of flipping: the colour is on a knife-edge. ' : ''}Green = % to fall before red, red = % to rise before green.">${edge ? '⚠ ' : ''}${x.d.toFixed(1)}%<span style="color:var(--text-muted);font-size:10px"> ${x.c === 'green' ? '↓red' : '↑green'}</span></span>`;
 };
 const ccAlertCols = withType => (withType ? [{ h: 'Alert type', v: r => ccTypeOrd(r), c: r => ccTypePill(r) }] : []).concat([
@@ -10807,7 +10828,7 @@ const ccNextEv = sym => { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const 
 // HA close vs its 21 EMA (engine v3.vs, %): the dot is the colour, the number is how far the close sits from the EMA
 const ccVsCol = () => ({ h: 'HA vs 21 EMA', v: r => { const x = (window._ccV3 || {})[r.symbol]; return x && x.vs != null ? x.vs : -999; }, ctr: true, w: 110, c: r => { const x = (window._ccV3 || {})[r.symbol]; if (!x || x.vs == null) return ccDash; const up = x.vs >= 0;
   return `<span style="white-space:nowrap" title="Heikin-Ashi close is ${Math.abs(x.vs)}% ${up ? 'above' : 'below'} its 21-day EMA">${ccV2Sig(r)} <b style="color:var(--${up ? 'green' : 'red'})">${up ? '+' : '−'}${Math.abs(x.vs).toFixed(1)}%</b></span>`; } });
-const ccOpenCol = () => ({ h: 'Open', v: r => { const o = ccOF(r); return (o.ps ? 1 : 0) + (o.cs ? 2 : 0); }, ctr: true, w: 70, c: r => { const o = ccOF(r); return o.ps && o.cs ? '<b title="Bull put spread and a sold call are open">Both</b>' : o.ps ? ccYes(true, o.hedged === false ? 'Short put with no long hedge' : 'Bull put spread open').replace('Yes', 'BPS') : o.cs ? ccYes(true, 'Short call open').replace('Yes', 'CS') : ''; } });
+const ccOpenCol = () => ({ h: 'Open', v: r => { const o = ccOF(r); return (o.ps ? 1 : 0) + (o.cs ? 2 : 0); }, ctr: true, w: 70, c: r => { const o = ccOF(r); return o.ps && o.cs ? ccOpCell(r.symbol, 'both', 'Both') : o.ps ? ccOpCell(r.symbol, 'PE', 'BPS') : o.cs ? ccOpCell(r.symbol, 'CE', 'CS') : ''; } });
 const ccIvpCol = () => ccBaseCols(ccStockCell)[1];
 const ccEvCol15 = () => ({ h: 'Events (7d)', v: r => ((window._ccEv || {})[r.symbol] || []).map(e => e.date).sort()[0] || '9999', txt: true, w: 150, c: r => ccEventsCell(r.symbol, undefined, 7) });
 // Leg / hedge / position P&L for alert rows (they carry strike, expiry and opt_type)
@@ -10955,6 +10976,9 @@ function ccActRows(d, tierRows) {
   if (v3on) (d.stocks || []).forEach(x => { const vs = x.v3 && x.v3.vs, hc = x.ha_colour; if (vs == null || !hc) return;
     const seen = new Set(); (x.legs || []).filter(l => l.side === 'SHORT').forEach(l => { const t = l.type || l.opt_type, k = t + '|' + l.expiry; if (seen.has(k)) return; seen.add(k);
       if ((t === 'CE' && vs >= 0 && hc === 'green') || (t === 'PE' && vs < 0 && hc === 'red')) { const xc = x.v3.xc, ok = !!xc && xc.colour === (t === 'CE' ? 'green' : 'red'); al.push({ symbol: x.symbol, kind: 'exit', type: 'EMA exit', level: 'EXIT', ord: 0.1 + (ok ? 0 : 0.5) + (xc ? Math.max(xc.age, 0) / 1000 : 0.4), xcAge: xc ? xc.age : null, xcOk: ok, opt_type: t, expiry: l.expiry, strike: l.strike, concern: 'HA close is back ' + (t === 'CE' ? 'above' : 'below') + ' its 21 EMA on a ' + hc + ' candle', action: '' }); } }); });
+  (d.stocks || []).forEach(x => { if (!x.spot || al.some(a => a.type === 'Spread profit' && a.symbol === x.symbol)) return; const gs = {}; (x.legs || []).forEach(l => { const t = l.type || l.opt_type, k = t + '|' + l.expiry; (gs[k] = gs[k] || { t, e: l.expiry, legs: [] }).legs.push(l); });
+    Object.values(gs).forEach(g => { if (!g.legs.some(l => l.side === 'SHORT')) return; const m = ccSpCalc(x.symbol, g.t, g.e, g.legs, x.spot, x.iv, false); if (!m || !m.hot || !m.hedged) return; const sh = g.legs.filter(l => l.side === 'SHORT').map(l => l.strike);
+      al.push({ symbol: x.symbol, kind: 'exit', type: 'Spread profit', level: 'EXIT', ord: 2.5 - m.pct / 1000, opt_type: g.t, expiry: g.e, strike: g.t === 'CE' ? Math.min(...sh) : Math.max(...sh), concern: 'Spread captured ' + m.pct + '% of its max profit (' + m.pct + '% earned)', action: '' }); }); });   // whole-spread profit over the alert level (user, 2026-12-07)
   if (v3on) al.filter(a => a.type === 'Hedge signal').forEach(a => al.push(Object.assign({}, a, { kind: 'exit', dupExit: true, ord: 0.5 })));
   const enTier = tierRows.slice().sort(ccEntryPrioCmp)
     .map((r, i) => Object.assign({}, r, { kind: 'entry', type: 'Tier ' + r.tier, level: 'ENTER', ord: 100 + i }));   // default order = entry priority (clean, tier A first, IV percentile), see ccEntryClean
@@ -11139,6 +11163,7 @@ function ccChartSvg(sym, b) {
 const ccOF = r => r.shorts_n != null ? { ps: r.type === 'PE' && r.shorts_n > 0, cs: r.type === 'CE' && r.shorts_n > 0, psPnl: r.type === 'PE' ? r.shortPnl : 0, csPnl: r.type === 'CE' ? r.shortPnl : 0, hedged: r.type !== 'PE' || !/^Short put/.test(r.label) } : ((window._ccOF || {})[r.symbol] || {});
 const ccYes = (on, tip) => on ? `<b title="${dhEsc(tip)}">Yes</b>` : '';
 function ccBuildOF(d) {
+  window._ccRules = d.rules || {}; window._ccIv = Object.fromEntries((d.stocks || []).filter(x => x.iv != null).map(x => [x.symbol, x.iv])); window._ccSpAt = Date.now();   // option payoff hover and spread profit alert (user, 2026-12-07)
   window._ccHW = Object.fromEntries((d.stocks || []).filter(x => x.hedge_window).map(x => [x.symbol, x.hedge_window]));   // engine field hedge_window
   window._ccSetup = Object.fromEntries((d.stocks || []).filter(x => x.ha_setup).map(x => [x.symbol, x.ha_setup]));   // engine field ha_setup (user, 2026-12-01: clean HA flip at support / resistance, information only)
 
@@ -11147,8 +11172,90 @@ function ccBuildOF(d) {
     return [x.symbol, { ps: pe.length > 0, cs: ce.length > 0, psPnl: sum(pe), csPnl: sum(ce), hedged: (x.legs || []).some(l => l.side === 'LONG' && ty(l) === 'PE') }];
   }));
 }
-const ccBpsCell = r => { const o = ccOF(r); return ccYes(o.ps, o.hedged === false ? 'Short put with no long hedge' : 'Bull put spread open'); };
-const ccCsCell = r => ccYes(ccOF(r).cs, 'Short call open');
+const ccBpsCell = r => { const o = ccOF(r); return o.ps ? ccOpCell(r.symbol, 'PE', 'Yes') : ''; };
+const ccCsCell = r => ccOF(r).cs ? ccOpCell(r.symbol, 'CE', 'Yes') : '';
+// Option payoff hover (user, 2026-12-07): hover BPS / CS / Both in any Options table to see the payoff of that structure.
+// Expiry payoff is exact (legs: strike, side, qty, average). The 'today' curve is Black-Scholes at the stock's stored IV, shifted so it passes through the P&L the page already shows. Information only.
+const CC_SP_ALERT = 75;   // % of max profit captured by a hedged spread that raises the book-profit alert (rule key spread_profit_alert_pct)
+const ccSpThr = hedged => hedged ? ((window._ccRules || {}).spread_profit_alert_pct ?? CC_SP_ALERT) : ((window._ccRules || {}).profit_exit_decay_pct ?? 70);
+function ccNcdf(x) { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; }
+function ccBsPx(S, K, T, s, call) { if (T <= 0 || s <= 0) return Math.max(call ? S - K : K - S, 0); const d1 = (Math.log(S / K) + 0.5 * s * s * T) / (s * Math.sqrt(T)), d2 = d1 - s * Math.sqrt(T); return call ? S * ccNcdf(d1) - K * ccNcdf(d2) : K * ccNcdf(-d2) - S * ccNcdf(-d1); }
+function ccGroupsOf(sym) { const m = {}; ((window._ccLegs || {})[sym] || []).forEach(l => { const t = l.type || l.opt_type, k = t + '|' + l.expiry; (m[k] = m[k] || { type: t, expiry: l.expiry, legs: [] }).legs.push(l); }); return Object.values(m).filter(g => g.legs.some(l => l.side === 'SHORT')).sort((a, b) => a.expiry < b.expiry ? -1 : 1); }
+// legs = rows of ONE stock, one option type, one expiry. full = also build the curve points (popover), otherwise only the numbers the tables need.
+function ccSpCalc(sym, type, expiry, legs, S, ivPct, full) {
+  if (!legs || !legs.length) return null;
+  const call = type === 'CE', L = legs.map(l => ({ k: l.strike, sg: l.side === 'LONG' ? 1 : -1, px: l.sell_avg ?? l.avg ?? 0, last: l.ltp ?? l.avg ?? 0, q: l.qty || 0, pnl: l.pnl_rs || 0, side: l.side }));
+  const pay = x => L.reduce((a, l) => a + l.sg * (Math.max(call ? x - l.k : l.k - x, 0) - l.px) * l.q, 0);
+  const ks = L.map(l => l.k), slope = call ? L.reduce((a, l) => a + l.sg * l.q, 0) : 0;
+  const crit = [0].concat(ks).map(pay); let maxP = Math.max(...crit), maxL = Math.min(...crit);
+  if (slope < 0) maxL = -Infinity; if (slope > 0) maxP = Infinity;
+  const pnl = L.reduce((a, l) => a + l.pnl, 0), hedged = L.some(l => l.side === 'LONG'), pct = isFinite(maxP) && maxP > 0 ? Math.round(pnl / maxP * 100) : null, thr = ccSpThr(hedged);
+  const dte = ccDte(expiry), out = { sym, type, expiry, dte, L, pay, pnl, maxP, maxL, pct, thr, hedged, hot: pct != null && pct >= thr, S, iv: ivPct };
+  if (!full) return out;
+  const T = Math.max(dte == null ? 1 : dte, 0.5) / 365, sg = ivPct ? ivPct / 100 : null, sd = sg ? S * sg * Math.sqrt(T) : S * 0.06;
+  let lo = Math.max(0.01, Math.min(S - 2.3 * sd, Math.min(...ks) * 0.96)), hi = Math.max(S + 2.3 * sd, Math.max(...ks) * 1.04);
+  const n = 140, xs = Array.from({ length: n + 1 }, (_, i) => lo + (hi - lo) * i / n), ys = xs.map(pay);
+  let cur = null; if (sg) { const m0 = L.reduce((a, l) => a + l.sg * (ccBsPx(S, l.k, T, sg, call) - l.px) * l.q, 0), off = pnl - m0; cur = xs.map(x => L.reduce((a, l) => a + l.sg * (ccBsPx(x, l.k, T, sg, call) - l.px) * l.q, 0) + off); }
+  const be = []; for (let i = 1; i <= n; i++) if ((ys[i - 1] < 0) !== (ys[i] < 0) && ys[i] !== ys[i - 1]) be.push(xs[i - 1] + (xs[i] - xs[i - 1]) * (0 - ys[i - 1]) / (ys[i] - ys[i - 1]));
+  let pop = null; if (sg) { const s2 = sg * Math.sqrt(T), mu = -0.5 * s2 * s2, m = 400; let a = 0; for (let i = 0; i < m; i++) { const z = -4 + 8 * (i + 0.5) / m, x = S * Math.exp(mu + s2 * z); if (pay(x) > 0) a += Math.exp(-z * z / 2) * (8 / m) / Math.sqrt(2 * Math.PI); } pop = Math.round(a * 100); }
+  return Object.assign(out, { lo, hi, xs, ys, cur, be, pop, sd, T, sg });
+}
+const _ccSpCache = {};
+function ccSpModel(sym, type, full) { const ha = (window._ccHa || {})[sym] || {}, iv = (window._ccIv || {})[sym], g = ccGroupsOf(sym).filter(x => x.type === type)[0]; if (!g || !ha.px) return null; const k = sym + type + g.expiry + (full ? 'f' : ''); if (_ccSpCache[k] && _ccSpCache[k].at === window._ccSpAt) return _ccSpCache[k].m; const m = ccSpCalc(sym, type, g.expiry, g.legs, ha.px, iv, full); _ccSpCache[k] = { at: window._ccSpAt, m }; return m; }
+const ccOpCell = (sym, type, label) => { const ts = type === 'both' ? ['PE', 'CE'] : [type], hot = ts.some(t => { const m = ccSpModel(sym, t, false); return m && m.hot && m.hedged; }); return `<b class="cc-op${hot ? ' hot' : ''}" data-s="${dhEsc(sym)}" data-t="${type}">${label}</b>`; };
+function ccOpSvg(m) {
+  const W = 500, H = 240, ml = 46, mr = 12, mt = 16, mb = 30, ha = (window._ccHa || {})[m.sym] || {}, call = m.type === 'CE', G = 'var(--green)', R = 'var(--red)', MU = 'var(--text-muted)', V = '#a78bfa', A = 'var(--amber)';
+  const all = m.ys.concat(m.cur || []), mx = Math.max(...all), mn = Math.min(...all), pad = (mx - mn) * 0.12 || 1, y0 = mn - pad, y1 = mx + pad;
+  const X = x => ml + (x - m.lo) / (m.hi - m.lo) * (W - ml - mr), Y = v => mt + (1 - (v - y0) / (y1 - y0)) * (H - mt - mb), z = Y(0), f = v => Math.round(v).toLocaleString('en-IN');
+  let g = '';
+  if (m.sg) [-2, -1, 1, 2].forEach(k => { const x = m.S + k * m.sd; if (x > m.lo && x < m.hi) g += `<line x1="${X(x)}" x2="${X(x)}" y1="${mt}" y2="${H - mb}" stroke="var(--border)" stroke-dasharray="2 4"/><text x="${X(x)}" y="${mt - 4}" font-size="9" fill="${MU}" text-anchor="middle">${k > 0 ? '+' : '−'}${Math.abs(k)}SD</text>`; });
+  let pg = `M${X(m.lo)} ${z}`, pr = pg; m.xs.forEach((x, i) => { pg += `L${X(x)} ${Y(Math.max(m.ys[i], 0))}`; pr += `L${X(x)} ${Y(Math.min(m.ys[i], 0))}`; }); pg += `L${X(m.hi)} ${z}Z`; pr += `L${X(m.hi)} ${z}Z`;
+  g += `<path d="${pg}" fill="rgba(46,204,113,.16)"/><path d="${pr}" fill="rgba(239,83,80,.16)"/><line x1="${ml}" x2="${W - mr}" y1="${z}" y2="${z}" stroke="var(--border)"/>`;
+  // HA levels: the relevant one is violet (CS looks at resistance, BPS at support), the other one is thin grey (user, 2026-12-07)
+  const rel = call ? ha.res : ha.sup, oth = call ? ha.sup : ha.res, sh = m.L.filter(l => l.side === 'SHORT').map(l => l.k), sk = sh.length ? (call ? Math.min(...sh) : Math.max(...sh)) : null;
+  if (oth != null && oth > m.lo && oth < m.hi) g += `<line x1="${X(oth)}" x2="${X(oth)}" y1="${mt}" y2="${H - mb}" stroke="${MU}" stroke-dasharray="1 4" opacity=".7"/><text x="${X(oth) + 3}" y="${mt + 10}" font-size="9" fill="${MU}">${call ? 'S' : 'R'} ${oth}</text>`;
+  let relTxt = '', relOk = null;
+  if (rel != null && sk != null) { const gap = call ? (sk / rel - 1) * 100 : (rel / sk - 1) * 100; relOk = gap >= 0; relTxt = `${call ? 'R' : 'S'} ${rel} · short ${sk} is ${Math.abs(gap).toFixed(1)}% ${relOk ? 'beyond' : 'inside'}`;
+    if (rel > m.lo && rel < m.hi) g += `<line x1="${X(rel)}" x2="${X(rel)}" y1="${mt}" y2="${H - mb}" stroke="${V}" stroke-width="2" stroke-dasharray="6 3"/><text x="${Math.min(X(rel) + 4, W - 150)}" y="${mt + 10}" font-size="10" font-weight="700" fill="${relOk ? V : A}">${call ? 'R' : 'S'} ${rel}</text>`; }
+  if (m.cur) g += `<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${m.xs.map((x, i) => X(x).toFixed(1) + ',' + Y(m.cur[i]).toFixed(1)).join(' ')}"/>`;
+  g += `<polyline fill="none" stroke="var(--text-primary)" stroke-width="2" points="${m.xs.map((x, i) => X(x).toFixed(1) + ',' + Y(m.ys[i]).toFixed(1)).join(' ')}"/>`;
+  g += `<line x1="${X(m.S)}" x2="${X(m.S)}" y1="${mt}" y2="${H - mb}" stroke="${A}" stroke-width="1.5"/><rect x="${X(m.S) - 34}" y="${H - mb + 2}" width="68" height="15" rx="4" fill="${A}"/><text x="${X(m.S)}" y="${H - mb + 13}" font-size="10" text-anchor="middle" fill="#111">spot ${m.S}</text>`;
+  m.L.forEach(l => { const x = X(l.k); if (x > ml && x < W - mr) g += `<text x="${x}" y="${H - 3}" font-size="10" text-anchor="middle" fill="${l.side === 'SHORT' ? R : G}">${l.side === 'SHORT' ? 'S' : 'B'} ${l.k}</text>`; });
+  [mx, 0, mn].forEach(v => { g += `<text x="${ml - 4}" y="${Y(v) + 3}" font-size="9" fill="${MU}" text-anchor="end">${f(v)}</text>`; });
+  return { svg: `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`, relTxt, relOk };
+}
+function ccOpPanel(m) {
+  const f = v => Math.round(v).toLocaleString('en-IN'), call = m.type === 'CE', sh = m.L.filter(l => l.side === 'SHORT').length, hed = m.hedged, nm = hed ? (call ? 'CS (call spread)' : 'BPS (put spread)') : (call ? 'CS (sold call, no hedge)' : 'Short put (no hedge)'), ch = (window._ccHa || {})[m.sym] || {};
+  const c = ccOpSvg(m), pc = m.pct, hot = m.hot, thr = m.thr, cr = m.L.reduce((a, l) => a - l.sg * l.px * l.q, 0);
+  const bar = pc == null ? '' : `<div class="cap"><div class="row"><span>${hed ? 'Spread' : 'Short'} profit captured <b class="${pc < 0 ? 'r' : 'g'}">${pc}%</b> <span class="m">(₹${f(m.pnl)} of max ₹${f(m.maxP)})</span>${hot && hed ? `<span class="alert">BOOK PROFIT: over ${thr}%</span>` : ''}${!hed && pc >= thr ? '<span class="alert">70% decay: book profit</span>' : ''}</span><span class="m">${hed ? 'alert at ' + thr + '%' : 'naked: ' + thr + '% decay target'}</span></div><div class="bar"><i class="${hot ? 'hot' : ''}" style="width:${Math.max(0, Math.min(100, pc))}%"></i><u style="left:${thr}%"></u></div></div>`;
+  const kp = (l, v, cl) => `<div><small>${l}</small><span class="${cl || ''}">${v}</span></div>`;
+  return `<div class="pn"><div class="ph"><b>${dhEsc(m.sym)} <span class="m">${m.S}</span></b><span class="m">${nm} · ${dhFmtDate(m.expiry).replace(/-\d{2}$/, '')} · ${m.dte}d</span></div>
+  <div class="kpg">${kp('Max profit', isFinite(m.maxP) ? '+' + f(m.maxP) : 'unlimited', 'g')}${kp('Max loss', isFinite(m.maxL) ? f(m.maxL) : 'unlimited', 'r')}${kp('Break-even', m.be.length ? m.be.map(v => v >= 1000 ? Math.round(v).toLocaleString('en-IN') : v.toFixed(1)).join(' / ') : '-')}${kp('POP (model)', m.pop != null ? m.pop + '%' : '-')}</div>
+  ${bar}${c.svg}
+  <div class="lgd"><span><i style="background:var(--text-primary)"></i>At expiry</span>${m.cur ? `<span><i style="background:var(--accent)"></i>Today (model, IV ${m.iv}%)</span>` : ''}<span><i style="background:#a78bfa"></i>${call ? 'HA resistance' : 'HA support'}${c.relTxt ? ' · ' + c.relTxt : ''}</span></div>
+  <table class="lgt"><tr><th>Leg</th><th>Qty</th><th>Price</th><th>Last</th><th>P&amp;L</th></tr>${m.L.slice().sort((a, b) => (a.side === 'SHORT' ? 0 : 1) - (b.side === 'SHORT' ? 0 : 1)).map(l => `<tr><td>${l.side === 'SHORT' ? 'Sell' : 'Buy'} ${l.k}${m.type}</td><td>${l.q}</td><td>${l.px}</td><td>${l.last}</td><td class="${l.pnl < 0 ? 'r' : 'g'}">${f(l.pnl)}</td></tr>`).join('')}</table>
+  <div class="nt">Net ${cr >= 0 ? 'credit' : 'debit'} ₹${f(Math.abs(cr))} · expiry line is exact; the blue curve is a model at the last-refresh IV, shifted to today's P&amp;L · prices as of the last refresh${ch.px ? '' : ''}</div></div>`;
+}
+(function ccOpInit() {
+  let pop = null, timer = null, shown = null;
+  const el = () => pop || (pop = Object.assign(document.body.appendChild(document.createElement('div')), { className: 'cc-oppop' }));
+  const hide = () => { clearTimeout(timer); shown = null; if (pop) pop.style.display = 'none'; };
+  document.addEventListener('mouseover', e => {
+    const t = e.target && e.target.closest ? e.target.closest('b.cc-op') : null;
+    if (!t || !t.closest('[id^="cc-tb-"]')) return;
+    const key = t.dataset.s + t.dataset.t; if (shown === key) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const ts = t.dataset.t === 'both' ? ['PE', 'CE'] : [t.dataset.t], ms = ts.map(x => ccSpModel(t.dataset.s, x, true)).filter(Boolean); if (!ms.length || !t.isConnected) return;
+      const p = el(); p.innerHTML = ms.map(ccOpPanel).join(''); p.style.display = 'flex'; shown = key;
+      const r = t.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
+      p.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.right + 12)) + 'px'; p.style.top = Math.max(8, Math.min(window.innerHeight - ph - 8, r.top - 20)) + 'px';
+    }, 160);
+  });
+  document.addEventListener('mouseout', e => { const t = e.target && e.target.closest ? e.target.closest('b.cc-op') : null; if (t) hide(); });
+  document.addEventListener('scroll', hide, true);
+})();
+
 // Hedge window (rule 2, user 2026-11-30): ST green + HA flipped red (mirror: ST red + HA flipped green) within 3 sessions and the price within 3% of the Supertrend line. Left out when that hedge side is already open.
 const ccHW = sym => { const h = (window._ccHW || {})[sym]; if (!h) return null; const o = (window._ccOF || {})[sym] || {}; return (h.side === 'call' ? o.cs : o.ps) ? null : h; };
 // HA setup (user, 2026-12-01, 'update heikenashi tab with these signals'): a clean Heikin-Ashi flip at support (green candle, no lower wick: BPS idea) or at resistance (red candle, no upper wick: CS idea) in the last 3 sessions.
@@ -11453,6 +11560,7 @@ function ccTrades(S, alerts, R) {
     t.shortPnl = shorts.reduce((a, l) => a + (l.pnl_rs || 0), 0);
     t.shorts_n = shorts.length;
     t.lvl = shorts.map(l => l.v2_level).find(v => v != null) ?? null; t.lvlSrc = (shorts.find(l => l.v2_level != null) || {}).v2_level_src || '';   // V2 phase 2b: frozen level
+    { const sx = (S || []).find(x => x.symbol === t.symbol) || {}, sp = sx.spot ? ccSpCalc(t.symbol, t.type, t.expiry, t.legs, sx.spot, sx.iv, false) : null; t.spPct = sp ? sp.pct : null; t.spHot = !!(sp && sp.hot && sp.hedged); t.spThr = sp ? sp.thr : null; }   // whole-spread profit captured (user, 2026-12-07)
     t.spread = shorts.length > 0 && shorts.every(l => l.spread);   // V2 phase 2: a hedged short is part of a spread (no stop order, spread alerts instead)
     const near = shorts.filter(l => l.dist_pct != null).sort((a, b) => Math.abs(a.dist_pct) - Math.abs(b.dist_pct))[0];
     t.near = near || null;
@@ -11535,6 +11643,7 @@ const ccTradeActs = t => {
   const add = x => { if (x && !out.includes(x)) out.push(x); };
   if (t.step === 'Close now' || kinds.includes('3× premium')) add('Close now: loss hit the 3× stop');
   if (kinds.includes('Spread 2x loss')) add('Close both legs: 2× credit loss limit');
+  if (t.spHot) add('Book profit: spread ' + t.spPct + '% of max profit, over ' + t.spThr + '%. Close both legs together');
   if (kinds.includes('Through hedge')) add('Close now: price is through the hedge strike');
   if (kinds.includes('Beyond strike')) add('Close: price is beyond the short strike');
   if (kinds.includes('Event close')) add('Close before ' + (ev || 'the results / ex-dividend date'));
