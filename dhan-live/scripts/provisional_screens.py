@@ -26,7 +26,8 @@ warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parent.parent
 DATA, CACHE = ROOT / "data", ROOT / "data" / "cache"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from crosscheck_signals import supertrend   # noqa: E402  (same Supertrend(10,3) as the cross-check)
+from crosscheck_signals import supertrend, flip_state, apply_state   # noqa: E402  (same Supertrend(10,3) as the cross-check)
+from special_sessions import merge as add_special, dates as special_dates   # noqa: E402  (Muhurat etc. sessions Yahoo drops; TradingView keeps them)
 
 IST = timezone(timedelta(hours=5, minutes=30))
 NEAR_HIGH_PCT = 8.0
@@ -105,10 +106,11 @@ def main():
                 continue
             if len(d) < 260 or str(d.index[-1].date()) != tgt:
                 continue
+            d = add_special(d, s)
             h, l, c = d["High"].tolist(), d["Low"].tolist(), d["Close"].tolist()
             dirs = supertrend(h, l, c)
             hi = max(c[-252:])
-            rolled[s] = {"close": round(c[-1], 2), "hi": round(hi, 2), "dir": dirs[-1], "prev": dirs[-2]}
+            rolled[s] = {"close": round(c[-1], 2), "hi": round(hi, 2), "state": flip_state(dirs, d.index, set(special_dates()))}
     if not rolled:
         print("provisional: no symbol had the new bar; screens left as published")
         return
@@ -130,27 +132,11 @@ def main():
         x = rolled.get(strip(e["symbol"]))
         if not x:
             continue
-        colour = "green" if x["dir"] == "up" else "red"
-        flipped = x["dir"] != x["prev"]
-        e["close"], e["date"], e["color"], e["flipped_today"] = x["close"], tgt, colour, flipped
+        # full recompute of the colour and the flip fields from the bars (user, 2026-12-07): the old incremental update only looked at the
+        # last two bars, so a flip on an intermediate session of a multi-day gap (backtester 2+ sessions late) was never seen as an entry
+        e["close"], e["date"] = x["close"], tgt
         e["data_lag_trading_days"], e["stale_data"] = 0, False
-        if flipped:
-            e["recent_flip_days_ago"] = e["recent_flip_trading_days_ago"] = 0
-            e["recent_flip_date"], e["recent_flip_direction"] = tgt, x["dir"]
-            e["current_streak_days"] = e["current_streak_trading_days"] = 0
-            e["current_streak_start_date"] = tgt
-            if x["dir"] == "up":
-                e["recent_bullish_flip_days_ago"] = e["recent_bullish_flip_trading_days_ago"] = 0
-                e["recent_bullish_flip_date"] = tgt
-            elif e.get("recent_bullish_flip_days_ago") is not None:
-                e["recent_bullish_flip_days_ago"] += gap_cal
-                e["recent_bullish_flip_trading_days_ago"] = (e.get("recent_bullish_flip_trading_days_ago") or 0) + gap_td
-        else:
-            for k, g in (("recent_flip_days_ago", gap_cal), ("recent_bullish_flip_days_ago", gap_cal),
-                         ("recent_flip_trading_days_ago", gap_td), ("recent_bullish_flip_trading_days_ago", gap_td),
-                         ("current_streak_days", gap_td), ("current_streak_trading_days", gap_td)):
-                if e.get(k) is not None:
-                    e[k] += g
+        apply_state(e, x["state"])
         st_n += 1
     prov = {"source": "Yahoo daily bars (not the backtester)", "from": base, "to": tgt, "symbols_rolled": len(rolled),
             "rolled_at": now.isoformat(timespec="seconds"),

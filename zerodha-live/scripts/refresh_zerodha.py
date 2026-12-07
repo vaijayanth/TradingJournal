@@ -47,6 +47,10 @@ def main():
         run([py, SCRIPTS / "provisional_screens.py"])
     except subprocess.CalledProcessError:
         print("WARNING: provisional_screens.py failed - using the screens as the backtester published them")
+    try:   # audit the published Supertrend rows against complete bars incl. special sessions (user, 2026-12-07); corrections show as guardrail F7
+        run([py, SCRIPTS / "signal_audit.py"])
+    except subprocess.CalledProcessError:
+        print("WARNING: signal_audit.py failed - Supertrend rows left as published")
     run([py, SCRIPTS / "compute_zerodha_live_signals.py",
          "--holdings", DATA / "holdings_snapshot.json",
          "--market-screens", cache / "market_screens_full.json",

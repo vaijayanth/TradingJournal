@@ -19,11 +19,14 @@ Usage:  python zerodha-live/scripts/crosscheck_signals.py [--signals PATH] [--ou
 """
 import argparse
 import json
+import sys
 import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 
 warnings.filterwarnings("ignore")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from special_sessions import merge as add_special   # noqa: E402  (Muhurat etc. sessions Yahoo drops; TradingView keeps them)
 ROOT = Path(__file__).resolve().parent.parent
 PERIOD, MULT, WINDOW = 10, 3.0, 252
 
@@ -47,6 +50,41 @@ def supertrend(h, l, c, period=PERIOD, mult=MULT):
         fl[i] = bl if (bl > fl[i - 1] or c[i - 1] < fl[i - 1]) else fl[i - 1]
         d[i] = ("up" if c[i] > fu[i] else "down") if d[i - 1] == "down" else ("down" if c[i] < fl[i] else "up")
     return d
+
+
+def flip_state(dirs, idx, special=()):
+    """Colour, last flip (any direction) and last bullish flip of a Supertrend direction series ('up' / 'down' per bar).
+    Trading-day counts skip the special-session dates in `special` (a Sunday Muhurat bar is not a trading day for the entry window)."""
+    n = len(dirs)
+    last = idx[-1].date()
+
+    def tdays(k):
+        return sum(1 for j in range(k + 1, n) if idx[j].date().isoformat() not in special)
+
+    kf = next((k for k in range(n - 1, 0, -1) if dirs[k] != dirs[k - 1]), None)
+    kb = next((k for k in range(n - 1, 0, -1) if dirs[k] == "up" and dirs[k - 1] == "down"), None)
+    return {"colour": "green" if dirs[-1] == "up" else "red", "flip_date": None if kf is None else idx[kf].date().isoformat(),
+            "flip_dir": None if kf is None else dirs[kf], "flip_cal": None if kf is None else (last - idx[kf].date()).days,
+            "flip_td": None if kf is None else tdays(kf), "bull_date": None if kb is None else idx[kb].date().isoformat(),
+            "bull_cal": None if kb is None else (last - idx[kb].date()).days, "bull_td": None if kb is None else tdays(kb)}
+
+
+def apply_state(e, b):
+    """Write a flip_state result into a supertrend_full.json row (same fields the backtester publishes; flips older than the
+    backtester's ~10-day window are published as None, so they are stored as None here too)."""
+    e["color"] = b["colour"]
+    recent = b["flip_cal"] is not None and b["flip_cal"] <= 10
+    e["flipped_today"] = b["flip_td"] == 0
+    e["recent_flip_date"] = b["flip_date"] if recent else None
+    e["recent_flip_direction"] = b["flip_dir"] if recent else None
+    e["recent_flip_days_ago"] = b["flip_cal"] if recent else None
+    e["recent_flip_trading_days_ago"] = b["flip_td"] if recent else None
+    brecent = b["bull_cal"] is not None and b["bull_cal"] <= 10
+    e["recent_bullish_flip_date"] = b["bull_date"] if brecent else None
+    e["recent_bullish_flip_days_ago"] = b["bull_cal"] if brecent else None
+    e["recent_bullish_flip_trading_days_ago"] = b["bull_td"] if brecent else None
+    e["current_streak_start_date"] = b["flip_date"]
+    e["current_streak_days"], e["current_streak_trading_days"] = b["flip_cal"], b["flip_td"]
 
 
 ENTRY_WINDOW = json.loads((Path(__file__).resolve().parent.parent / "data" / "rules.json").read_text())["entry_window_trading_days"]   # trading bars since the red-to-green flip that still count as a fresh entry (data/rules.json, user 2026-11-23: 3)
@@ -84,6 +122,8 @@ def main():
             x = df.xs(s + ".NS", axis=1, level=1).dropna(subset=["Close"])
         except Exception:
             x = None
+        if x is not None and len(x):
+            x = add_special(x, s)          # special sessions (user, 2026-12-07): same bars as the TradingView reference
         if x is not None and md:
             # a bar dated after the signals is not what they were built on (while the market is open it is also unfinished): leave it out
             later = [d for d in x.index if str(d.date()) > md]
