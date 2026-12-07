@@ -832,7 +832,7 @@ tbody tr:hover { filter: brightness(0.97); }
 .cc-op { cursor:help; border-bottom:1px dashed var(--amber); }
 .cc-op.hot { background:rgba(232,169,59,.18); border:1px solid var(--amber); color:var(--amber); border-radius:99px; padding:0 7px; }
 .cc-oppop { position:fixed; z-index:9999; display:none; gap:12px; pointer-events:none; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 10px 34px rgba(0,0,0,.5); padding:12px 14px; max-width:calc(100vw - 16px); }
-.cc-oppop .pn { width:500px; }
+.cc-oppop .pn { width:min(760px, calc((100vw - 80px) / var(--n,1))); } .cc-oppop svg { width:100%; height:auto; display:block; }
 .cc-oppop .ph { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; font-size:12px; }
 .cc-oppop .ph b { font-size:14px; }
 .cc-oppop .m { color:var(--text-muted); } .cc-oppop .g { color:var(--green); } .cc-oppop .r { color:var(--red); }
@@ -11109,31 +11109,31 @@ function ccChartLoad(id) {
   return window._ccChartData[id];
 }
 function ccChartSvg(sym, b) {
-  const W = Math.max(640, Math.min(1500, window.innerWidth - 50)), H = Math.max(380, Math.min(760, window.innerHeight - 100, Math.round(W * 0.52))), ml = 8, mr = 96, mt = 8, mb = 22, n = b.t.length, h = (window._ccHa || {})[sym] || {};
+  const W = Math.max(760, Math.min(1900, window.innerWidth - 40)), H = Math.max(460, Math.min(900, window.innerHeight - 90, Math.round(W * 0.56))), ml = 8, mr = 110, mt = 8, mb = 22, n = b.t.length, h = (window._ccHa || {})[sym] || {};
   const ema = []; b.c.forEach((c, i) => ema.push(i ? c * (2 / 22) + ema[i - 1] * (20 / 22) : c));   // 21-day EMA of the Heikin-Ashi close (user, 2026-12-03)
   const lastC = b.c[n - 1], stk = ((window._ccStrikes || {})[sym] || []).filter(q => q.k != null), near10 = q => Math.abs(q.k / lastC - 1) <= 0.15;
   const lv = [h.res, h.sup].filter(v => v != null), vals = b.h.concat(b.l, lv, ema.slice(1), stk.filter(near10).map(q => q.k)), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.04;
   const y = v => mt + (H - mt - mb) * (1 - (v - (lo - pad)) / ((hi + pad) - (lo - pad))), step = (W - ml - mr) / n, x = i => ml + step * (i + 0.5), bw = Math.max(1, step * 0.72);
   const G = 'var(--green)', R = 'var(--red)', M = 'var(--text-muted)';
   let g = '';
-  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, yy = y(v); g += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="var(--border)" stroke-width="0.5"/><text x="${W - mr + 4}" y="${yy + 3}" font-size="10" fill="${M}">${v >= 1000 ? v.toFixed(0) : v.toFixed(1)}</text>`; }
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, yy = y(v); g += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="var(--border)" stroke-width="0.5"/><text x="${W - mr + 4}" y="${yy + 3}" font-size="12" fill="${M}">${v >= 1000 ? v.toFixed(0) : v.toFixed(1)}</text>`; }
   let pm = null;
-  for (let i = 0; i < n; i++) { const m = Math.floor(b.t[i] / 100) % 100; if (m !== pm) { if (pm !== null) g += `<text x="${x(i)}" y="${H - 6}" font-size="10" fill="${M}" text-anchor="middle">${['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m]}</text>`; pm = m; } }
+  for (let i = 0; i < n; i++) { const m = Math.floor(b.t[i] / 100) % 100; if (m !== pm) { if (pm !== null) g += `<text x="${x(i)}" y="${H - 6}" font-size="12" fill="${M}" text-anchor="middle">${['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m]}</text>`; pm = m; } }
   for (let i = 0; i < n; i++) {
     const up = b.c[i] > b.o[i], col = up ? G : R, top = y(Math.max(b.o[i], b.c[i])), bot = y(Math.min(b.o[i], b.c[i]));
     g += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(b.h[i])}" y2="${y(b.l[i])}" stroke="${col}" stroke-width="1"/><rect x="${x(i) - bw / 2}" y="${top}" width="${bw}" height="${Math.max(1, bot - top)}" fill="${col}"/>`;
   }
   g += `<polyline points="${ema.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`;
-  [[h.res, 'R', R], [h.sup, 'S', G]].forEach(([v, t, c]) => { if (v == null) return; g += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1" stroke-dasharray="5 4"/><text x="${W - mr + 4}" y="${y(v) + 3}" font-size="10" font-weight="700" fill="${c}">${t}</text>`; });
+  [[h.res, 'R', R], [h.sup, 'S', G]].forEach(([v, t, c]) => { if (v == null) return; g += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1" stroke-dasharray="5 4"/><text x="${W - mr + 4}" y="${y(v) + 3}" font-size="12" font-weight="700" fill="${c}">${t}</text>`; });
   // open positions (user, 2026-12-05): the short strikes as solid amber lines, the long (hedge) strikes dashed; a strike more than 15% from the price is pinned to the edge of the chart
   const seen = new Set();
   stk.forEach((q, qi) => { const key = q.s + q.t + q.k; if (seen.has(key)) return; seen.add(key); const short = q.s === 'SHORT', inr = near10(q), yy = inr ? y(q.k) : (q.k > lastC ? mt + 6 + qi * 11 : H - mb - 6 - qi * 11), col = short ? 'var(--amber)' : 'var(--text-muted)';
-    g += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="${short ? 1.6 : 1}" ${short ? '' : 'stroke-dasharray="2 3"'}/><text x="${W - mr + 4}" y="${yy + 3}" font-size="10" font-weight="${short ? 700 : 400}" fill="${col}">${short ? 'Short' : 'Long'} ${q.k}${q.t}${inr ? '' : (q.k > lastC ? ' ▲' : ' ▼')}</text>`; });
+    g += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="${short ? 1.6 : 1}" ${short ? '' : 'stroke-dasharray="2 3"'}/><text x="${W - mr + 4}" y="${yy + 3}" font-size="12" font-weight="${short ? 700 : 400}" fill="${col}">${short ? 'Short' : 'Long'} ${q.k}${q.t}${inr ? '' : (q.k > lastC ? ' ▲' : ' ▼')}</text>`; });
   // clean-candle signal bars: CS (red ▼ above the bar), BPS (green ▲ below it), H = hedge signal, R = release signal
   ((window._ccSigBars || {})[sym] || []).forEach(m => { const i = b.t.indexOf(+String(m.d).replace(/-/g, '')); if (i < 0) return;
     if (m.m === 'CS') g += `<text x="${x(i)}" y="${y(b.h[i]) - 4}" font-size="12" text-anchor="middle" fill="${R}">▼</text>`;
     else if (m.m === 'BPS') g += `<text x="${x(i)}" y="${y(b.l[i]) + 12}" font-size="12" text-anchor="middle" fill="${G}">▲</text>`;
-    else g += `<circle cx="${x(i)}" cy="${y(b.h[i]) - 10}" r="7" fill="var(--amber)"/><text x="${x(i)}" y="${y(b.h[i]) - 6}" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">${m.m}</text>`; });
+    else g += `<circle cx="${x(i)}" cy="${y(b.h[i]) - 10}" r="7" fill="var(--amber)"/><text x="${x(i)}" y="${y(b.h[i]) - 6}" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">${m.m}</text>`; });
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
 (function ccChartInit() {
@@ -11204,24 +11204,24 @@ const _ccSpCache = {};
 function ccSpModel(sym, type, full) { const ha = (window._ccHa || {})[sym] || {}, iv = (window._ccIv || {})[sym], g = ccGroupsOf(sym).filter(x => x.type === type)[0]; if (!g || !ha.px) return null; const k = sym + type + g.expiry + (full ? 'f' : ''); if (_ccSpCache[k] && _ccSpCache[k].at === window._ccSpAt) return _ccSpCache[k].m; const m = ccSpCalc(sym, type, g.expiry, g.legs, ha.px, iv, full); _ccSpCache[k] = { at: window._ccSpAt, m }; return m; }
 const ccOpCell = (sym, type, label) => { const ts = type === 'both' ? ['PE', 'CE'] : [type], hot = ts.some(t => { const m = ccSpModel(sym, t, false); return m && m.hot && m.hedged; }); return `<b class="cc-op${hot ? ' hot' : ''}" data-s="${dhEsc(sym)}" data-t="${type}">${label}</b>`; };
 function ccOpSvg(m) {
-  const W = 500, H = 240, ml = 46, mr = 12, mt = 16, mb = 30, ha = (window._ccHa || {})[m.sym] || {}, call = m.type === 'CE', G = 'var(--green)', R = 'var(--red)', MU = 'var(--text-muted)', V = '#a78bfa', A = 'var(--amber)';
+  const W = 760, H = 400, ml = 56, mr = 12, mt = 16, mb = 30, ha = (window._ccHa || {})[m.sym] || {}, call = m.type === 'CE', G = 'var(--green)', R = 'var(--red)', MU = 'var(--text-muted)', V = '#a78bfa', A = 'var(--amber)';
   const all = m.ys.concat(m.cur || []), mx = Math.max(...all), mn = Math.min(...all), pad = (mx - mn) * 0.12 || 1, y0 = mn - pad, y1 = mx + pad;
   const X = x => ml + (x - m.lo) / (m.hi - m.lo) * (W - ml - mr), Y = v => mt + (1 - (v - y0) / (y1 - y0)) * (H - mt - mb), z = Y(0), f = v => Math.round(v).toLocaleString('en-IN');
   let g = '';
-  if (m.sg) [-2, -1, 1, 2].forEach(k => { const x = m.S + k * m.sd; if (x > m.lo && x < m.hi) g += `<line x1="${X(x)}" x2="${X(x)}" y1="${mt}" y2="${H - mb}" stroke="var(--border)" stroke-dasharray="2 4"/><text x="${X(x)}" y="${mt - 4}" font-size="9" fill="${MU}" text-anchor="middle">${k > 0 ? '+' : '−'}${Math.abs(k)}SD</text>`; });
+  if (m.sg) [-2, -1, 1, 2].forEach(k => { const x = m.S + k * m.sd; if (x > m.lo && x < m.hi) g += `<line x1="${X(x)}" x2="${X(x)}" y1="${mt}" y2="${H - mb}" stroke="var(--border)" stroke-dasharray="2 4"/><text x="${X(x)}" y="${mt - 4}" font-size="11" fill="${MU}" text-anchor="middle">${k > 0 ? '+' : '−'}${Math.abs(k)}SD</text>`; });
   let pg = `M${X(m.lo)} ${z}`, pr = pg; m.xs.forEach((x, i) => { pg += `L${X(x)} ${Y(Math.max(m.ys[i], 0))}`; pr += `L${X(x)} ${Y(Math.min(m.ys[i], 0))}`; }); pg += `L${X(m.hi)} ${z}Z`; pr += `L${X(m.hi)} ${z}Z`;
   g += `<path d="${pg}" fill="rgba(46,204,113,.16)"/><path d="${pr}" fill="rgba(239,83,80,.16)"/><line x1="${ml}" x2="${W - mr}" y1="${z}" y2="${z}" stroke="var(--border)"/>`;
   // HA levels: the relevant one is violet (CS looks at resistance, BPS at support), the other one is thin grey (user, 2026-12-07)
   const rel = call ? ha.res : ha.sup, oth = call ? ha.sup : ha.res, sh = m.L.filter(l => l.side === 'SHORT').map(l => l.k), sk = sh.length ? (call ? Math.min(...sh) : Math.max(...sh)) : null;
-  if (oth != null && oth > m.lo && oth < m.hi) g += `<line x1="${X(oth)}" x2="${X(oth)}" y1="${mt}" y2="${H - mb}" stroke="${MU}" stroke-dasharray="1 4" opacity=".7"/><text x="${X(oth) + 3}" y="${mt + 10}" font-size="9" fill="${MU}">${call ? 'S' : 'R'} ${oth}</text>`;
+  if (oth != null && oth > m.lo && oth < m.hi) g += `<line x1="${X(oth)}" x2="${X(oth)}" y1="${mt}" y2="${H - mb}" stroke="${MU}" stroke-dasharray="1 4" opacity=".7"/><text x="${X(oth) + 3}" y="${mt + 10}" font-size="11" fill="${MU}">${call ? 'S' : 'R'} ${oth}</text>`;
   let relTxt = '', relOk = null;
   if (rel != null && sk != null) { const gap = call ? (sk / rel - 1) * 100 : (rel / sk - 1) * 100; relOk = gap >= 0; relTxt = `${call ? 'R' : 'S'} ${rel} · short ${sk} is ${Math.abs(gap).toFixed(1)}% ${relOk ? 'beyond' : 'inside'}`;
-    if (rel > m.lo && rel < m.hi) g += `<line x1="${X(rel)}" x2="${X(rel)}" y1="${mt}" y2="${H - mb}" stroke="${V}" stroke-width="2" stroke-dasharray="6 3"/><text x="${Math.min(X(rel) + 4, W - 150)}" y="${mt + 10}" font-size="10" font-weight="700" fill="${relOk ? V : A}">${call ? 'R' : 'S'} ${rel}</text>`; }
+    if (rel > m.lo && rel < m.hi) g += `<line x1="${X(rel)}" x2="${X(rel)}" y1="${mt}" y2="${H - mb}" stroke="${V}" stroke-width="2" stroke-dasharray="6 3"/><text x="${Math.min(X(rel) + 4, W - 190)}" y="${mt + 10}" font-size="12" font-weight="700" fill="${relOk ? V : A}">${call ? 'R' : 'S'} ${rel}</text>`; }
   if (m.cur) g += `<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${m.xs.map((x, i) => X(x).toFixed(1) + ',' + Y(m.cur[i]).toFixed(1)).join(' ')}"/>`;
   g += `<polyline fill="none" stroke="var(--text-primary)" stroke-width="2" points="${m.xs.map((x, i) => X(x).toFixed(1) + ',' + Y(m.ys[i]).toFixed(1)).join(' ')}"/>`;
-  g += `<line x1="${X(m.S)}" x2="${X(m.S)}" y1="${mt}" y2="${H - mb}" stroke="${A}" stroke-width="1.5"/><rect x="${X(m.S) - 34}" y="${H - mb + 2}" width="68" height="15" rx="4" fill="${A}"/><text x="${X(m.S)}" y="${H - mb + 13}" font-size="10" text-anchor="middle" fill="#111">spot ${m.S}</text>`;
-  m.L.forEach(l => { const x = X(l.k); if (x > ml && x < W - mr) g += `<text x="${x}" y="${H - 3}" font-size="10" text-anchor="middle" fill="${l.side === 'SHORT' ? R : G}">${l.side === 'SHORT' ? 'S' : 'B'} ${l.k}</text>`; });
-  [mx, 0, mn].forEach(v => { g += `<text x="${ml - 4}" y="${Y(v) + 3}" font-size="9" fill="${MU}" text-anchor="end">${f(v)}</text>`; });
+  g += `<line x1="${X(m.S)}" x2="${X(m.S)}" y1="${mt}" y2="${H - mb}" stroke="${A}" stroke-width="1.5"/><rect x="${X(m.S) - 34}" y="${H - mb + 2}" width="68" height="15" rx="4" fill="${A}"/><text x="${X(m.S)}" y="${H - mb + 13}" font-size="12" text-anchor="middle" fill="#111">spot ${m.S}</text>`;
+  m.L.forEach(l => { const x = X(l.k); if (x > ml && x < W - mr) g += `<text x="${x}" y="${H - 3}" font-size="12" text-anchor="middle" fill="${l.side === 'SHORT' ? R : G}">${l.side === 'SHORT' ? 'S' : 'B'} ${l.k}</text>`; });
+  [mx, 0, mn].forEach(v => { g += `<text x="${ml - 4}" y="${Y(v) + 3}" font-size="11" fill="${MU}" text-anchor="end">${f(v)}</text>`; });
   return { svg: `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`, relTxt, relOk };
 }
 function ccOpPanel(m) {
@@ -11247,7 +11247,7 @@ function ccOpPanel(m) {
     clearTimeout(timer);
     timer = setTimeout(() => {
       const ts = t.dataset.t === 'both' ? ['PE', 'CE'] : [t.dataset.t], ms = ts.map(x => ccSpModel(t.dataset.s, x, true)).filter(Boolean); if (!ms.length || !t.isConnected) return;
-      const p = el(); p.innerHTML = ms.map(ccOpPanel).join(''); p.style.display = 'flex'; shown = key;
+      const p = el(); p.style.setProperty('--n', ms.length); p.innerHTML = ms.map(ccOpPanel).join(''); p.style.display = 'flex'; shown = key;
       const r = t.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
       p.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.right + 12)) + 'px'; p.style.top = Math.max(8, Math.min(window.innerHeight - ph - 8, r.top - 20)) + 'px';
     }, 160);
