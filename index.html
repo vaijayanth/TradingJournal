@@ -851,6 +851,8 @@ tbody tr:hover { filter: brightness(0.97); }
 .cc-oppop .nt { font-size:11px; color:var(--text-muted); margin-top:6px; }
 @media (max-width:640px) { .cc-oppop { display:none !important; } }
 .cc-hapop svg { display:block; }
+.cc-hapop { max-width:calc(100vw - 16px); box-sizing:border-box; }
+.cc-hapop svg { max-width:100%; height:auto; }
 .cc-lv { display:inline-block; margin-top:3px; font-size:10px; font-weight:600; border-radius:8px; padding:1px 6px; background:var(--amber-soft, rgba(255,176,32,.16)); color:var(--amber); white-space:nowrap; }
 .cc-stk-note{}
 #cc-root td b:not(.stk), #cc-root td strong { font-weight:inherit; }
@@ -11170,7 +11172,7 @@ function swcLoad(id) {
   return window._swcData[id];
 }
 function swcSvg(sym, b, pos) {
-  const W = Math.max(760, Math.min(1500, window.innerWidth - 40)), H = Math.max(420, Math.min(760, window.innerHeight - 110, Math.round(W * 0.5))), ml = 8, mr = 96, mt = 8, mb = 22, n = b.t.length;
+  const W = Math.max(420, Math.min(1500, window.innerWidth - 56)), H = Math.max(360, Math.min(760, window.innerHeight - 110, Math.round(W * 0.5))), ml = 8, mr = 96, mt = 8, mb = 22, n = b.t.length;
   const f = z => z >= 1000 ? Math.round(z).toLocaleString('en-IN') : z >= 100 ? z.toFixed(1) : z.toFixed(2), G = 'var(--green)', R = 'var(--red)', M = 'var(--text-muted)';
   const cost = pos && pos.avgCost > 0 ? pos.avgCost : null, ent = pos && pos.entryDate ? +String(pos.entryDate).replace(/-/g, '').slice(2) : null;
   const vals = b.h.concat(b.l, b.st, b.hh.slice(1), cost != null ? [cost] : []), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.04;
@@ -11187,9 +11189,13 @@ function swcSvg(sym, b, pos) {
   }
   // Supertrend line: one run per colour, broken at each flip (like TradingView)
   let run = [], dir = null;
-  const flush = () => { if (run.length > 1) g += `<polyline points="${run.join(' ')}" fill="none" stroke="${dir === '1' ? G : R}" stroke-width="2"/>`; run = []; };
+  const flush = () => { if (run.length > 1) g += `<polyline points="${run.join(' ')}" fill="none" stroke="${dir === '1' ? G : R}" stroke-width="2"/>`; else if (run.length === 1) { const [px, py] = run[0].split(',').map(Number); g += `<line x1="${px - step * 0.7}" x2="${px + step * 0.7}" y1="${py}" y2="${py}" stroke="${dir === '1' ? G : R}" stroke-width="2.5"/>`; } run = []; };
   for (let i = 0; i < n; i++) { const d = b.d[i]; if (d !== dir) { flush(); dir = d; } run.push(x(i).toFixed(1) + ',' + y(b.st[i]).toFixed(1)); }
   flush();
+  for (let i = Math.max(1, n - 6); i < n; i++) if (b.d[i] !== b.d[i - 1]) {   // a flip in the last 6 sessions: connect the old line to the new one and say so (a one-bar red run is otherwise easy to miss)
+    const c2 = b.d[i] === '1' ? G : R, lab = b.d[i] === '1' ? 'flipped GREEN' : 'flipped RED', ty = y(b.st[i]);
+    g += `<line x1="${x(i - 1)}" x2="${x(i)}" y1="${y(b.st[i - 1])}" y2="${ty}" stroke="${c2}" stroke-width="1.3" stroke-dasharray="3 3"/><text x="${x(i) - 6}" y="${ty + (b.d[i] === '1' ? 18 : -22)}" font-size="12" font-weight="700" text-anchor="end" fill="${c2}">${lab} ${String(b.t[i]).slice(4)}/${String(b.t[i]).slice(2, 4)}</text>`;
+  }
   const last = n - 1, tags = [{ v: b.hh[last], t: '52w ' + f(b.hh[last]), c: 'var(--amber)' }, { v: b.st[last], t: 'ST ' + f(b.st[last]), c: b.d[last] === '1' ? G : R }];
   if (cost != null) tags.push({ v: cost, t: 'Cost ' + f(cost), c: 'var(--text-secondary)' });
   tags.sort((p, q) => y(p.v) - y(q.v)); let prevY = -99;   // right-edge tags: keep them 14px apart so none hides another
@@ -11216,8 +11222,8 @@ function swcSvg(sym, b, pos) {
       const since = n - k, fp = z => z >= 1000 ? Math.round(z).toLocaleString('en-IN') : z.toFixed(1), pct = (c / hh - 1) * 100, p = el();
       p.innerHTML = `<div class="hd"><b>${dhEsc(sym)}</b><span>Daily candles · last ${n} sessions</span><span style="color:var(--${up ? 'green' : 'red'})"><b>Supertrend ${up ? 'green' : 'red'}</b> ${since} sessions · line ${fp(b.st[n - 1])}</span><span style="color:var(--amber)"><b>52w closing high ${fp(hh)}</b> · close ${fp(c)} (${pct >= -0.05 ? 'at the high' : pct.toFixed(1) + '%'})</span>${pos ? `<span style="color:var(--text-secondary)">cost ${fp(pos.avgCost)} · P&amp;L <b style="color:var(--${pos.plPct >= 0 ? 'green' : 'red'})">${pos.plPct >= 0 ? '+' : ''}${(+pos.plPct).toFixed(1)}%</b></span>` : ''}<span style="color:var(--text-muted)">end of day, as of ${String(b.t[n - 1]).replace(/(\d\d)(\d\d)(\d\d)/, '20$1-$2-$3')}</span></div>` + swcSvg(sym, b, pos);
       p.style.display = 'block'; shown = sym;
-      const r = t.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
-      p.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.right + 12)) + 'px';
+      const r = t.getBoundingClientRect(), pr = p.getBoundingClientRect(), pw = pr.width, ph = pr.height, vw = document.documentElement.clientWidth || window.innerWidth;
+      p.style.left = Math.max(8, Math.min(vw - pw - 8, r.right + 12)) + 'px';
       p.style.top = Math.max(8, Math.min(window.innerHeight - ph - 8, r.top - 20)) + 'px';
     }), 180);
   });
