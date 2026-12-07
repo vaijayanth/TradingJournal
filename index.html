@@ -9018,6 +9018,7 @@ function wsApply() {
     t.classList.toggle('nav-tab-off', !wsHasPage(WS.id, t.dataset.page));
     if (t.dataset.page === 'sheet') t.style.display = wsHasPage(WS.id, 'sheet') ? '' : 'none'; // only Zerodha has the old sheet dashboard
     if (t.dataset.page === 'diuniverse') t.style.display = wsHasPage(WS.id, 'diuniverse') ? '' : 'none'; // only DI has the Universe tab
+    if (['dhanlive', 'performance', 'analysis'].includes(t.dataset.page)) t.style.display = WS.id === 'icici' ? 'none' : '';   // DI (user, 2026-12-07): Dashboard, Universe and Options only, no swing trading
   });
   const sig = document.getElementById('signal-run-info'); // "Signals: …" comes from the sheet feed only
   if (sig) sig.style.visibility = WS.id === 'zerodha' ? '' : 'hidden';
