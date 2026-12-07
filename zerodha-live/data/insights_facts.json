@@ -1,17 +1,17 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-07T16:00:53+05:30",
+ "generated_at": "2026-12-07T17:51:10+05:30",
  "as_of": "2026-12-07",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
-  "signals_total": 17,
+  "signals_total": 19,
   "by_kind": {
    "entry": {
-    "signals": 12,
+    "signals": 13,
     "filled": 8,
     "missed": 4,
-    "pending": 0,
+    "pending": 1,
     "fill_rate_pct": 66.7,
     "decided_n": 12,
     "tier": "weak",
@@ -26,10 +26,10 @@
     "missed_avg_move_since_signal_pct": null
    },
    "exit": {
-    "signals": 4,
+    "signals": 5,
     "filled": 4,
     "missed": 0,
-    "pending": 0,
+    "pending": 1,
     "fill_rate_pct": 100.0,
     "decided_n": 4,
     "tier": "anecdote",
@@ -55,24 +55,6 @@
    }
   },
   "ledger_tail": [
-   {
-    "date": "2026-11-12",
-    "kind": "entry",
-    "symbol": "MFSL",
-    "side": "BUY",
-    "ref_price": 1375.0,
-    "signal_qty": 14,
-    "outcome": "missed"
-   },
-   {
-    "date": "2026-11-12",
-    "kind": "entry",
-    "symbol": "PAYTM",
-    "side": "BUY",
-    "ref_price": 1925.0,
-    "signal_qty": 10,
-    "outcome": "missed"
-   },
    {
     "date": "2026-11-12",
     "kind": "exit",
@@ -249,6 +231,24 @@
     "fill_qty": 125,
     "slip_pct": null,
     "delay_days": 3
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "entry",
+    "symbol": "WIPRO",
+    "side": "BUY",
+    "ref_price": 200.9,
+    "signal_qty": 99,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "exit",
+    "symbol": "CHOLAFIN",
+    "side": "SELL",
+    "ref_price": 1716.8,
+    "signal_qty": 11,
+    "outcome": "pending"
    }
   ],
   "overall_fill_rate_pct": 70.6,
@@ -1606,8 +1606,8 @@
    },
    {
     "check": "every exit signal has an order",
-    "pass": false,
-    "detail": "CHOLAFIN"
+    "pass": true,
+    "detail": "all ordered"
    },
    {
     "check": "every short option has a stop",
@@ -1625,7 +1625,7 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 4,
+  "checks_passed": 5,
   "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
