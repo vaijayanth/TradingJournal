@@ -1122,7 +1122,7 @@ th.te-sort { cursor:pointer; user-select:none; } th.te-sort:hover { color:var(--
 #page-dashboard2 strong, #page-performance2 strong, #page-analysis2 strong, #page-dashboard-di strong, #page-diuniverse strong, #page-dhanlive strong, #page-covcall strong { font-weight:500; }
 b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { font-weight:700; }
 
-/* ── MOBILE CARD TABLES (user, 2026-12-06: 'the entire UI is not optimised for mobile'): at phone width every Options / Live Trading / DI table row becomes a small card (stock on top, label + value pairs, wide cells such as Action full width); labels come from the header (mobLabel script) ── */
+/* ── MOBILE CARD TABLES (user, 2026-12-06: 'the entire UI is not optimised for mobile'): at phone width every Options / Swing Trading / DI table row becomes a small card (stock on top, label + value pairs, wide cells such as Action full width); labels come from the header (mobLabel script) ── */
 .mob-sort { display:none; }
 @media (max-width: 640px) {
   table.mob-cards, table.mob-cards tbody { display:block; width:100%; min-width:0 !important; }
@@ -1195,7 +1195,7 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
     <div class="nav-tabs">
       <button class="nav-tab active" id="nav-dashboard" data-page="dashboard" onclick="showPage('dashboard', this)"><span class="nav-label-full">Dashboard</span><span class="nav-label-short">Dash</span></button>
       <button class="nav-tab" data-page="diuniverse" style="display:none" onclick="showPage('diuniverse', this)"><span class="nav-label-full">Universe</span><span class="nav-label-short">Univ</span></button>
-      <button class="nav-tab" data-page="dhanlive" onclick="showPage('dhanlive', this)"><span class="nav-label-full">Live Trading</span><span class="nav-label-short">Live</span></button>
+      <button class="nav-tab" data-page="dhanlive" onclick="showPage('dhanlive', this)"><span class="nav-label-full">Swing Trading</span><span class="nav-label-short">Swing</span></button>
       <button class="nav-tab" data-page="covcall" onclick="showPage('covcall', this)"><span class="nav-label-full">Options</span><span class="nav-label-short">Opt</span></button>
       <button class="nav-tab" data-page="performance" onclick="showPage('performance', this)"><span class="nav-label-full">Performance</span><span class="nav-label-short">Perf</span></button>
       <button class="nav-tab" data-page="analysis" onclick="showPage('analysis', this)"><span class="nav-label-full">Analysis</span><span class="nav-label-short">Analysis</span></button>
@@ -8893,7 +8893,7 @@ function renderClosedTradesReal(closed) {
 // ── WORKSPACES (2.0) — broker-agnostic shell ────────
 /* One shell, common pages, one adapter per broker. Pages never talk to a broker directly.
    DATA CONTRACT — every adapter must eventually return this shape; pages migrate to it one
-   step at a time (Step 0 only wires the switcher + page gating, Live Trading already reads Dhan):
+   step at a time (Step 0 only wires the switcher + page gating, Swing Trading already reads Dhan):
      { meta:    { broker, strategy, source, fetchedAt, marketDate },
        capital: { initial, realised, unrealised, current },
        positions: [{ symbol, sector, entryDate, ageDays, qty, avgCost, cmp, plPct, plRs,
@@ -8947,7 +8947,7 @@ const WORKSPACES = {
              snapshotUrl: 'icici-live/icici_live_signals.json', holdingsUrl: 'icici-live/data/holdings_income.json', ccUrl: 'icici-live/covered_call_signals.json', banUrl: 'icici-live/data/fno_ban.json',
              copy: { refreshCmd: '/refresh-icici' },
              alt: { dashboard: { el: 'page-dashboard-di', fn: 'diEnsure' } },   // DI has its own Dashboard (universe, dividends, entry signals)
-             pages: { dashboard: 'v2', diuniverse: true, covcall: true } },     // no Live Trading / Performance / Analysis: a dividend-only portfolio
+             pages: { dashboard: 'v2', diuniverse: true, covcall: true } },     // no Swing Trading / Performance / Analysis: a dividend-only portfolio
 };
 const WS_PAGE_ORDER = ['dashboard', 'diuniverse', 'dhanlive', 'covcall', 'performance', 'analysis', 'sheet'];
 const WS = { id: 'zerodha' }; // AZ is always the workspace on launch (user, 2026-12-05); a saved choice is no longer read
@@ -8991,11 +8991,11 @@ function wsGate(pageId) {
   if (!ph) { ph = document.createElement('div'); ph.id = 'ws-empty'; swing.prepend(ph); }
   if (ok) { ph.style.display = 'none'; return; }
   const ws = WORKSPACES[WS.id];
-  const names = { dashboard: 'Dashboard', performance: 'Performance', analysis: 'Analysis', strategy: 'Strategy', journal: 'Journal', dhanlive: 'Live Trading', covcall: 'Options', diuniverse: 'Universe' };
+  const names = { dashboard: 'Dashboard', performance: 'Performance', analysis: 'Analysis', strategy: 'Strategy', journal: 'Journal', dhanlive: 'Swing Trading', covcall: 'Options', diuniverse: 'Universe' };
   const msg = ws.status === 'pending'
     ? `${ws.label} isn't connected yet. Its data will arrive over MCP — this page lights up automatically once a snapshot exists.`
     : (WS.id === 'dhan'
-        ? `The ND ${names[pageId]} page is next in the page-by-page rebuild. Live Trading is ready now.`
+        ? `The ND ${names[pageId]} page is next in the page-by-page rebuild. Swing Trading is ready now.`
         : `${ws.label} ${names[pageId]} needs the MCP connection, which isn't wired yet.`);
   ph.className = 'card ws-empty';
   ph.style.display = 'block';
@@ -9089,7 +9089,7 @@ function showPage(id, btn) {
     eqRefresh();
     window._eqInit = true;
   }
-  if (id === 'dhanlive') dhLiveEnsure(); // Live Trading: render the active workspace's data (fetch on first use)
+  if (id === 'dhanlive') dhLiveEnsure(); // Swing Trading: render the active workspace's data (fetch on first use)
   if (id === 'covcall') ccEnsure();
 }
 
@@ -9193,7 +9193,7 @@ async function dhLiveRefresh(forceSpinner) {
     dhLiveRender(await wsLoad(id, true));
   } catch (e) {
     if (asofEl) asofEl.textContent = 'Could not load ' + WORKSPACES[id].label + ' data: ' + e.message;
-    console.error('Live Trading load error:', e);
+    console.error('Swing Trading load error:', e);
   }
 }
 // Called whenever the Live page is shown or the workspace changes: render cached data, else fetch
@@ -9597,7 +9597,7 @@ function d2Queues(d) {
 
 function d2Attn(kind) {
   const d = WS.data[WS.id]; if (!d) return;
-  if (kind === 'addon') { // full detail already lives on Live Trading (swing) and Covered Call > Shares (averaging)
+  if (kind === 'addon') { // full detail already lives on Swing Trading (swing) and Covered Call > Shares (averaging)
     const sh = d2ShareStats();
     if (!d2Queues(d).addon.length && sh && (sh.due || sh.wait)) { d2Go('covcall', 'shares-addon'); return; }
     const btn = document.querySelector('.app-header .nav-tab[data-page="dhanlive"]');
@@ -9620,7 +9620,7 @@ function d2Attn(kind) {
       : tbl(['Stock', 'Age', 'P&L %', 'P&L ₹'], q.longloss.map(p => `<tr><td>${dhEsc(p.symbol)}</td><td>${p.ageDays}d</td><td class="neg">${dhFmtPct(p.plPct)}</td><td class="neg">${dhFmtRs(p.plRs)}</td></tr>`));
   } else {
     dr.innerHTML = !q.reentry.length ? '<div class="d2-none">No exited stock has completed its 6-trading-day cooldown (no exits recorded yet).</div>'
-      : `<div class="d2-none" style="padding:0 0 8px"><b>No action.</b> These exits are allowed to come back after the 6-trading-day cooldown, but only through the normal entry rule: ${d2ReentryRule()}. They appear in Live Trading entry signals when they qualify.</div>` + tbl(['Stock', 'Last closed', 'Days since', 'Last P&L %'], q.reentry.map(c => `<tr><td>${dhEsc(c.symbol)}</td><td>${dhFmtDate(c.exitDate)}</td><td>${c.days}</td><td class="${dhPnlCls(c.plPct)}">${dhFmtPct(c.plPct)}</td></tr>`));
+      : `<div class="d2-none" style="padding:0 0 8px"><b>No action.</b> These exits are allowed to come back after the 6-trading-day cooldown, but only through the normal entry rule: ${d2ReentryRule()}. They appear in Swing Trading entry signals when they qualify.</div>` + tbl(['Stock', 'Last closed', 'Days since', 'Last P&L %'], q.reentry.map(c => `<tr><td>${dhEsc(c.symbol)}</td><td>${dhFmtDate(c.exitDate)}</td><td>${c.days}</td><td class="${dhPnlCls(c.plPct)}">${dhFmtPct(c.plPct)}</td></tr>`));
   }
 }
 
@@ -9825,15 +9825,15 @@ function dhStaleAlerts(d, ex) {
 const GUARD_TYPES = { F1: 'Old market data', F2: 'Old holdings', F3: 'Signals older than holdings', F4: 'Old order list', F5: 'Price data mismatch', I1: 'Bad numbers in data', I2: 'Position data mismatch', I3: 'Fills vs holdings', I8: 'Split not recorded', I4: 'Stock in two lists', I5: 'Excluded stock signalled', I6: 'Fill data wrong', I7: 'Recent buy not in holdings',
   S1: 'Exit not red', S2: 'Add-on rule broken', S3: 'Entry rule broken', S5: 'Too many entries / mass exit', C1: 'Capital over-deployed', C2: 'Concentration', C3: 'Pending buys too big', O1: 'Sell more than held', O2: 'Duplicate orders', O3: 'Order without signal',
   P1: 'Expiry week', P2: 'No lot size', P3: 'Open option alerts', P5: 'Invalid GTT / stop orders', X1: 'Broker code mix', H1: 'Trading halted' };
-// Click a guardrail row to open the page and section it is about (user, 2026-11-16). page = nav tab; tab = Live Trading tab; alertTypes = Covered Call alert sub-tabs to prefer.
+// Click a guardrail row to open the page and section it is about (user, 2026-11-16). page = nav tab; tab = Swing Trading tab; alertTypes = Covered Call alert sub-tabs to prefer.
 const GUARD_GO = {
   P3: { page: 'covcall', label: 'Options alerts', alertTypes: ['3× premium', 'Through hedge', 'Beyond strike', 'Expiry risk', 'Exit', 'Event close', 'Near strike'] },
   P5: { page: 'covcall', label: 'Options stop / GTT alerts', alertTypes: ['Invalid stop order', 'Invalid GTT', 'No stop placed', 'No GTT placed'] },
-  F5: { page: 'dhanlive', tab: 'entry', label: 'Live Trading entry signals' }, S3: { page: 'dhanlive', tab: 'entry', label: 'Live Trading entry signals' },
-  S1: { page: 'dhanlive', tab: 'exit', label: 'Live Trading exits' }, S2: { page: 'dhanlive', tab: 'addon', label: 'Live Trading add-ons' },
-  I2: { page: 'dhanlive', tab: 'pos', label: 'Live Trading open positions' }, I3: { page: 'dhanlive', tab: 'pos', label: 'Live Trading open positions' },
-  C1: { page: 'dhanlive', tab: 'pos', label: 'Live Trading open positions' }, C2: { page: 'dhanlive', tab: 'pos', label: 'Live Trading open positions' },
-  O1: { page: 'dhanlive', tab: 'orders', label: 'Live Trading orders' }, O2: { page: 'dhanlive', tab: 'orders', label: 'Live Trading orders' }, O3: { page: 'dhanlive', tab: 'orders', label: 'Live Trading orders' }
+  F5: { page: 'dhanlive', tab: 'entry', label: 'Swing Trading entry signals' }, S3: { page: 'dhanlive', tab: 'entry', label: 'Swing Trading entry signals' },
+  S1: { page: 'dhanlive', tab: 'exit', label: 'Swing Trading exits' }, S2: { page: 'dhanlive', tab: 'addon', label: 'Swing Trading add-ons' },
+  I2: { page: 'dhanlive', tab: 'pos', label: 'Swing Trading open positions' }, I3: { page: 'dhanlive', tab: 'pos', label: 'Swing Trading open positions' },
+  C1: { page: 'dhanlive', tab: 'pos', label: 'Swing Trading open positions' }, C2: { page: 'dhanlive', tab: 'pos', label: 'Swing Trading open positions' },
+  O1: { page: 'dhanlive', tab: 'orders', label: 'Swing Trading orders' }, O2: { page: 'dhanlive', tab: 'orders', label: 'Swing Trading orders' }, O3: { page: 'dhanlive', tab: 'orders', label: 'Swing Trading orders' }
 };
 function dhGuardGo(id) {
   const g = GUARD_GO[id]; if (!g) return;
@@ -10108,7 +10108,7 @@ function d2Render(d) {
   set('d2-a-sma200', q.hasSma ? q.sma200.length : '—'); set('d2-a-longloss', q.longloss.length);
   set('d2-a-reentry', q.reentry.length); set('d2-a-addon', q.addon.length);
   set('d2-a-reentry-d', q.reentry.length ? 'No action: ' + d2ReentryRule() + ' →' : 'None past the cooldown →');
-  set('d2-a-addon-d', q.addon.length ? 'Open in Live Trading →' : 'None eligible right now');
+  set('d2-a-addon-d', q.addon.length ? 'Open in Swing Trading →' : 'None eligible right now');
   d2AddonCard();
   document.getElementById('d2-a-sma200').className = 'd2-count' + (q.sma200.length ? ' neg' : '');
   document.getElementById('d2-a-longloss').className = 'd2-count' + (q.longloss.length ? ' neg' : '');
@@ -10511,7 +10511,7 @@ function ccSuggestText(g) {
   return t + `, credit ${g.credit}/sh, exit at ${g.stop_premium}`;
 }
 
-// ── generic covered-call table: search + filter + click-to-sort + CSV export + row count (same controls as Live Trading) ──
+// ── generic covered-call table: search + filter + click-to-sort + CSV export + row count (same controls as Swing Trading) ──
 const CC_T = {};
 const ccTblEsc = s => dhEsc(s).replace(/'/g, '&#39;');
 function ccTbl(id, def) {
@@ -11813,7 +11813,7 @@ function ccRender(d) {
 }
 
 // ── Generic table controls: search + filter + click-to-sort + CSV export + row count, same behaviour as the Covered Call tables ──
-// Applied automatically to list tables (3+ columns, or any Live Trading blotter) on Live Trading, Performance, Analysis and Dashboard.
+// Applied automatically to list tables (3+ columns, or any Swing Trading blotter) on Swing Trading, Performance, Analysis and Dashboard.
 // Rows with a colspan cell or the p2-total class are kept in place (group headers, empty states, totals).
 const TE_SCOPES = '#page-dhanlive, #page-performance2, #page-analysis2, #page-dashboard2';
 let teTimer = null;
@@ -11869,7 +11869,7 @@ function teExport(t) {
 }
 function teAttach(t) {
   const host = t.closest('.table-wrap, .p2-scroll') || t;
-  const sortOnly = t.classList.contains('dh-blotter');   // Live Trading tables already have their own search / filter / export
+  const sortOnly = t.classList.contains('dh-blotter');   // Swing Trading tables already have their own search / filter / export
   const bar = document.createElement('div'); bar.className = 'te-bar';
   bar.innerHTML = '<input type="search" placeholder="Search…"><select style="display:none"></select><span class="te-count"></span>';
   if (!sortOnly) host.parentNode.insertBefore(bar, host);
