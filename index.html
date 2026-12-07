@@ -9781,8 +9781,8 @@ function wsPaintFresh() {
   // header top right, two tiny lines; red + warning sign when the data is not the latest (user, 2026-12-06)
   const line = (x, txt) => `<span class="${x.ok ? 'ok' : 'bad'}" title="${dhEsc(x.tip)}">${txt}</span>`;
   const hf = document.getElementById('ws-fresh');
-  if (hf) hf.innerHTML = line(p.broker, `${dhEsc(label)} broker ${pulled ? wsFmtT(pulled, true) + ' · ' + wsAgo(pulled) : 'not pulled'}`)
-    + line(p.signals, `Signals ${m.marketDate ? dhFmtDate(m.marketDate) : '?'} close${m.sourceAt ? ' · pub ' + wsFmtT(m.sourceAt) : ''}`);
+  if (hf) hf.innerHTML = line(p.broker, `Options data as of ${pulled ? wsFmtT(pulled, true) + ' · ' + wsAgo(pulled) : '— not pulled'}`)
+    + line(p.signals, `Indicator signals as of ${m.marketDate ? dhFmtDate(m.marketDate) : '?'} close${m.sourceAt ? ' · published ' + wsFmtT(m.sourceAt) : ''}`);
   ['d2-asof', 'p2-asof', 'a2-asof', 'cc-asof', 'dh-live-asof'].forEach(id => { const el = document.getElementById(id); if (!el) return;
     el.innerHTML = ''; el.style.display = 'none'; });
 }
@@ -10338,7 +10338,7 @@ function diRender(d) {
   if (asof) { asof.textContent = 'Market data ' + dhFmtDate(d.market_data_date) + ' · built ' + (wsFmtT(d.generated_at, true) || '') + ' IST · ' + wsAgo(d.generated_at); diFreshPaint(asof, d.market_data_date); }
   if (asof2 && asof) { asof2.textContent = asof.textContent; diFreshPaint(asof2, d.market_data_date); }
   { const hf = document.getElementById('ws-fresh'), okM = !!d.market_data_date && d.market_data_date >= dhExpectedSession(dhNowIst());   // header freshness for DI (user, 2026-12-06)
-    if (hf) hf.innerHTML = `<span class="${okM ? 'ok' : 'bad'}" title="Prices, Supertrend and 52-week lows from Yahoo Finance; there is no broker feed for DI">DI Yahoo ${d.market_data_date ? dhFmtDate(d.market_data_date) : '?'} close${d.generated_at ? ' · built ' + (wsFmtT(d.generated_at, true) || '') : ''}</span>`; }
+    if (hf) hf.innerHTML = `<span class="${okM ? 'ok' : 'bad'}" title="Prices, Supertrend and 52-week lows from Yahoo Finance; there is no broker feed for DI">Indicator signals as of ${d.market_data_date ? dhFmtDate(d.market_data_date) : '?'} close${d.generated_at ? ' · built ' + (wsFmtT(d.generated_at, true) || '') : ''}</span>`; }
   const entries = S.filter(s => s.signal === 'ENTRY'), cool = S.filter(s => s.signal === 'COOLDOWN');
   const near = S.filter(s => !s.short_history_days && s.pct_above_low != null && s.pct_above_low <= 10);
   const payers = S.filter(s => (s.div_ttm || 0) > 0 && s.div_yield_pct != null);
@@ -11851,7 +11851,7 @@ function ccRender(d) {
   const di = WS.id === 'icici', zer = WS.id === 'zerodha' || di, tabs = document.getElementById('cc-tabs');
   if (tabs) tabs.style.display = zer ? 'none' : '';
   if (di && asof) { const okM = !!d.market_data_date && d.market_data_date >= dhExpectedSession(dhNowIst()), pa = (d.positions || {}).fetched_at, okP = !!pa && String(pa).slice(0, 10) >= dhExpectedSession(dhNowIst()), pill = (ok, t, tip) => `<span class="fr-pill ${ok ? 'ok' : 'bad'}" title="${dhEsc(tip)}"><b>${t[0]}</b> ${t[1]}</span>`;
-    asof.innerHTML = '<span class="fr-wrap">' + pill(okP, ['DI positions', 'keyed ' + (pa ? (wsFmtT(pa, true) || '') + ' IST · ' + wsAgo(pa) : 'never')], 'Typed in from the ICICIdirect positions screen (no MCP connector): they are only as fresh as the last paste') + pill(okM, ['Yahoo prices', dhFmtDate(d.market_data_date) + ' close · built ' + (wsFmtT(d.generated_at, true) || '') + ' IST · ' + wsAgo(d.generated_at)], 'Supertrend, RSI and prices from Yahoo Finance') + '</span>'; asof.removeAttribute('title');
+    asof.innerHTML = '<span class="fr-wrap">' + pill(okP, ['Options data', 'as of ' + (pa ? (wsFmtT(pa, true) || '') + ' IST · ' + wsAgo(pa) : 'never')], 'Typed in from the ICICIdirect positions screen (no MCP connector): they are only as fresh as the last paste') + pill(okM, ['Indicator signals', dhFmtDate(d.market_data_date) + ' close · built ' + (wsFmtT(d.generated_at, true) || '') + ' IST · ' + wsAgo(d.generated_at)], 'Supertrend, RSI and prices from Yahoo Finance') + '</span>'; asof.removeAttribute('title');
     asof.style.border = 'none'; asof.style.padding = '0'; asof.style.background = 'transparent'; asof.style.color = ''; asof.style.whiteSpace = 'normal'; }
   const pg = document.getElementById('page-covcall');
   if (pg) {
