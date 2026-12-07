@@ -10330,6 +10330,18 @@ function diHoldingsBlock(H) {
   });
   return due + kpis + tbl;
 }
+// DI header freshness, same two lines and wording as ND / AZ (user, 2026-12-07: 'why is this inconsistent for DI'): Options data = the keyed ICICIdirect positions, Indicator signals = the Yahoo close
+function diHeaderFresh(d, ccData) {
+  const hf = document.getElementById('ws-fresh'); if (!hf || WS.id !== 'icici') return;
+  const paint = cc => {
+    const exp = dhExpectedSession(dhNowIst()), okM = !!d.market_data_date && d.market_data_date >= exp, pa = cc && (cc.positions || {}).fetched_at, okP = !!pa && String(pa).slice(0, 10) >= exp;
+    hf.innerHTML = `<span class="${okP ? 'ok' : 'bad'}" title="Typed in from the ICICIdirect positions screen (no broker feed for DI): only as fresh as the last paste">Options data as of ${pa ? (wsFmtT(pa, true) || '') + ' IST · ' + wsAgo(pa) : '— never keyed'}</span>`
+      + `<span class="${okM ? 'ok' : 'bad'}" title="Prices, Supertrend and 52-week lows from Yahoo Finance">Indicator signals as of ${d.market_data_date ? dhFmtDate(d.market_data_date) : '?'} close</span>`;
+  };
+  const have = ccData || (WS.cc && WS.cc.icici);
+  paint(have);
+  if (!have) fetch(ccUrlFor('icici') + '?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(c => { if (c && WS.id === 'icici') paint(c); }).catch(() => {});
+}
 const DI_ADD_RS = 20000;   // size of one add when a signal comes (user, 2026-12-05): whole shares, at least 1; once placed it holds for that week
 function diRender(d) {
   const root = document.getElementById('di-root'); if (!root) return;
@@ -10338,8 +10350,8 @@ function diRender(d) {
   const asof2 = document.getElementById('di-asof2');
   if (asof) { asof.textContent = 'Market data ' + dhFmtDate(d.market_data_date) + ' · built ' + (wsFmtT(d.generated_at, true) || '') + ' IST · ' + wsAgo(d.generated_at); diFreshPaint(asof, d.market_data_date); }
   if (asof2 && asof) { asof2.textContent = asof.textContent; diFreshPaint(asof2, d.market_data_date); }
-  { const hf = document.getElementById('ws-fresh'), okM = !!d.market_data_date && d.market_data_date >= dhExpectedSession(dhNowIst());   // header freshness for DI (user, 2026-12-06)
-    if (hf) hf.innerHTML = `<span class="${okM ? 'ok' : 'bad'}" title="Prices, Supertrend and 52-week lows from Yahoo Finance; there is no broker feed for DI">Indicator signals as of ${d.market_data_date ? dhFmtDate(d.market_data_date) : '?'} close${d.generated_at ? ' · built ' + (wsFmtT(d.generated_at, true) || '') : ''}</span>`; }
+  if (asof) asof.style.display = 'none'; if (asof2) asof2.style.display = 'none';   // DI uses the same two header lines as ND and AZ (user, 2026-12-07)
+  diHeaderFresh(d);
   const entries = S.filter(s => s.signal === 'ENTRY'), cool = S.filter(s => s.signal === 'COOLDOWN');
   const near = S.filter(s => !s.short_history_days && s.pct_above_low != null && s.pct_above_low <= 10);
   const payers = S.filter(s => (s.div_ttm || 0) > 0 && s.div_yield_pct != null);
@@ -11851,9 +11863,7 @@ function ccRender(d) {
   wsPaintFresh();
   const di = WS.id === 'icici', zer = WS.id === 'zerodha' || di, tabs = document.getElementById('cc-tabs');
   if (tabs) tabs.style.display = zer ? 'none' : '';
-  if (di && asof) { const okM = !!d.market_data_date && d.market_data_date >= dhExpectedSession(dhNowIst()), pa = (d.positions || {}).fetched_at, okP = !!pa && String(pa).slice(0, 10) >= dhExpectedSession(dhNowIst()), pill = (ok, t, tip) => `<span class="fr-pill ${ok ? 'ok' : 'bad'}" title="${dhEsc(tip)}"><b>${t[0]}</b> ${t[1]}</span>`;
-    asof.innerHTML = '<span class="fr-wrap">' + pill(okP, ['Options data', 'as of ' + (pa ? (wsFmtT(pa, true) || '') + ' IST · ' + wsAgo(pa) : 'never')], 'Typed in from the ICICIdirect positions screen (no MCP connector): they are only as fresh as the last paste') + pill(okM, ['Indicator signals', dhFmtDate(d.market_data_date) + ' close · built ' + (wsFmtT(d.generated_at, true) || '') + ' IST · ' + wsAgo(d.generated_at)], 'Supertrend, RSI and prices from Yahoo Finance') + '</span>'; asof.removeAttribute('title');
-    asof.style.border = 'none'; asof.style.padding = '0'; asof.style.background = 'transparent'; asof.style.color = ''; asof.style.whiteSpace = 'normal'; }
+  if (di && asof) { asof.style.display = 'none'; diHeaderFresh(d, d); }   // DI shows the same two header lines as ND / AZ (user, 2026-12-07)
   const pg = document.getElementById('page-covcall');
   if (pg) {
     pg.querySelector('.d2-eyebrow').textContent = di ? 'DI workspace · dividend portfolio options' : zer ? 'AZ workspace · Nifty F&O option selling' : 'ND workspace · investment portfolio options';
