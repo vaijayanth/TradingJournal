@@ -1,42 +1,40 @@
 {
- "as_of": "3 Dec signals, refreshed 7 Dec afternoon (facts computed by code)",
- "written_at": "2026-12-07T14:53:45+05:30",
+ "as_of": "7 Dec close, provisional signals (Yahoo bars), refreshed after the market",
+ "written_at": "2026-12-07T16:01:07+05:30",
  "confidence": "low",
  "maturity": "7 closed trades (anecdote): outcome statistics are descriptive only; process and risk numbers are the signal.",
- "headline": "No new swing entries, both red exits filled, and the day went into hedging: the open option book is mostly spreads now, and the stale GTTs are now cleared.",
+ "headline": "One swing exit (CHOLAFIN) and one entry (WIPRO) are waiting for orders, and the option book is quiet apart from a few strike and hedge watches.",
  "points": [
   {
    "label": "Swing",
-   "text": "CROMPTON and CUB both sold this morning at a loss, which is the Supertrend exit doing its job. No new entries. Nine closed trades is still too few to judge, and the closed list is only what the stop has cut, so the open book is the better guide.",
+   "text": "CROMPTON and CUB were sold this morning at losses, which is the Supertrend exit doing its job. Tonight CHOLAFIN has turned red and WIPRO has turned green. These signals use Yahoo bars until the backtester publishes, so treat them as provisional. The closed list is only what the stop has cut, so the open book is the better guide.",
    "facts": [
     "swing.today",
-    "swing.earlier_trades",
     "strategy_layers.book_shape"
    ]
   },
   {
    "label": "Options",
-   "text": "You closed or rolled 56 option contracts today roughly flat on the day, buying hedges against the clean-candle signals. The biggest losers were the COFORGE call and the VMM put, which you closed. Unhedged now: INDUSINDBK 850 put. A few shorts, such as CGPOWER, COLPAL, LTF and NAUKRI, still show a signal for a hedge.",
+   "text": "About 60 option contracts closed today and the day finished slightly positive. The biggest losers were the COFORGE call and the HAVELLS put. BAJFINANCE and OIL are close to their short strikes, and several shorts still show a hedge signal.",
    "facts": [
-    "options_today.today",
-    "risk_daily.discipline_checks"
+    "options_today.today"
    ]
   },
   {
    "label": "Events",
-   "text": "Nothing inside the 7-day window touches your open positions. Results season starts mid-January.",
+   "text": "Nothing in the next seven days touches your open option legs. PATANJALI goes ex-dividend on 11 December, and you hold no options on it.",
    "facts": [
     "events.in_window"
    ]
   },
   {
    "label": "Risk management",
-   "text": "All five discipline checks pass. Financial Services is above the 40% sector warning. The stale GTTs on contracts you no longer hold have been deleted, so nothing can buy a new long by mistake. Market data is one session behind, so re-run after the backtester publishes.",
+   "text": "One of five discipline checks fails: CHOLAFIN has an exit signal and no order yet. Financial Services is still above the 40% sector warning. The stop-out line, where every open position has fallen to its Supertrend line, sits well below today's total P&L.",
    "facts": [
     "risk_daily.discipline_checks",
     "risk_daily.swing_risk"
    ]
   }
  ],
- "action": "Re-run the refresh after the backtester publishes the 4 Dec screens."
+ "action": "Place the CHOLAFIN exit and decide on the WIPRO entry, then re-run the refresh after the backtester publishes."
 }
