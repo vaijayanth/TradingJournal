@@ -1,25 +1,23 @@
 {
- "as_of": "4 Dec close (facts computed by code)",
- "written_at": "2026-12-07T08:20:00+05:30",
+ "as_of": "7 Dec close (facts computed by code)",
+ "written_at": "2026-12-07T19:50:00+05:30",
  "confidence": "low",
- "maturity": "26 closed swing trades (weak): closed-trade statistics are descriptive only; the open book of 154 positions is the better guide.",
- "headline": "Early but fine: the open book is mostly green and the poor closed-trade record is only the stop cutting losers first; four naked calls still have no stop.",
+ "maturity": "29 closed swing trades (weak): closed-trade statistics are descriptive only; the open book of 151 positions is the better guide.",
+ "headline": "Early but fine: the open book is mostly green and the poor closed-trade record is only the stop cutting losers first; three red exits still have no order and four short calls have no stop.",
  "points": [
   {
    "label": "Swing",
-   "text": "The 26 closed trades read badly because the stop has only cut the losers so far; the winners are still open. Of 154 open positions 68% are green, and those held over a month are 88% green (part of that is survivorship, since failed trades leave the group). Losses average about 10%, in line with the backtest. The strong-growth stocks have not beaten the weaker ones, so the price trend is doing the sorting, not fundamentals. Of the 11 entries waiting for Monday's open, BOSCHLTD, FINEORG, PANACHE, SAMBHV and SBCL pass all three quality tests; PARAGMILK, DALMIASUG and PTCIL are weak on earnings or valuation, and PANACHE rests on a tiny earnings base. Orders for 8 of the 11 and for 3 exits are already in; BOSCHLTD, FINEORG and PTCIL cost more than one tier each and are held back.",
+   "text": "The 29 closed trades read badly because the stop has only cut the losers so far; the winners are still open. Of 151 open positions 75% are green, and those held over a month are 91% green (part of that is survivorship, since failed trades leave the group). Losses average about 10%, in line with the backtest. Today's entries went in: INOXINDIA, PARAS, DALMIASUG, PARAGMILK, SAMBHV, AKUMS and SBCL filled, PANACHE was rejected. Three held stocks turned red after the special-session correction (GRWRHITECH, MAHASTEEL, SAREGAMA) and have no exit order yet.",
    "facts": [
     "strategy_layers.book_shape",
-    "strategy_layers.quality",
-    "strategy_layers.entries"
+    "swing"
    ]
   },
   {
    "label": "Options",
-   "text": "No contracts closed today, so there is no option P&L to read. Four short calls (BPCL, BSE, HCLTECH, INFY) have no stop in the super-order book; BPCL is the only one with nothing else against it, the other three are in the Exit tab. The two gap stops since 26 Nov remain the big cost. India VIX is about 15 and premiums sit mid-range.",
+   "text": "Six contracts closed today for a net loss of Rs2,406: three winners and three losers, most of it protection-leg and roll closes, and no 3x stop fired. Four short calls (BPCL, BSE, HCLTECH, INFY) have no stop in the super-order book. India VIX is about 15, mid-range.",
    "facts": [
     "options_today.today",
-    "options_today.exit_reasons",
     "options_today.vix",
     "risk_daily.discipline_checks"
    ]
@@ -33,7 +31,7 @@
   },
   {
    "label": "Risk management",
-   "text": "One discipline check failed: the four calls above have no stop. Consumer Cyclical and Healthcare are about 43% of positions, so one bad week there would hurt. The worst single option gap is BPCL up 20%, about Rs1.1L. The scale-up gate counts closed trades only, so it will read poorly until the winners exit.",
+   "text": "Two discipline checks failed: the three red stocks have no exit order, and the four calls above have no stop (3 of 5 pass). Healthcare is the largest sector at about 24% of positions. The scale-up gate counts closed trades only, so it will read poorly until the winners exit.",
    "facts": [
     "risk_daily",
     "strategy_layers.tilt",
@@ -41,5 +39,5 @@
    ]
   }
  ],
- "action": "Before the open, put the stop and target on BPCL's call and decide on the BSE, HCLTECH and INFY calls shown in the Exit tab."
+ "action": "Place the three red exits (GRWRHITECH, MAHASTEEL, SAREGAMA) at tomorrow's open and put a stop on the four short calls."
 }

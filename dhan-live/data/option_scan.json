@@ -1,33 +1,28 @@
 {
- "fetched_at": "2026-12-07T07:57:29+05:30",
+ "fetched_at": "2026-12-07T19:36:30+05:30",
  "stale_inputs": [],
- "open_legs": 22,
- "shorts": 12,
+ "open_legs": 24,
+ "shorts": 13,
  "super_orders": 3,
- "fired_cleanly": [],
+ "fired_cleanly": [
+  "DIXON @ 147.38",
+  "CGPOWER @ 10.45"
+ ],
  "findings": [
   {
    "section": "A",
    "severity": "WARN",
    "symbol": "BSE",
-   "leg": "BSE 3400PE 2026-12-29",
-   "concern": "Long 3400PE (200 qty) no short against it; P&L Rs-4,270, expiry 2026-12-29",
-   "action": "Sell it or let it expire"
-  },
-  {
-   "section": "A",
-   "severity": "WARN",
-   "symbol": "BSE",
    "leg": "BSE 4250CE 2026-12-29",
-   "concern": "Long 4250CE (200 qty) not on the protective side of any short; P&L Rs-5,970, expiry 2026-12-29",
+   "concern": "Long 4250CE (200 qty) not on the protective side of any short; P&L Rs-9,560, expiry 2026-12-29",
    "action": "Sell it or let it expire"
   },
   {
    "section": "A",
    "severity": "WARN",
-   "symbol": "MCX",
-   "leg": "MCX 3200PE 2026-12-29",
-   "concern": "Long 3200PE (225 qty) no short against it; P&L Rs-5,242, expiry 2026-12-29",
+   "symbol": "DIXON",
+   "leg": "DIXON 11000PE 2026-12-29",
+   "concern": "Long 11000PE (50 qty) no short against it; P&L Rs-1,760, expiry 2026-12-29",
    "action": "Sell it or let it expire"
   },
   {
@@ -44,14 +39,6 @@
    "symbol": "BSE",
    "leg": "BSE 4300CE 2026-12-29",
    "concern": "Short 4300CE (200 qty) is a naked call (by design; covered by shares you hold)",
-   "action": "Watch the 3x stop and the Supertrend colour"
-  },
-  {
-   "section": "B",
-   "severity": "INFO",
-   "symbol": "CGPOWER",
-   "leg": "CGPOWER 900CE 2026-12-29",
-   "concern": "Short 900CE (850 qty) is a naked call (by design; covered by shares you hold)",
    "action": "Watch the 3x stop and the Supertrend colour"
   },
   {
@@ -91,7 +78,7 @@
    "severity": "WARN",
    "symbol": "BPCL",
    "leg": "BPCL 340CE 2026-12-29",
-   "concern": "No super order matches this short (5925 @ 1.03, premium 0.75)",
+   "concern": "No super order matches this short (5925 @ 1.03, premium 0.5)",
    "action": "Close and re-enter as a super order, or place a daily stop order"
   },
   {
@@ -99,15 +86,7 @@
    "severity": "WARN",
    "symbol": "BSE",
    "leg": "BSE 4300CE 2026-12-29",
-   "concern": "No super order matches this short (200 @ 80.8, premium 81.35)",
-   "action": "Close and re-enter as a super order, or place a daily stop order"
-  },
-  {
-   "section": "C",
-   "severity": "WARN",
-   "symbol": "HCLTECH",
-   "leg": "HCLTECH 1600CE 2026-12-29",
-   "concern": "No super order matches this short (400 @ 6.75, premium 6.95)",
+   "concern": "No super order matches this short (200 @ 80.8, premium 64.55)",
    "action": "Close and re-enter as a super order, or place a daily stop order"
   },
   {
@@ -115,7 +94,7 @@
    "severity": "WARN",
    "symbol": "INFY",
    "leg": "INFY 1320CE 2026-12-29",
-   "concern": "No super order matches this short (400 @ 4, premium 3.95)",
+   "concern": "No super order matches this short (400 @ 4, premium 8)",
    "action": "Close and re-enter as a super order, or place a daily stop order"
   },
   {
@@ -139,8 +118,8 @@
    "severity": "WARN",
    "symbol": "HCLTECH",
    "leg": "HCLTECH 1600CE 2026-12-29",
-   "concern": "S2 NO STOP: No super order matches this short (400 @ 6.75): no stop protects it",
-   "action": "Close and re-enter as a super order, or use a daily stop order"
+   "concern": "S2 NO STOP: Super order has no pending stop leg (order 2132611263615373)",
+   "action": "Place a protective stop"
   },
   {
    "section": "F",
