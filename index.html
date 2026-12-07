@@ -1397,9 +1397,9 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
   </section>
 
   <section class="d2-panel" id="d2-nifty" style="display:none;margin-bottom:13px">
-    <div class="d2-panel-head"><div><div class="d2-title">Nifty direction</div><div class="d2-hint" id="d2-nf-sub">Supertrend(10,3) on the Nifty 50 daily close</div></div><span class="d2-pill muted" id="d2-nf-pill">—</span></div>
+    <div class="d2-panel-head"><div><div class="d2-title">Nifty direction</div><div class="d2-hint" id="d2-nf-sub" style="display:none"></div></div><span class="d2-pill muted" id="d2-nf-pill">—</span></div>
     <div class="d2-nf" id="d2-nf-body"></div>
-    <div class="d2-nf-line" id="d2-nf-line"></div>
+    <div class="d2-nf-line" id="d2-nf-line" style="display:none"></div>
   </section>
 
   <section class="d2-panel" id="d2-insights" style="display:none;margin-bottom:13px">
@@ -10165,7 +10165,7 @@ function d2NiftyHa(j, up, fmtD, cell) {
 function d2NiftyDraw(j) {
   const panel = document.getElementById('d2-nifty'); panel.style.display = '';
   const up = j.st === 'GREEN', fmtD = x => new Date(x + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  const pill = document.getElementById('d2-nf-pill'); pill.textContent = up ? 'UPTREND' : 'DOWNTREND'; pill.className = 'd2-pill' + (up ? '' : ' down');
+  const pill = document.getElementById('d2-nf-pill'); pill.textContent = up ? 'UPTREND' : 'DOWNTREND'; pill.className = 'd2-pill' + (up ? '' : ' down'); pill.title = 'Supertrend(10,3) on the Nifty 50 daily close, as of ' + fmtD(j.as_of);
   document.getElementById('d2-nf-sub').textContent = 'Supertrend(10,3) on the Nifty 50 daily close · as of ' + fmtD(j.as_of);
   const cell = (lab, val, note, cls) => `<div class="d2-kpi"><div class="d2-label">${lab}</div><div class="d2-value ${cls || ''}">${val}</div><div class="d2-note">${note}</div></div>`;
   const sg = x => (x >= 0 ? '+' : '') + x.toFixed(2) + '%';
