@@ -11793,9 +11793,7 @@ function ccRender(d) {
   const pg = document.getElementById('page-covcall');
   if (pg) {
     pg.querySelector('.d2-eyebrow').textContent = di ? 'DI workspace · dividend portfolio options' : zer ? 'AZ workspace · Nifty F&O option selling' : 'ND workspace · investment portfolio options';
-    pg.querySelector('.d2-sub').textContent = di ? 'Supertrend red = sell the call, green = BPS (no RSI override), on the DI stocks that have listed options. Exit at 3× premium or when the Supertrend colour changes. Open legs come from the uploaded ICICIdirect positions (not connected yet).'
-      : zer
-      ? 'Supertrend only (no RSI): green = BPS, red = sell call, in 4 tiers by how recently the colour flipped. Exit at 3× premium or when the Supertrend colour changes. Open legs from the tracking start date (see Alerts) are checked against the live price.'
+    pg.querySelector('.d2-sub').textContent = zer ? 'Options v3 rules (same on AZ, ND and DI): Heikin-Ashi vs its 21 EMA with a clean candle decides entries, hedges and exits. Open legs ' + (di ? 'come from the uploaded ICICIdirect positions (not connected yet).' : 'from the tracking start date are checked against the live price.')
       : 'Options follow the same v3 rules as AZ and DI (Heikin-Ashi vs the 21 EMA). Shares: entries, exits and averaging for the investment portfolio.';
   }
   if (zer) {
