@@ -59,6 +59,10 @@ def main():
     # recompute every signal on complete Yahoo data (flip mode); flagged signals are blocked from orders
     run([py, SCRIPTS / "crosscheck_signals.py", "--mode", "flip",
          "--signals", ROOT / "zerodha_live_signals.json", "--out", DATA / "signal_crosscheck.json"])
+    try:   # Swing Trading hover chart: plain candles + Supertrend + 252-session closing high (user, 2026-12-07); information only, never stops the refresh
+        run([py, SCRIPTS / "swing_chart.py"])
+    except subprocess.CalledProcessError:
+        print("WARNING: swing_chart.py failed - keeping the previous data/swing_chart.json")
     # covered call (signals only): lot sizes / expiries from Zerodha's public instrument list, then the rule per stock
     run([py, SCRIPTS / "update_options_master.py"])
     try:   # NSE F&O ban list (informational; a failure keeps the old file and never stops the refresh)

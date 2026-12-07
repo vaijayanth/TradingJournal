@@ -88,6 +88,10 @@ def main():
          "--trade-log", DATA / "dh252_trade_log.json",
          "--out", ROOT / "dhan_live_signals.json"])
     run([py, SCRIPTS / "crosscheck_signals.py"])   # recompute every signal on complete Yahoo data; flagged signals are blocked from orders
+    try:   # Swing Trading hover chart: plain candles + Supertrend + 252-session closing high (user, 2026-12-07); information only, never stops the refresh
+        run([py, SCRIPTS / "swing_chart.py"])
+    except subprocess.CalledProcessError:
+        print("WARNING: swing_chart.py failed - keeping the previous data/swing_chart.json")
     run([py, SCRIPTS / "update_lot_sizes.py"])   # NSE's official lot file (best effort)
     run(cc)
     run([py, SCRIPTS / "guardrails.py"])          # checks and balances over everything above; order tickets refuse on a BLOCK
