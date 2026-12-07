@@ -11725,7 +11725,8 @@ const CCZ_TABS = ['alerts', 'signals', 'legs', 'rules'];
 function ccZTab(name) { ccTop(['legs', 'rules'].includes(name) && document.getElementById('cc-ov-' + name) ? name : 'alerts'); }
 function ccZerodhaView(d) {
   const S = d.stocks || [], R = d.rules || {}, C = d.counts || {};
-  const di = WS.id === 'icici', rcmd = di ? '/refresh-icici' : '/refresh-zerodha', dir = di ? 'icici-live' : 'zerodha-live', who = di ? 'DI' : 'AZ';
+  const di = WS.id === 'icici', nd = WS.id === 'dhan', rcmd = di ? '/refresh-icici' : nd ? '/refresh-dhan' : '/refresh-zerodha', dir = di ? 'icici-live' : nd ? 'dhan-live' : 'zerodha-live', who = di ? 'DI' : nd ? 'ND' : 'AZ';
+  const PO = d.positions || { fetched_at: d.positions_fetched, legs: d.legs_count || 0, track_from: (d.rules || {}).track_from || '2026-11-01', ignored_legs: 0 };
   const zLegs = S.flatMap(s => (s.legs || []).map(l => ({ ...l, symbol: l.symbol || s.symbol })));
   const zMtm = zLegs.reduce((a, l) => a + (l.pnl_rs || 0), 0);
   const zNear = zLegs.filter(l => l.side === 'SHORT').sort((a, b) => Math.abs(a.dist_pct) - Math.abs(b.dist_pct))[0];
@@ -11733,7 +11734,7 @@ function ccZerodhaView(d) {
   const kpis = a2Metrics(ccBare([
     ccV3On0(d) ? ccV3EntryCard(d) : ['Entry signals', tierRows.length, `Tier 1: ${tn(1)} · Tier 2: ${tn(2)} · Tier 3: ${tn(3)} · Tier 4: ${tn(4)} · Tier 5: ${tn(5)} · Supertrend only, open-leg stocks left out`],
     ...ccEmaCards(d),
-    ['Open option legs', (d.positions || {}).legs || 0, 'Expiries from ' + dhFmtDate((d.positions || {}).track_from) + ' · ' + ((d.positions || {}).ignored_legs || 0) + ' earlier legs ignored'],
+    ['Open option legs', PO.legs || 0, 'Expiries from ' + dhFmtDate(PO.track_from) + ' · ' + (PO.ignored_legs || 0) + ' earlier legs ignored'],
     ['Act now', ccActNow(d), ccActNowSub(d), ccActNowBad(d) ? 'neg' : ''],
     ['Nearest short strike', zNear ? ccSigned(zNear.dist_pct) : '—', zNear ? `${zNear.symbol} ${ccStrike(zNear.strike)}${zNear.type} · ${ccSD(zNear.expiry)}` : 'No short legs', zNear && Math.abs(zNear.dist_pct) < 5 ? 'neg' : ''],
     ['Options MTM', (zMtm >= 0 ? '+' : '−') + dhFmtRs(Math.abs(zMtm)), 'Unrealised on the legs (broker P&L)', zMtm >= 0 ? 'pos' : 'neg'],
@@ -11743,7 +11744,7 @@ function ccZerodhaView(d) {
   ccPrio(S);
   const sigT = ccTbl('zsignals', {
     title: 'Signals', hint: 'Act now first (most recent flip on top). Click a row for spot, RSI, lot size and expiry. BPS = bull put spread. Strikes and premiums are not shown: pick the 0.10-delta strike in your broker app.',
-    rows: S, search: s => s.symbol, empty: 'No stock data.', sort: [-1, 1], defKey: s => s.prio == null ? 9999 : s.prio, filters2: ccSigFilters2, fixed: true,
+    rows: nd ? S.filter(s => s.status !== 'NO_DATA') : S, search: s => s.symbol, empty: 'No stock data.', sort: [-1, 1], defKey: s => s.prio == null ? 9999 : s.prio, filters2: ccSigFilters2, fixed: true,
     rowKey: s => s.symbol, detail: s => ccSigDetail(s, d),
     filters: ccSigFilters(true),
     cols: ccSigCols(d),
@@ -11752,8 +11753,8 @@ function ccZerodhaView(d) {
   const alertsT = ccActionsBox(d, 'zal', tierRows, true), nAct = ccActRows(d, tierRows).length;
   const trades = ccTrades(S, d.alerts, R);
   const legT = ccTbl('zlegs', {
-    title: 'Open positions', hint: 'One row per trade, from the ' + who + ' positions' + (di ? ' (keyed from the ICICIdirect positions screen)' : ' call') + ' (expiries from ' + dhFmtDate((d.positions || {}).track_from) + ' onwards). P&L = the whole position (short and hedge legs of that expiry), with the stock\'s total across all its option legs underneath when it differs. To strike = how far the price is from the short strike (red under 3%). Decayed = share of the short premium already earned (book profit at ' + (R.profit_exit_decay_pct ?? 70) + '%). Action lists every step that applies, most urgent first. Click a row for its legs. BPS = bull put spread, CS = sold call.',
-    rows: trades, search: t => t.symbol, empty: `No open option legs with an expiry from ${dhFmtDate((d.positions || {}).track_from)} onwards in the ${who} positions.`, sort: [-1, 1], defKey: t => ccTradeAct(t)[1],
+    title: 'Open positions', hint: 'One row per trade, from the ' + who + ' positions' + (di ? ' (keyed from the ICICIdirect positions screen)' : ' call') + ' (expiries from ' + dhFmtDate(PO.track_from) + ' onwards). P&L = the whole position (short and hedge legs of that expiry), with the stock\'s total across all its option legs underneath when it differs. To strike = how far the price is from the short strike (red under 3%). Decayed = share of the short premium already earned (book profit at ' + (R.profit_exit_decay_pct ?? 70) + '%). Action lists every step that applies, most urgent first. Click a row for its legs. BPS = bull put spread, CS = sold call.',
+    rows: trades, search: t => t.symbol, empty: `No open option legs with an expiry from ${dhFmtDate(PO.track_from)} onwards in the ${who} positions.`, sort: [-1, 1], defKey: t => ccTradeAct(t)[1],
     rowKey: t => t.key, detail: ccTradeDetail, filters: ccTradeFilters, cols: ccTradeCols(), fixed: true,
   });
   const rulesPanel = a2Panel('Option rules', 'Edit ' + dir + '/data/cc_config.json to change; shown here as applied',
@@ -11770,10 +11771,10 @@ function ccZerodhaView(d) {
       ['Expiry', (d.show_expiries || []).map(dhFmtDate).join(', ') || '—'],
       ['Exit · premium', `Short option price reaches ${R.stop_premium_multiple}× the premium sold`],
       ['Exit · colour', 'Supertrend colour changes against the colour at entry (the colour when the legs were first seen): close the structure and open the opposite one'],
-      ['Positions', di ? 'Open legs are keyed by hand from the ICICIdirect positions screen (no MCP connector): paste the screen again to refresh them, otherwise they go stale' : 'Open legs with an expiry on/after ' + dhFmtDate((d.positions || {}).track_from) + ' come from the AZ MCP positions call; earlier expiries are ignored'],
-      ['Universe', di ? 'The DI dividend universe: only the stocks with listed options appear here' : 'All Nifty F&O stocks except ' + ((d.excluded || []).join(', ') || 'none')],
-    ]).concat(ccRulesCommon(R, di ? ['Stop protection', 'Not tracked for DI: place and watch the 3× stop in ICICIdirect'] : ['Stop protection', 'Each short should have a buy-back GTT (stop 3× + profit target); an invalid or missing one raises Invalid GTT / No GTT placed (scan_gtts.py, the zerodha-gtt-order skill)']))));
-  const foot = `<div class="d2-edge-foot" style="border:0">Market data ${dhFmtDate(d.market_data_date)} · no option quotes are pulled, so strikes and premiums for new trades are not shown · positions fetched ${(d.positions || {}).fetched_at ? dhFmtDate(String(d.positions.fetched_at).slice(0, 10)) : (di ? 'never (upload not connected yet)' : 'never (run /refresh-zerodha)')}.</div>`;
+      ['Positions', di ? 'Open legs are keyed by hand from the ICICIdirect positions screen (no MCP connector): paste the screen again to refresh them, otherwise they go stale' : 'Open legs with an expiry on/after ' + dhFmtDate(PO.track_from) + ' come from the ' + who + ' MCP positions call; earlier expiries are ignored'],
+      ['Universe', di ? 'The DI dividend universe: only the stocks with listed options appear here' : nd ? 'The ND option universe (the investment-portfolio stocks with listed options)' : 'All Nifty F&O stocks except ' + ((d.excluded || []).join(', ') || 'none')],
+    ]).concat(ccRulesCommon(R, di ? ['Stop protection', 'Not tracked for DI: place and watch the 3× stop in ICICIdirect'] : nd ? ['Stop protection', 'Each naked short should have a super order stop leg (about 3× the sold price); an orphaned or missing one raises Invalid stop order / No stop placed (scan_super_orders.py, the dhan-superorder skill)'] : ['Stop protection', 'Each short should have a buy-back GTT (stop 3× + profit target); an invalid or missing one raises Invalid GTT / No GTT placed (scan_gtts.py, the zerodha-gtt-order skill)']))));
+  const foot = `<div class="d2-edge-foot" style="border:0">Market data ${dhFmtDate(d.market_data_date)} · no option quotes are pulled, so strikes and premiums for new trades are not shown · positions fetched ${PO.fetched_at ? dhFmtDate(String(PO.fetched_at).slice(0, 10)) : (di ? 'never (upload not connected yet)' : 'never (run ' + rcmd + ')')}.</div>`;
   const bar = ccTopBar(window._ccSegs || [], trades.length, nAct);
   const allStocks = `<details class="cc-allstocks" style="margin-top:12px"><summary style="cursor:pointer;font-size:12.5px;color:var(--text-secondary)">All stocks (${S.length}): trend, flip, open legs, events</summary>${sigT}</details>`;
   return ccStrikeBanner(d) + kpis + bar + `<div id="cc-ov-alerts" class="a2-view">${alertsT}</div><div id="cc-ov-legs" class="a2-view">${legT}${allStocks}</div><div id="cc-ov-rules" class="a2-view">${rulesPanel}${foot}</div>`;
@@ -11795,7 +11796,7 @@ function ccRender(d) {
     pg.querySelector('.d2-sub').textContent = di ? 'Supertrend red = sell the call, green = BPS (no RSI override), on the DI stocks that have listed options. Exit at 3× premium or when the Supertrend colour changes. Open legs come from the uploaded ICICIdirect positions (not connected yet).'
       : zer
       ? 'Supertrend only (no RSI): green = BPS, red = sell call, in 4 tiers by how recently the colour flipped. Exit at 3× premium or when the Supertrend colour changes. Open legs from the tracking start date (see Alerts) are checked against the live price.'
-      : 'Options: Supertrend red = sell the 0.10-delta call, green = BPS (no RSI override). Shares: entries, exits and averaging for the investment portfolio.';
+      : 'Options follow the same v3 rules as AZ and DI (Heikin-Ashi vs the 21 EMA). Shares: entries, exits and averaging for the investment portfolio.';
   }
   if (zer) {
     document.getElementById('cc-root').innerHTML = ccZerodhaView(d);
@@ -11805,7 +11806,7 @@ function ccRender(d) {
     return;
   }
   document.getElementById('cc-root').innerHTML =
-    `<div id="cc-v-options" class="a2-view">${ccOptionsView(d)}</div><div id="cc-v-shares" class="a2-view">${ccSharesView(d)}</div>`;
+    `<div id="cc-v-options" class="a2-view">${ccZerodhaView(d)}</div><div id="cc-v-shares" class="a2-view">${ccSharesView(d)}</div>`;
   Object.keys(CC_T).forEach(ccTblApply);
   let t = 'options', ot = 'alerts', st = 'entry';
   try { t = localStorage.getItem(CC_TAB_KEY) || t; ot = localStorage.getItem(CC_OTAB_KEY) || ot; st = localStorage.getItem(CC_STAB_KEY) || st; } catch (e) {}
