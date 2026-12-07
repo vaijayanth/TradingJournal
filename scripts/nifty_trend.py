@@ -22,6 +22,69 @@ IST = timezone(timedelta(hours=5, minutes=30))
 OUT = {"dhan": "dhan-live/data/nifty_trend.json", "zerodha": "zerodha-live/data/nifty_trend.json"}
 
 
+ALPHA = 2 / 22                                           # 21-day EMA, same as the stock engines (v3_signals.py)
+# Nifty heavyweights: a results date inside the window moves the index (taken from each broker's own option_events.json, when the stock is in it)
+HEAVY = ["RELIANCE", "HDFCBANK", "ICICIBANK", "INFY", "TCS", "BHARTIARTL", "ITC", "LT", "SBIN", "KOTAKBANK", "AXISBANK", "M&M", "HINDUNILVR", "BAJFINANCE"]
+
+
+def ha_block(rows):
+    """Heikin-Ashi of the Nifty, its 21-day EMA of the HA close, the side, the last cross and the colour run. rows = [(date, o, h, l, c)]."""
+    ho, hc = [], []
+    for i, (_, o, h, l, c) in enumerate(rows):
+        close = (o + h + l + c) / 4
+        hc.append(close)
+        ho.append((o + c) / 2 if i == 0 else (ho[-1] + hc[-2]) / 2)
+    col = ["green" if hc[i] >= ho[i] else "red" for i in range(len(hc))]
+    ema = [hc[0]]
+    for i in range(1, len(hc)):
+        ema.append(hc[i] * ALPHA + ema[-1] * (1 - ALPHA))
+    n = len(hc)
+    up = hc[-1] > ema[-1]
+    run = 1
+    while run < n and ((hc[n - 1 - run] > ema[n - 1 - run]) == up):
+        run += 1
+    xc = {"side": "above" if up else "below", "age": run - 1, "colour": col[n - run], "date": rows[n - run][0]}
+    cr = 1
+    while cr < n and col[n - 1 - cr] == col[-1]:
+        cr += 1
+    return {"colour": col[-1], "run": cr, "ema": round(ema[-1], 2), "hc": round(hc[-1], 2), "side": "above" if up else "below",
+            "vs_ema_pct": round((hc[-1] / ema[-1] - 1) * 100, 2), "xc": xc, "date": rows[-1][0]}
+
+
+def last_tuesday(y, m):
+    d = datetime(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1)
+    while d.weekday() != 1:
+        d -= timedelta(days=1)
+    return d.date()
+
+
+def events_ahead(today, broker, days=7):
+    """Dated events in the next `days` calendar days: the macro file (market-data/market_events.json, editable), the monthly Nifty expiry and heavyweight results."""
+    out = []
+    try:
+        for e in json.loads((ROOT / "market-data" / "market_events.json").read_text()).get("events", []):
+            out.append({"label": e["label"], "date": e["date"], "estimated": bool(e.get("estimated"))})
+    except Exception:  # noqa: BLE001
+        pass
+    for k in (0, 1):
+        y, m = today.year + (today.month + k > 12), (today.month + k - 1) % 12 + 1
+        out.append({"label": "Nifty monthly expiry", "date": last_tuesday(y, m).isoformat(), "estimated": False})
+    try:
+        ev = json.loads((ROOT / ("%s-live" % broker) / "data" / "option_events.json").read_text()).get("stocks", {})
+        for sym in HEAVY:
+            e = ev.get(sym) or {}
+            if e.get("earnings"):
+                out.append({"label": sym + " results", "date": e["earnings"], "estimated": "estimate" in str(e.get("earnings_source", "")).lower()})
+    except Exception:  # noqa: BLE001
+        pass
+    res = []
+    for e in out:
+        n = (datetime.fromisoformat(e["date"]).date() - today).days
+        if 0 <= n <= days:
+            res.append({**e, "days": n})
+    return sorted(res, key=lambda e: (e["days"], e["label"]))
+
+
 def write_if_changed(path, out):
     """Write out to path unless the stored data (ignoring generated_at) is identical. Returns True when written."""
     try:
@@ -43,7 +106,9 @@ def main(argv=None):
     q = d["indicators"]["quote"][0]
     rows = [(datetime.fromtimestamp(t, IST), o, h, l, c) for t, o, h, l, c in zip(d["timestamp"], q["open"], q["high"], q["low"], q["close"]) if None not in (o, h, l, c)]
     now = datetime.now(IST)
+    forming = None
     if rows and rows[-1][0].date() == now.date() and (now.hour, now.minute) < (15, 45):
+        forming = rows[-1]
         rows = rows[:-1]                                   # today's bar is still forming
     dates = [r[0].strftime("%Y-%m-%d") for r in rows]
     h, l, c = [r[2] for r in rows], [r[3] for r in rows], [r[4] for r in rows]
@@ -64,6 +129,12 @@ def main(argv=None):
         "recent": [{"date": dates[i], "close": round(c[i], 2), "st": "GREEN" if dirs[i] == "up" else "RED"} for i in range(len(c) - 30, len(c))],
         "flips": [{"date": dates[i], "to": "GREEN" if dirs[i] == "up" else "RED", "close": round(c[i], 2)} for i in range(1, len(dirs)) if dirs[i] != dirs[i - 1]][-6:],
     }
+    hrows = [(r[0].strftime("%Y-%m-%d"), r[1], r[2], r[3], r[4]) for r in rows]
+    out["ha"] = ha_block(hrows)
+    if forming:                                            # today's still-forming bar: provisional HA colour / side / cross, never the confirmed one
+        pr = ha_block(hrows + [(forming[0].strftime("%Y-%m-%d"), forming[1], forming[2], forming[3], forming[4])])
+        out["ha"]["prov"] = {"colour": pr["colour"], "side": pr["side"], "vs_ema_pct": pr["vs_ema_pct"], "cross_today": pr["xc"]["age"] == 0, "at": now.strftime("%H:%M")}
+    out["events"] = events_ahead(now.date(), "dhan" if a.broker == "dhan" else "zerodha" if a.broker == "zerodha" else "zerodha")
     wrote = [b for b in ([a.broker] if a.broker else sorted(OUT)) if write_if_changed(ROOT / OUT[b], out)]
     print("written: " + (", ".join(wrote) if wrote else "nothing (unchanged)"))
     print(f"Nifty 50 {out['as_of']}: close {out['close']} ({out['chg_pct']:+.2f}%), Supertrend {out['st']} since {out['since']} ({out['age_td']} sessions), "

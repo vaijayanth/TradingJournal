@@ -10145,6 +10145,22 @@ function d2RenderNifty() {
   if (WS.nifty[id]) { draw(WS.nifty[id]); return; }
   fetch(url + '?t=' + Date.now()).then(r => r.ok ? r.json() : Promise.reject()).then(j => { WS.nifty[id] = j; draw(j); }).catch(() => { if (id === WS.id) panel.style.display = 'none'; });
 }
+// Nifty Heikin-Ashi row (user, 2026-12-07: 'make it more intelligent: today's HA colour, EMA cross, above / below EMA, important event in 7 days'). Information only.
+function d2NiftyHa(j, up, fmtD, cell) {
+  const h = j.ha; if (!h) return '';
+  const pv = h.prov, xc = h.xc || {}, cls = c => c === 'green' ? 'pos' : 'neg', sg = x => (x >= 0 ? '+' : '') + x.toFixed(2) + '%';
+  const colNow = pv ? pv.colour : h.colour, above = (pv ? pv.side : h.side) === 'above', vs = pv ? pv.vs_ema_pct : h.vs_ema_pct;
+  const haCell = cell('Heikin-Ashi today', colNow === 'green' ? 'Green' : 'Red', pv ? 'forming at ' + pv.at + ' IST · last close ' + h.colour + ' (' + h.run + ' bars)' : h.colour + ' for ' + h.run + ' bar' + (h.run > 1 ? 's' : '') + ' · ' + fmtD(h.date) + ' close', cls(colNow));
+  const emaCell = cell('Vs 21 EMA (HA close)', above ? 'Above' : 'Below', sg(vs) + ' · EMA ' + Math.round(h.ema).toLocaleString('en-IN'), above ? 'pos' : 'neg');
+  const xTxt = pv && pv.cross_today ? 'Crossed today' : xc.age === 0 ? 'Crossed ' + xc.side + ' on the last close' : 'Crossed ' + xc.side;
+  const xNote = pv && pv.cross_today ? 'provisional: the close decides' : (xc.age === 0 ? '' : xc.age + ' sessions ago · ') + (xc.colour || '') + ' candle · ' + (xc.date ? fmtD(xc.date) : '');
+  const crossCell = cell('21 EMA cross', xTxt, xNote, (xc.side === 'above') ? 'pos' : 'neg');
+  const ev = j.events || [];
+  const evCell = `<div class="d2-kpi"><div class="d2-label">Events · next 7 days</div><div class="d2-value" style="font-size:${ev.length ? 14 : 22}px">${ev.length ? ev.slice(0, 3).map(e => dhEsc(e.label) + ' <span style="color:var(--text-muted)">' + (e.days === 0 ? 'today' : e.days === 1 ? 'tomorrow' : fmtD(e.date)) + (e.estimated ? '*' : '') + '</span>').join('<br>') : 'None'}</div><div class="d2-note">${ev.length ? (ev.length > 3 ? '+' + (ev.length - 3) + ' more · ' : '') + (ev.some(e => e.estimated) ? '* estimated date' : 'macro, expiry, heavyweight results') : 'Nothing dated in the window'}</div></div>`;
+  const hg = colNow === 'green';
+  const read = up && hg && above ? ['Aligned up', 'Supertrend, HA and EMA all bullish', 'pos'] : up && !hg ? ['Pullback in uptrend', above ? 'HA red but still above its EMA' : 'HA red and below its EMA: pullback deepening', above ? '' : 'neg'] : !up && hg ? ['Bounce in downtrend', above ? 'HA green and above its EMA: watch for a Supertrend flip' : 'HA green but below its EMA', ''] : !up && !hg && !above ? ['Aligned down', 'Supertrend, HA and EMA all bearish', 'neg'] : ['Mixed', 'The three signals disagree', ''];
+  return haCell + emaCell + crossCell + evCell + cell('Read', '<span style="font-size:16px">' + read[0] + '</span>', read[1], read[2]);
+}
 function d2NiftyDraw(j) {
   const panel = document.getElementById('d2-nifty'); panel.style.display = '';
   const up = j.st === 'GREEN', fmtD = x => new Date(x + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -10157,7 +10173,7 @@ function d2NiftyDraw(j) {
     cell('Supertrend', up ? 'Green' : 'Red', 'since ' + fmtD(j.since) + ' · ' + j.age_td + ' sessions', up ? 'pos' : 'neg') +
     cell('Flip line', j.line.toLocaleString('en-IN', { maximumFractionDigits: 0 }), j.to_flip_pct.toFixed(1) + '% ' + (up ? 'below' : 'above') + ' the close') +
     cell('Vs 200-day average', sg(j.vs_sma200_pct), j.vs_sma200_pct >= 0 ? 'above it' : 'below it', j.vs_sma200_pct >= 0 ? 'pos' : 'neg') +
-    cell('Last 20 sessions', sg(j.ret_20d_pct), 'Nifty 50 return', j.ret_20d_pct >= 0 ? 'pos' : 'neg');
+    cell('Last 20 sessions', sg(j.ret_20d_pct), 'Nifty 50 return', j.ret_20d_pct >= 0 ? 'pos' : 'neg') + d2NiftyHa(j, up, fmtD, cell);
   const last = (j.flips || []).slice(-1)[0];
   document.getElementById('d2-nf-line').textContent = (up ? 'Trend is up: a close below ' : 'Trend is down: a close above ') + j.line.toLocaleString('en-IN', { maximumFractionDigits: 0 }) +
     ' would flip it' + (last ? '. Last flip: to ' + last.to.toLowerCase() + ' on ' + fmtD(last.date) + '.' : '.') + ' Information only: no rule or order reads this.';
