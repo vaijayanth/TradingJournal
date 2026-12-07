@@ -1071,7 +1071,7 @@ def main():
         if hedge:
             status = "HOLD"
             note = f"Hedge call: Supertrend GREEN, Heikin-Ashi RED {(_ha_pre.get(sym) or {}).get('days')}d - hold; close it when HA turns green."
-        elif flipped or opposite:
+        elif (flipped or opposite) and rules.get("supertrend_option_alerts", False):   # retired 2026-12-07 (user): the Supertrend colour is no longer an option signal; v3 Heikin-Ashi is
             status = "FLIP"
             note = opp_note if (opposite and not flipped) else (f"Supertrend turned {colour.upper()} since entry ({tag.get('entry_colour')}): close the "
                     f"{'put spread' if colour == 'red' else 'short call'} and open the "
@@ -1082,6 +1082,8 @@ def main():
             if len(opp_legs) > 1:
                 exit_concern += f" ({len(opp_legs)} legs)"
             alerts.append({**leg_f, "level": "EXIT", "type": "Exit", "symbol": sym, "concern": exit_concern, "action": exit_action, "text": f"{sym}: {note}"})
+        elif not rules.get("supertrend_option_alerts", False):
+            status, note = "HOLD", "Supertrend colour is not an option signal (v3 Heikin-Ashi rules are active)."
         elif have:
             status, note = "HOLD", f"Open structure matches the rule ({basis})."
         else:
@@ -1174,7 +1176,8 @@ def main():
                 s_["stop_fired"] = _stops[s_["symbol"]]
     except Exception:  # noqa: BLE001
         pass
-    alerts.extend(_near_flip_alerts(stocks, rules.get("near_flip_pct", 1.5)))
+    if rules.get("supertrend_option_alerts", False):   # retired 2026-12-07 (user)
+        alerts.extend(_near_flip_alerts(stocks, rules.get("near_flip_pct", 1.5)))
     _ha = _ha_state(sorted({s_["symbol"] for s_ in stocks if s_.get("symbol")}), DATA)   # Heikin-Ashi state of every stock (prompts for open legs, the HA column on the Options page; user 2026-11-30)
     for s_ in stocks:
         r_ = _ha.get(s_.get("symbol"))

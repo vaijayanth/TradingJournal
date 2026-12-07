@@ -1,9 +1,11 @@
 ---
 name: zerodha-option-entry-signal
-description: Read-only scan of the AZ (Zerodha) option ENTRY signals, in 5 tiers by how recently the Supertrend flipped (Tier 1 flipped on the latest session, Tier 2 within the last trading week, Tier 3 within 30 days, Tier 4 within 90 days, Tier 5 older than 90 days), Supertrend only (no RSI), stocks with open option legs left out, with a clear results / ex-dividend alert on every row. Places nothing. Use when the user says "option entry signals", "/zerodha-option-entry-signal", "what options should I open", or wants the Zerodha option signals before placing. Placing is the separate user-invoked skill zerodha-option-order, currently ON HOLD (never suggest it).
+description: RETIRED 2026-12-07 (options follow the v3 rule: use /zerodha-option-v2-signal). Old text: Read-only scan of the AZ (Zerodha) option ENTRY signals, in 5 tiers by how recently the Supertrend flipped (Tier 1 flipped on the latest session, Tier 2 within the last trading week, Tier 3 within 30 days, Tier 4 within 90 days, Tier 5 older than 90 days), Supertrend only (no RSI), stocks with open option legs left out, with a clear results / ex-dividend alert on every row. Places nothing. Use when the user says "option entry signals", "/zerodha-option-entry-signal", "what options should I open", or wants the Zerodha option signals before placing. Placing is the separate user-invoked skill zerodha-option-order, currently ON HOLD (never suggest it).
 ---
 
 # zerodha-option-entry-signal - AZ option entry signals in tiers (read-only)
+
+> **RETIRED (user, 2026-12-07: 'for options its new rule').** The Supertrend-flip tiers are no longer an option signal. Run `/zerodha-option-v2-signal` (v3: clean Heikin-Ashi candle entries, Hedge and Release signals). The script now prints a RETIRED line unless `--legacy` is passed; do not use the tiers for decisions.
 
 This skill only READS and REPORTS. It never places, modifies or cancels an order and never writes a GTT. Placing a trade is `/zerodha-option-order` (user-invoked only, ON HOLD: never suggest it); protecting it is `/zerodha-gtt-order`. AZ only: ND (Dhan) has its own signals and shares no code or data with this skill; never read from `dhan-live/`.
 

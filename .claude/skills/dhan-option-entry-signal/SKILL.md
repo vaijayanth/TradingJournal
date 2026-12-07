@@ -1,9 +1,11 @@
 ---
 name: dhan-option-entry-signal
-description: Read-only scan of the ND (Dhan) option ENTRY signals, in 5 tiers by how recently the Supertrend flipped (Tier 1 flipped on the latest session, Tier 2 within the last trading week, Tier 3 within 30 days, Tier 4 within 90 days, Tier 5 older than 90 days), Supertrend only (no RSI), on the 10 covered-call stocks, with stocks that have open option legs left out and a clear results / ex-dividend alert on every row. Places nothing. Use when the user says "Dhan option entry signals", "/dhan-option-entry-signal", "what Dhan options should I open", or wants the ND option signals before placing. Placing is the separate user-invoked skill dhan-superorder (Part 3).
+description: RETIRED 2026-12-07 (options follow the v3 rule: use /dhan-option-v2-signal). Old text: Read-only scan of the ND (Dhan) option ENTRY signals, in 5 tiers by how recently the Supertrend flipped (Tier 1 flipped on the latest session, Tier 2 within the last trading week, Tier 3 within 30 days, Tier 4 within 90 days, Tier 5 older than 90 days), Supertrend only (no RSI), on the 10 covered-call stocks, with stocks that have open option legs left out and a clear results / ex-dividend alert on every row. Places nothing. Use when the user says "Dhan option entry signals", "/dhan-option-entry-signal", "what Dhan options should I open", or wants the ND option signals before placing. Placing is the separate user-invoked skill dhan-superorder (Part 3).
 ---
 
 # dhan-option-entry-signal - ND option entry signals in tiers (read-only)
+
+> **RETIRED (user, 2026-12-07: 'for options its new rule').** The Supertrend-flip tiers are no longer an option signal. Run `/dhan-option-v2-signal` (v3: clean Heikin-Ashi candle entries, Hedge and Release signals). The script now prints a RETIRED line unless `--legacy` is passed; do not use the tiers for decisions.
 
 This skill only READS and REPORTS. It never places, modifies or cancels an order. A new option position is `/dhan-superorder` Part 3 (user-invoked only, names the contract, hedge first, SELL super order with a 3x stop and a 40% target); the open book is checked by `/dhan-option-scan-signal`; the exit side is the Covered Call page's alerts and the same scan. ND only: AZ (Zerodha) has its own entry signals (`/zerodha-option-entry-signal`) and shares no code or data with this skill; never read from `zerodha-live/`.
 

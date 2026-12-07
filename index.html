@@ -11982,7 +11982,7 @@ function ccZerodhaView(d) {
     a2Rows((R.rsi_override === false || !di ? [
       ['Green', `BPS (sell a put, buy ${R.hedge_strikes_below} listed strikes lower)`],
       ['Red', 'Sell the call only'],
-      ['RSI', 'No RSI override: the Supertrend colour alone decides'],
+      ['RSI', 'No RSI. Options follow the v3 Heikin-Ashi rule; the Supertrend colour is not an option signal (since 2026-12-07)'],
     ].concat(di ? [] : [['Entry tiers', 'Tier 1 flipped on the latest session · Tier 2 flipped 1–5 trading days ago · Tier 3 within 30 days · Tier 4 within 90 days · Tier 5 older than 90 days. Stocks with open option legs are left out']]) : [
       ['RSI above ' + R.rsi_sell_call_above, `Sell the ${R.short_call_delta} delta call, whatever the Supertrend colour`],
       ['RSI below ' + R.rsi_sell_put_below, `BPS (sell the ${R.short_put_delta} delta put, buy ${R.hedge_strikes_below} listed strikes lower), whatever the colour`],

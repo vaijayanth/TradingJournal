@@ -1,6 +1,6 @@
 ---
 name: zerodha-option-exit-signal
-description: Read-only list of the AZ (Zerodha) option EXIT signals for every open option leg, grouped by rule type and ordered most urgent first - 3x premium stop hit, through the hedge, beyond the strike, a stop that fired but did not fix the position, expiry risk, results / ex-dividend close window, Supertrend colour flipped with the old structure still open, profit exit (60% decayed), near the strike, orphaned long legs. Places nothing. Use when the user says "option exit signals", "/zerodha-option-exit-signal", "what should I close", or wants the exit list before closing legs in Kite. Closing a leg is done by the user in the Kite app; GTT clean-up is zerodha-gtt-order.
+description: Read-only list of the AZ (Zerodha) option EXIT signals for every open option leg, grouped by rule type and ordered most urgent first - 3x premium stop hit, through the hedge, beyond the strike, a stop that fired but did not fix the position, expiry risk, results / ex-dividend close window, profit exit (60% decayed), near the strike, orphaned long legs. Places nothing. Use when the user says "option exit signals", "/zerodha-option-exit-signal", "what should I close", or wants the exit list before closing legs in Kite. Closing a leg is done by the user in the Kite app; GTT clean-up is zerodha-gtt-order.
 ---
 
 # zerodha-option-exit-signal - which open AZ option legs to close (read-only)
@@ -14,7 +14,7 @@ This skill only READS and REPORTS. It never places, modifies, cancels or deletes
 4. **Stop fired but not fixed / trigger passed:** from the option position scan: a GTT that fired without closing the position (buy-back rejected, unfilled, missing, or the short still open), or an active GTT whose trigger the premium has already passed. Needs today's option scan.
 5. **Expiry risk:** an in-the-money leg within 7 days of expiry; stock options settle by physical delivery, so close it before expiry (urgent in the last 3 days).
 6. **Results / ex-dividend close window:** every open option is closed 15 days before the stock's next results or ex-dividend date (`event_close_days`).
-7. **Colour flipped, old structure open:** the Supertrend colour changed (or the open structure is the opposite of the colour: a short call while green, a short put or put spread while red). Close it and open the other structure. The RSI is not used.
+7. **v3 Hedge / Release signal:** a short with no hedge and a clean Heikin-Ashi candle against it (buy the hedge), or a held hedge with the original direction back (close the bought leg). The Supertrend colour is not an option exit signal (retired 2026-12-07, user).
 8. **Profit exit:** the short's premium has decayed 60% or more since it was sold (`profit_exit_decay_pct`): book the profit by buying it back.
 9. **Near the strike (watch):** price within 2% of a short strike: plan the roll.
 10. **Orphaned long:** a bought leg that hedges nothing (no short against it, or not on the protective side of one): sell it, or let it expire; if it is in profit, book it or let it run.
