@@ -1,17 +1,17 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-08T20:15:55+05:30",
+ "generated_at": "2026-12-08T20:54:03+05:30",
  "as_of": "2026-12-08",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
-  "signals_total": 18,
+  "signals_total": 19,
   "by_kind": {
    "entry": {
-    "signals": 12,
+    "signals": 13,
     "filled": 8,
     "missed": 4,
-    "pending": 0,
+    "pending": 1,
     "fill_rate_pct": 66.7,
     "decided_n": 12,
     "tier": "weak",
@@ -55,15 +55,6 @@
    }
   },
   "ledger_tail": [
-   {
-    "date": "2026-11-12",
-    "kind": "entry",
-    "symbol": "PAYTM",
-    "side": "BUY",
-    "ref_price": 1925.0,
-    "signal_qty": 10,
-    "outcome": "missed"
-   },
    {
     "date": "2026-11-12",
     "kind": "exit",
@@ -254,6 +245,15 @@
     "fill_qty": 11,
     "slip_pct": null,
     "delay_days": 1
+   },
+   {
+    "date": "2026-12-08",
+    "kind": "entry",
+    "symbol": "BHARATFORG",
+    "side": "BUY",
+    "ref_price": 1967.2,
+    "signal_qty": 10,
+    "outcome": "pending"
    }
   ],
   "overall_fill_rate_pct": 72.2,
@@ -1313,7 +1313,7 @@
    {
     "check": "no guardrail BLOCK",
     "pass": true,
-    "detail": "0 blocks, 4 warnings"
+    "detail": "0 blocks, 3 warnings"
    },
    {
     "check": "every exit signal has an order",
@@ -1342,8 +1342,7 @@
   "guardrail_top": [
    "signal audit: 11 Supertrend rows corrected for special sessions 2026-11-08: GRASIM, IIFL, JSWENERGY, JUBLFOOD, LAURUSLABS, NAM-INDIA, ONGC, PIRAMALFIN, SATIN, WAAREEENER (data/signal_audit.json)",
    "sector Financial Services is 45% of deployed capital (limit 40%)",
-   "2 open option exit / strike-breach alerts on 2 stocks (JINDALSTEL, WAAREEENER) - see the Options alerts",
-   "1 invalid GTT orders (1 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
+   "2 open option exit / strike-breach alerts on 2 stocks (JINDALSTEL, WAAREEENER) - see the Options alerts"
   ],
   "swing_risk": {
    "deep_losers_n": 1,
