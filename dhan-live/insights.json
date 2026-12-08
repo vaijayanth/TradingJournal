@@ -1,13 +1,13 @@
 {
- "as_of": "7 Dec close (facts computed by code)",
- "written_at": "2026-12-07T19:50:00+05:30",
+ "as_of": "8 Dec close (facts computed by code)",
+ "written_at": "2026-12-08T19:45:00+05:30",
  "confidence": "low",
- "maturity": "29 closed swing trades (weak): closed-trade statistics are descriptive only; the open book of 151 positions is the better guide.",
- "headline": "Early but fine: the open book is mostly green and the poor closed-trade record is only the stop cutting losers first; three red exits still have no order and four short calls have no stop.",
+ "maturity": "32 closed swing trades (a fair sample for counts, but the closed book is only what the stop has cut); the open book of 158 positions is the better guide.",
+ "headline": "Early but fine: the three red exits and nine entries all filled at the open as ordered, the open book is mostly green; one short call (HCLTECH 1600CE) is already past its 3x stop and four short calls still have no stop.",
  "points": [
   {
    "label": "Swing",
-   "text": "The 29 closed trades read badly because the stop has only cut the losers so far; the winners are still open. Of 151 open positions 75% are green, and those held over a month are 91% green (part of that is survivorship, since failed trades leave the group). Losses average about 10%, in line with the backtest. Today's entries went in: INOXINDIA, PARAS, DALMIASUG, PARAGMILK, SAMBHV, AKUMS and SBCL filled, PANACHE was rejected. Three held stocks turned red after the special-session correction (GRWRHITECH, MAHASTEEL, SAREGAMA) and have no exit order yet.",
+   "text": "All three red exits (GRWRHITECH, MAHASTEEL, SAREGAMA) sold at the open and nine of ten entries filled; PANACHE was rejected by the broker. The 32 closed trades read badly (4 winners) because the stop has only cut losers so far; of 158 open positions 73% are green, and those held over a month are 91% green. Losses average about 10%, close to the backtest's 9%.",
    "facts": [
     "strategy_layers.book_shape",
     "swing"
@@ -15,7 +15,7 @@
   },
   {
    "label": "Options",
-   "text": "Six contracts closed today for a net loss of Rs2,406: three winners and three losers, most of it protection-leg and roll closes, and no 3x stop fired. Four short calls (BPCL, BSE, HCLTECH, INFY) have no stop in the super-order book. India VIX is about 15, mid-range.",
+   "text": "No option contract closed today. HCLTECH's 1600CE short call has run to about 4 times the premium sold, past the 3x stop, and nothing protects it. BPCL, BSE and INFY short calls also have no stop. India VIX is about 14, mid-range.",
    "facts": [
     "options_today.today",
     "options_today.vix",
@@ -24,14 +24,14 @@
   },
   {
    "label": "Events",
-   "text": "Nothing you hold is exposed to results or ex-dividend dates inside the 7-day window. Results season starts in mid-January.",
+   "text": "Nothing you hold or have an option on has results or an ex-dividend date inside the 7-day window. Results season starts in mid-January.",
    "facts": [
     "events"
    ]
   },
   {
    "label": "Risk management",
-   "text": "Two discipline checks failed: the three red stocks have no exit order, and the four calls above have no stop (3 of 5 pass). Healthcare is the largest sector at about 24% of positions. The scale-up gate counts closed trades only, so it will read poorly until the winners exit.",
+   "text": "One discipline check failed: four short calls have no stop (4 of 5 pass), and HCLTECH is already through its stop level. Consumer cyclicals and healthcare together are about 42% of positions. The scale-up gate counts closed trades only, so it will read poorly until the winners exit.",
    "facts": [
     "risk_daily",
     "strategy_layers.tilt",
@@ -39,5 +39,5 @@
    ]
   }
  ],
- "action": "Place the three red exits (GRWRHITECH, MAHASTEEL, SAREGAMA) at tomorrow's open and put a stop on the four short calls."
+ "action": "Close the HCLTECH 1600CE call at the open in the Dhan app and decide on stops for BPCL, BSE and INFY."
 }
