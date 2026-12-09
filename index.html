@@ -11734,11 +11734,10 @@ const ccTradeActs = t => {
   if (kinds.includes('Near 3× stop')) add('Watch: close to the 3× stop');
   if (kinds.includes('Near strike')) add('Watch: price is near the short strike');
   if (t.days <= 7) add('Expiry in ' + t.days + ' days: close or let expire');
-  else if (t.days <= 21) add('Manage: ' + t.days + ' days left');
-  if (ccInBan(t.symbol)) add('Hold: no new legs, stock is in F&O ban');
-  if (!out.length) add('Hold');
-  if (!/^Close/.test(out[0])) { out.splice(2); out.push('Or close the position'); }   // 3rd option on every position (user, 2026-12-05)
-  return out;
+  // Big market-wide event (Budget etc.) inside 7 days and before this trade expires (user, 2026-12-09: only rule breaches, near stock events or very big events)
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  CC_MACRO.forEach(m => { const n = Math.round((new Date(m.date + 'T00:00:00') - t0) / 86400000); if (n >= 0 && n <= 7 && (!t.expiry || m.date <= t.expiry)) add(m.label + ' in ' + n + ' day' + (n === 1 ? '' : 's') + (m.estimated ? ' (est.)' : '') + ': consider closing or hedging'); });
+  return out.slice(0, 3);   // empty = nothing to do (no 'Manage' / 'Hold' / 'Or close' filler)
 };
 const ccToStrikeCell = t => { const n = t.near; if (!n || n.dist_pct == null) return ccDash; const pct = Math.abs(n.dist_pct), itm = n.beyond_pct != null && n.beyond_pct >= 0, col = itm || pct < 3 ? 'red' : pct < 6 ? 'amber' : 'green';
   return `<div style="white-space:nowrap" title="Price is ${pct.toFixed(1)}% ${itm ? 'beyond (in the money)' : 'away from'} the short strike ${ccStrike(n.strike)}${n.type || ''}"><b style="color:var(--${col})">${pct.toFixed(1)}%</b> <span style="color:var(--text-muted);font-size:11px">${itm ? 'ITM' : 'OTM'}</span></div><div style="height:4px;background:var(--border);border-radius:2px;margin-top:3px;min-width:54px"><div style="height:4px;width:${itm ? 100 : Math.max(4, Math.min(100, pct / 15 * 100))}%;background:var(--${col});border-radius:2px"></div></div>`; };
@@ -11749,14 +11748,15 @@ const ccPctCell = (v, tip) => v == null ? ccDash : `<b class="${v > 0 ? 'pos' : 
 const ccTradeBase = t => { const sh = t.legs.filter(l => l.side === 'SHORT'), lg = t.legs.filter(l => l.side === 'LONG'),
   sold = sh.reduce((a, l) => a + l.qty * (l.sell_avg ?? l.avg ?? 0), 0), paid = lg.reduce((a, l) => a + l.qty * (l.buy_avg ?? l.avg ?? 0), 0), net = Math.abs(sold - paid);
   return { sold, net, shortPct: sold > 0 && sh.length ? t.shortPnl / sold * 100 : null, posPct: net > 0 ? t.pnl / net * 100 : null }; };
+const ccOFs = t => { const o = (window._ccOF || {})[t.symbol] || {}, own = ccOF(t); return { ps: !!(o.ps || own.ps), cs: !!(o.cs || own.cs) }; };
 const ccTradeColsV3 = () => [{ h: 'Stock', v: t => t.symbol, c: t => ccStk(t.symbol), txt: true, w: 150 },
   ccEmaArrowCol(),
   { h: 'HA', v: t => { const h = (window._ccHa || {})[t.symbol]; return h ? h.c : ''; }, ctr: true, w: 80, c: t => { const h = (window._ccHa || {})[t.symbol]; return h ? `<b style="color:var(--${h.c === 'green' ? 'green' : 'red'})" title="Latest completed Heikin-Ashi candle${h.d != null ? ', ' + h.d + ' day(s)' : ''}">${h.c === 'green' ? 'GREEN' : 'RED'}</b>` : ccDash; } },
-  { h: 'BPS', v: t => ccOF(t).ps ? 1 : 0, ctr: true, w: 64, c: ccBpsCell },
-  { h: 'CS', v: t => ccOF(t).cs ? 1 : 0, ctr: true, w: 64, c: ccCsCell },
+  { h: 'BPS', v: t => ccOFs(t).ps ? 1 : 0, ctr: true, w: 64, c: t => ccOFs(t).ps ? ccOpCell(t.symbol, 'PE', 'Yes') : '' },   // stock-level: a stock with a BPS row and a CS row shows both on each (user, 2026-12-09)
+  { h: 'CS', v: t => ccOFs(t).cs ? 1 : 0, ctr: true, w: 64, c: t => ccOFs(t).cs ? ccOpCell(t.symbol, 'CE', 'Yes') : '' },
   { h: 'Position P/L %', v: t => ccTradeBase(t).posPct ?? -99999, ctr: true, w: 120, c: t => ccPctCell(ccTradeBase(t).posPct, ccRsTxt(t.pnl)) },
   { h: 'Short P/L %', v: t => ccTradeBase(t).shortPct ?? -99999, ctr: true, w: 110, c: t => ccPctCell(ccTradeBase(t).shortPct, ccRsTxt(t.shortPnl)) },
-  { h: 'Action', v: t => ccTradeActs(t)[0], txt: true, w: 380, nw: 300, c: t => `<b${/^Close now|^Close both/.test(ccTradeActs(t)[0]) ? ' style="color:var(--red)"' : ''}>${ccNum(ccTradeActs(t))}</b>` }];
+  { h: 'Action', v: t => ccTradeActs(t)[0] || '', txt: true, w: 380, nw: 300, c: t => { const a = ccTradeActs(t); return a.length ? `<b${/^Close now|^Close both/.test(a[0]) ? ' style="color:var(--red)"' : ''}>${ccNum(a)}</b>` : ccDash; } }];
 const ccTradeCols = () => window._ccV3On ? ccTradeColsV3() : ccSlimCols({ trade: true, stock: t => ccStk(t.symbol), pnl: { h: 'P&amp;L', v: t => t.shorts_n ? t.shortPnl : t.pnl, num: true, w: 110, c: t => { const v = t.shorts_n ? t.shortPnl : t.pnl, f = x => (x >= 0 ? '+' : '−') + dhFmtRs(Math.abs(x)); return `<span class="${dhPnlCls(v)}" title="${t.shorts_n ? 'The short option only (the hedge leg is not counted). Whole trade including the hedge: ' + f(t.pnl) : 'No short leg: P&L of the open leg'}">${f(v)}</span>` + (t.kept == null ? '' : `<br><span style="color:var(--text-muted);font-size:11px" title="Share of the short option premium already earned; profit exit at 60%">${t.kept < -200 ? '< −200' : Math.round(t.kept)}% decayed</span>`); } }, ex: t => t.expiry, action: { h: 'Action', v: t => ccTradeAct(t)[1], txt: true, nw: 260, c: t => `<b${/^Break(down|out):/.test(ccTradeAction(t)) ? ' style="color:var(--red)"' : t.needs ? '' : ' style="font-weight:600"'}>${dhEsc(ccTradeAction(t))}</b>` } });
 const ccTradeFilters = [['all', 'All trades', () => true], ['profit', 'In profit', t => t.pnl > 0], ['loss', 'In loss', t => t.pnl < 0], ['hed', 'Hedge / release signal', t => (t.alertTypes || []).some(k => k === 'Hedge signal' || k === 'Release signal')], ['close', 'Close now', t => /^Close/.test(window._ccV3On ? ccTradeActs(t)[0] : ccTradeAct(t)[0])], ['gtt', 'No GTT', t => t.noStop], ['bps', 'BPS', t => /^BPS/.test(t.label)], ['cs', 'CS', t => /^CS/.test(t.label)], ['soon', 'Expiry within 7 days', t => t.days <= 7]];
 const ccPrioCell = s => s.prio == null ? '<span style="color:var(--text-muted)">—</span>' : `<b>#${s.prio}</b>`;
