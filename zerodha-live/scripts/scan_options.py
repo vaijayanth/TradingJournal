@@ -159,7 +159,7 @@ def main():
             by_contract.setdefault(g["tradingsymbol"], []).append(g)
     for t, gs in by_contract.items():
         s = open_short.get(t)
-        if s and all(len(g.get("triggers") or []) < 2 for g in gs) and gs:
+        if s and not is_spread_short(s, legs) and all(len(g.get("triggers") or []) < 2 for g in gs) and gs:  # spread shorts are stop-only by rule (2026-12-09)
             want = round(s["avg"] * (1 - decay / 100), 2)
             kinds = ", ".join(sorted({str(g.get("type")) for g in gs}))
             add("G", "WARN", s["symbol"], t, f"Active GTT {gs[0]['id']} ({kinds}) has a stop but no profit target; sold {s['avg']:g}, premium {s['ltp']:g}",
