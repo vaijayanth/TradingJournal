@@ -28,7 +28,7 @@ MAX_BATCH = 40
 def is_spread_short(l, legs):
     """Spread test, the SAME definition as the engine's `_mark_spreads` (user, 2026-12-09: GODREJCP 840PE with a long 850PE above it was called naked here but is a spread):
     a short is part of a spread when long legs of the same stock, expiry and type at a different strike (put: above or below, call: above or below, i.e. the v3 debit hedge
-    counts too) cover the group's short quantity. A spread short takes a stop-only 2x GTT; a naked short keeps 3x plus the target."""
+    counts too) cover the group's short quantity. A spread short takes a stop-only 3x GTT (no profit target); a naked short keeps 3x plus the 70% target."""
     grp = [x for x in legs if x["symbol"] == l["symbol"] and x["expiry"] == l["expiry"] and x["type"] == l["type"]]
     shorts = [x for x in grp if x["side"] == "SHORT"]
     longs = [x for x in grp if x["side"] == "LONG" and any(x["strike"] != s["strike"] for s in shorts)]
@@ -94,14 +94,14 @@ def main():
     # profit-target limit = its trigger + gtt_limit_buffer_pct (1%). (2026-11-18 rule was trigger 2.75x / limit 3x.)
     mult, buf = cfg.get("gtt_stop_trigger_multiple", cfg.get("stop_premium_multiple", 3)), cfg.get("gtt_limit_buffer_pct", 1)
     stop_buf = cfg.get("gtt_stop_limit_buffer_pct", 1)
-    spread_mult = cfg.get("spread_stop_multiple", 2)
+    spread_mult = cfg.get("spread_stop_multiple", 3)
     decay = cfg.get("profit_exit_decay_pct", 60)
     active = gtt.get("active", {})
     need, skipped = [], []
     for l in sorted(pos["legs"], key=lambda x: (x["symbol"], x["expiry"], x["strike"])):
         if l["side"] != "SHORT" or l["tradingsymbol"] in active:
             continue
-        # user, 2026-12-09: a SPREAD short takes a stop-only GTT at spread_stop_multiple (2x) the sold price and NO profit target (the user closes the whole spread
+        # user, 2026-12-09: a SPREAD short takes a stop-only GTT at spread_stop_multiple (3x, user changed 2x to 3x the same day) the sold price and NO profit target (the user closes the whole spread
         # at 75% of max profit); a naked short keeps the 3x stop plus the 70% decay target.
         spread = is_spread_short(l, pos["legs"])
         trig = tick((spread_mult if spread else mult) * l["avg"])

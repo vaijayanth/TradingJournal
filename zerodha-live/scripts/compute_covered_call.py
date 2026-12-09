@@ -676,7 +676,7 @@ def structure_alerts(sym, my_legs, shares_held, gtt_active):
         for l in my_legs:
             if l["side"] == "SHORT" and l.get("tradingsymbol") and l["tradingsymbol"] not in gtt_active:
                 out.append({"level": "WARN", "type": "No GTT placed", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "qty": l["qty"],
-                            "concern": "No buy-back GTT on this short", "action": (f"Place stop-only GTT at {2 * l['avg']:g} (2x, spread)" if l.get("spread") else f"Place GTT at {l['stop_at']:g} (3x premium)"),
+                            "concern": "No buy-back GTT on this short", "action": (f"Place stop-only GTT at {l['stop_at']:g} (3x, spread)" if l.get("spread") else f"Place GTT at {l['stop_at']:g} (3x premium)"),
                             "text": f"{sym} {l['expiry']} short {l['strike']:g}{l['type']}: no active buy-back GTT (3x premium stop = {l['stop_at']})"})
     return out
 

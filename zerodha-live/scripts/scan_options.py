@@ -32,7 +32,7 @@ TITLES = {"A": "ORPHANED LONG (bought leg that hedges nothing)", "B": "UNHEDGED 
 def is_spread_short(l, legs):
     """Spread test, the SAME definition as the engine's `_mark_spreads` (user, 2026-12-09: GODREJCP 840PE with a long 850PE above it was called naked here but is a spread):
     a short is part of a spread when long legs of the same stock, expiry and type at a different strike (put: above or below, call: above or below, i.e. the v3 debit hedge
-    counts too) cover the group's short quantity. A spread short takes a stop-only 2x GTT; a naked short keeps 3x plus the target."""
+    counts too) cover the group's short quantity. A spread short takes a stop-only 3x GTT (no profit target); a naked short keeps 3x plus the 70% target."""
     grp = [x for x in legs if x["symbol"] == l["symbol"] and x["expiry"] == l["expiry"] and x["type"] == l["type"]]
     shorts = [x for x in grp if x["side"] == "SHORT"]
     longs = [x for x in grp if x["side"] == "LONG" and any(x["strike"] != s["strike"] for s in shorts)]
@@ -99,10 +99,10 @@ def main():
     active = gtt_d.get("active", {})
     for l in legs:
         if l["side"] == "SHORT" and l["tradingsymbol"] not in active:
-            sp = is_spread_short(l, legs)   # user, 2026-12-09: spread shorts take a stop-only GTT at 2x
-            hit = l["ltp"] >= (cfg["rules"].get("spread_stop_multiple", 2) if sp else mult) * l["avg"]
+            sp = is_spread_short(l, legs)   # user, 2026-12-09: spread shorts take a stop-only GTT at 3x
+            hit = l["ltp"] >= (cfg["rules"].get("spread_stop_multiple", 3) if sp else mult) * l["avg"]
             add("C", "HIGH" if hit else "WARN", l["symbol"], l["tradingsymbol"], f"No active buy-back GTT (premium {l['ltp']:g}, sold {l['avg']:g}" + (f", already {l['ltp'] / l['avg']:.1f}x: a GTT would fire at once)" if hit else ")"),
-                "Close it now (a GTT would fire at once)" if hit else "Place the protective GTT (zerodha-gtt-order)" + (" (spread: stop-only at 2x)" if sp else ""))
+                "Close it now (a GTT would fire at once)" if hit else "Place the protective GTT (zerodha-gtt-order)" + (" (spread: stop-only at 3x)" if sp else ""))
 
     # D: GTTs that fired
     orders = (ord_d or {}).get("orders", [])
