@@ -600,7 +600,8 @@ def spread_alerts(sym, groups):
     (60% earned), EXIT when it has risen to 2x the sold price (spec: loss alert at 2x credit). The hedge leg's own cost is NOT used: a hedge is often left over from an
     earlier trade that was closed for a profit (ANGELONE, 2026-12-03), so its old cost says nothing about the new short; the hedge only caps the loss.
     Information for the user, who closes both legs by hand."""
-    return []   # Spread profit and Spread 2x loss are retired (user, 2026-12-05: 'discard'); the code below is kept for reference
+    # Spread profit stays retired (user, 2026-12-05); Spread 2x loss is back (user, 2026-12-09: 'keep spread 100% loss alert'): the short premium at 2x the sold price
+    # = the whole credit lost. The profit exit is the user's own 75% whole-spread alert on the page.
     out = []
     for typ, exp, shorts, longs, sq, lq in groups:
         credit = sum(s["qty"] * (_leg_px(s, True) or 0) for s in shorts)
@@ -609,7 +610,7 @@ def spread_alerts(sym, groups):
             continue
         strikes = "/".join(f"{s['strike']:g}" for s in shorts) + "/" + "/".join(f"{l['strike']:g}" for l in longs)
         base = {"symbol": sym, "expiry": exp, "strike": shorts[0]["strike"], "opt_type": typ, "qty": sq}
-        if now <= 0.4 * credit:
+        if False:
             out.append({**base, "level": "PROFIT", "type": "Spread profit", "concern": f"Short premium {now / sq:.2f} against {credit / sq:.2f} sold ({(1 - now / credit) * 100:.0f}% earned)",
                         "action": "Book profit: close both legs", "text": f"{sym} {exp} {strikes}{typ}: short premium {now / sq:.2f} vs {credit / sq:.2f} sold, {(1 - now / credit) * 100:.0f}% earned - close both legs"})
         elif now >= 2 * credit:
@@ -673,9 +674,9 @@ def structure_alerts(sym, my_legs, shares_held, gtt_active):
                         "text": f"{sym} {exp}: short {strikes}{typ} {short_q} qty, hedge {long_q} qty - {long_q - short_q} qty over-hedged"})
     if gtt_active is not None:
         for l in my_legs:
-            if l["side"] == "SHORT" and not l.get("spread") and l.get("tradingsymbol") and l["tradingsymbol"] not in gtt_active:
+            if l["side"] == "SHORT" and l.get("tradingsymbol") and l["tradingsymbol"] not in gtt_active:
                 out.append({"level": "WARN", "type": "No GTT placed", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "qty": l["qty"],
-                            "concern": "No buy-back GTT on this short", "action": f"Place GTT at {l['stop_at']:g} (3x premium)",
+                            "concern": "No buy-back GTT on this short", "action": (f"Place stop-only GTT at {2 * l['avg']:g} (2x, spread)" if l.get("spread") else f"Place GTT at {l['stop_at']:g} (3x premium)"),
                             "text": f"{sym} {l['expiry']} short {l['strike']:g}{l['type']}: no active buy-back GTT (3x premium stop = {l['stop_at']})"})
     return out
 

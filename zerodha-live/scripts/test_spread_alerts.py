@@ -43,7 +43,7 @@ a = alerts([leg(100, "SHORT", 50, 10, 4), leg(90, "LONG", 50, 4, 1.8)])   # shor
 check("spread profit alert is retired (2026-12-05): nothing raised at 60% earned", a == [])
 check("spread profit: short premium 4.1 (59% earned) -> nothing", alerts([leg(100, "SHORT", 50, 10, 4.1), leg(90, "LONG", 50, 4, 1.6)]) == [])
 a = alerts([leg(100, "SHORT", 50, 10, 20), leg(90, "LONG", 50, 4, 3)])   # short premium 20 = 2x sold
-check("spread 2x loss alert is retired (2026-12-05): nothing raised at 2x", a == [])
+check("spread 2x loss alert is back (2026-12-09): raised at 2x", len(a) == 1 and a[0]["type"] == "Spread 2x loss")
 check("spread loss: short premium 19.9 (< 2x) -> nothing", alerts([leg(100, "SHORT", 50, 10, 19.9), leg(90, "LONG", 50, 4, 3.5)]) == [])
 # ANGELONE (2026-12-03): the new short 330 sold 3.00, now 2.45; the old hedge 300 was bought at 2.35 and is now 0.80. The old hedge cost must not create a loss alert.
 check("ANGELONE: a leftover expensive hedge does not trigger a loss alert on the new short", alerts([leg(330, "SHORT", 5000, 3.0, 2.45), leg(300, "LONG", 5000, 2.35, 0.8)]) == [])

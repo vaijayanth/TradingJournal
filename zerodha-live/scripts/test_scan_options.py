@@ -74,8 +74,8 @@ check("B naked call is INFO only", has(run([leg("DDD", 100, "CE", "SHORT", 100, 
 # C no stop GTT
 check("C short with no GTT = WARN", has(run([leg("EEE", 100, "CE", "SHORT", 100, 5, 4)]), "C", "WARN"))
 sp_nogtt = [leg("SPA", 100, "PE", "SHORT", 100, 5, 4), leg("SPA", 90, "PE", "LONG", 100, 2, 1.5)]
-check("C (V2 phase 2) a hedged short (put spread) with no GTT needs none", not has(run(sp_nogtt), "C"))
-check("C (V2 phase 2) a hedged call spread with no GTT needs none", not has(run([leg("SPB", 100, "CE", "SHORT", 100, 5, 4), leg("SPB", 110, "CE", "LONG", 100, 2, 1.5)]), "C"))
+check("C (2026-12-09) a hedged short (put spread) with no GTT is flagged: it needs the 2x stop", has(run(sp_nogtt), "C"))
+check("C (2026-12-09) a hedged call spread with no GTT is flagged: it needs the 2x stop", has(run([leg("SPB", 100, "CE", "SHORT", 100, 5, 4), leg("SPB", 110, "CE", "LONG", 100, 2, 1.5)]), "C"))
 check("C (V2 phase 2) a half-hedged short still needs its GTT", has(run([leg("SPC", 100, "PE", "SHORT", 100, 5, 4), leg("SPC", 90, "PE", "LONG", 50, 2, 1.5)]), "C", "WARN"))
 check("C (V2 phase 2) a long on the wrong side is not a hedge: the short needs its GTT", has(run([leg("SPD", 100, "PE", "SHORT", 100, 5, 4), leg("SPD", 110, "PE", "LONG", 100, 2, 1.5)]), "C", "WARN"))
 import importlib.util as _iu

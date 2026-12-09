@@ -93,13 +93,17 @@ def main():
     # profit-target limit = its trigger + gtt_limit_buffer_pct (1%). (2026-11-18 rule was trigger 2.75x / limit 3x.)
     mult, buf = cfg.get("gtt_stop_trigger_multiple", cfg.get("stop_premium_multiple", 3)), cfg.get("gtt_limit_buffer_pct", 1)
     stop_buf = cfg.get("gtt_stop_limit_buffer_pct", 1)
+    spread_mult = cfg.get("spread_stop_multiple", 2)
     decay = cfg.get("profit_exit_decay_pct", 60)
     active = gtt.get("active", {})
     need, skipped = [], []
     for l in sorted(pos["legs"], key=lambda x: (x["symbol"], x["expiry"], x["strike"])):
-        if l["side"] != "SHORT" or l["tradingsymbol"] in active or is_spread_short(l, pos["legs"]):
-            continue   # spread shorts take no GTT since V2 phase 2 (2026-12-03)
-        trig = tick(mult * l["avg"])
+        if l["side"] != "SHORT" or l["tradingsymbol"] in active:
+            continue
+        # user, 2026-12-09: a SPREAD short takes a stop-only GTT at spread_stop_multiple (2x) the sold price and NO profit target (the user closes the whole spread
+        # at 75% of max profit); a naked short keeps the 3x stop plus the 70% decay target.
+        spread = is_spread_short(l, pos["legs"])
+        trig = tick((spread_mult if spread else mult) * l["avg"])
         if l["ltp"] >= trig:
             skipped.append((l, trig))
             continue
@@ -107,7 +111,9 @@ def main():
         t = {"tradingsymbol": l["tradingsymbol"], "symbol": l["symbol"], "exchange": "NFO", "product": "NRML", "transaction_type": "BUY",
              "quantity": l["qty"], "sold_avg": l["avg"], "last_price": l["ltp"], "est_value": round(lim * l["qty"])}
         prof = tick(l["avg"] * (1 - decay / 100))
-        if a.single or prof <= 0 or l["ltp"] <= prof:
+        if spread:
+            t.update({"trigger_type": "single", "trigger_value": trig, "limit_price": lim, "note": f"spread short: stop-only at {spread_mult:g}x sold, no profit target"})
+        elif a.single or prof <= 0 or l["ltp"] <= prof:
             t.update({"trigger_type": "single", "trigger_value": trig, "limit_price": lim})
             if not a.single and prof > 0:
                 t["note"] = f"already decayed past the {decay}% profit target (LTP {l['ltp']:g} <= {prof:g}): stop-only; consider booking the profit now"
@@ -124,7 +130,7 @@ def main():
                 trg = f"stop only {t['trigger_value']:>8} (lim {t['limit_price']:>8})" + (f"  NOTE: {t['note']}" if t.get("note") else "")
             print(f"  {i:>3}. {t['tradingsymbol']:<24} qty {t['quantity']:>6}  sold {t['sold_avg']:>8}  LTP {t['last_price']:>8}  {trg}")
         for l, trig in skipped:
-            print(f"  NOT TICKETED {l['tradingsymbol']}: LTP {l['ltp']} is already at/above the {trig} trigger - close it now (3x premium alert), a GTT would fire immediately")
+            print(f"  NOT TICKETED {l['tradingsymbol']}: LTP {l['ltp']} is already at/above the {trig} trigger - close it now (stop level reached), a GTT would fire immediately")
         return
     pick = parse_pick(a.pick, len(need))
     if len(pick) > MAX_BATCH:

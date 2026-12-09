@@ -100,10 +100,11 @@ def main():
     # C: shorts without an active buy-back GTT
     active = gtt_d.get("active", {})
     for l in legs:
-        if l["side"] == "SHORT" and l["tradingsymbol"] not in active and not is_spread_short(l, legs):
-            hit = l["ltp"] >= mult * l["avg"]
+        if l["side"] == "SHORT" and l["tradingsymbol"] not in active:
+            sp = is_spread_short(l, legs)   # user, 2026-12-09: spread shorts take a stop-only GTT at 2x
+            hit = l["ltp"] >= (cfg["rules"].get("spread_stop_multiple", 2) if sp else mult) * l["avg"]
             add("C", "HIGH" if hit else "WARN", l["symbol"], l["tradingsymbol"], f"No active buy-back GTT (premium {l['ltp']:g}, sold {l['avg']:g}" + (f", already {l['ltp'] / l['avg']:.1f}x: a GTT would fire at once)" if hit else ")"),
-                "Close it now (a GTT would fire at once)" if hit else "Place the protective GTT (zerodha-gtt-order)")
+                "Close it now (a GTT would fire at once)" if hit else "Place the protective GTT (zerodha-gtt-order)" + (" (spread: stop-only at 2x)" if sp else ""))
 
     # D: GTTs that fired
     orders = (ord_d or {}).get("orders", [])
