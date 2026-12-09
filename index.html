@@ -11742,9 +11742,25 @@ const ccTradeActs1 = t => {
   return out.slice(0, 3);   // empty = nothing to do (no 'Manage' / 'Hold' / 'Or close' filler)
 };
 // One row per stock on Open positions (user, 2026-12-09: 'merge into one row but keep CS and BPS columns separately; BPS P/L %, CS P/L %'): the per-structure trades of ccTrades are folded into one row, actions of each structure are prefixed BPS: / CS: when the stock holds both.
-const ccMergeTrades = trades => { const by = {}; trades.forEach(t => (by[t.symbol] = by[t.symbol] || []).push(t));
+// Realised legs of the same stock, option type and expiry month from the broker's option ledger (user, 2026-12-09: 'ABB: I closed a PE on profit and opened one more PE of the same expiry, take those past trades too').
+const CC_MON = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
+function ccLedgerLoad() {
+  const id = WS.id, u = (WORKSPACES[id] || {}).optLedgerUrl; if (!u || window._ccLedgerId === id) return;
+  window._ccLedgerId = id; window._ccLedger = null;
+  fetch(u + '?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.entries) return;
+    window._ccLedger = j.entries.map(e => { const c = String(e.contract || ''); let m = c.match(/^(.+?)(\d{2})([A-Z]{3})\d+(CE|PE)$/), y, mo;
+      if (m) { y = 2000 + +m[2]; mo = CC_MON[m[3]]; } else { m = c.match(/^(.+?)-([A-Za-z]{3})(\d{4})-\d+-(CE|PE)$/); if (!m) return null; y = +m[3]; mo = CC_MON[m[2].toUpperCase()]; }
+      if (!mo || e.side === 'intraday') return null;
+      const q = e.side === 'short' && e.sold_avg != null && e.bought_avg != null && e.sold_avg !== e.bought_avg ? Math.round(e.pnl_rs / (e.sold_avg - e.bought_avg)) : 0;
+      return { sym: e.symbol, type: e.type, ym: y * 100 + mo, side: e.side, pnl: e.pnl_rs || 0, prem: e.side === 'short' && q > 0 ? q * e.sold_avg : 0, date: e.date }; }).filter(Boolean);
+    if (WS.id === id && window._cc) ccRender(window._cc); }).catch(() => {});
+}
+const ccRealised = (sym, type, expiry) => { const L = window._ccLedger, ym = +String(expiry).slice(0, 4) * 100 + +String(expiry).slice(5, 7), r = (L || []).filter(x => x.sym === sym && x.type === type && x.ym === ym); return { pnl: r.reduce((a, x) => a + x.pnl, 0), prem: r.reduce((a, x) => a + x.prem, 0), n: r.length }; };
+const ccMergeTrades = trades => { ccLedgerLoad(); const by = {}; trades.forEach(t => (by[t.symbol] = by[t.symbol] || []).push(t));
   return Object.values(by).map(subs => { const one = subs.length === 1 && subs[0], side = (ty, k) => subs.filter(x => x.type === ty && x.shorts_n > 0), ps = side('PE'), cs = side('CE');
-    const agg = L => { const b = L.map(ccTradeBase), net = b.reduce((a, x) => a + x.net, 0), pnl = L.reduce((a, x) => a + x.pnl, 0); return L.length && net > 0 ? { pct: pnl / net * 100, pnl } : null; };
+    const agg = L => { if (!L.length) return null; const b = L.map(ccTradeBase), seen = new Set(); let rp = 0, rprem = 0, rn = 0;
+      L.forEach(x => { const k = x.type + String(x.expiry).slice(0, 7); if (seen.has(k)) return; seen.add(k); const r = ccRealised(x.symbol, x.type, x.expiry); rp += r.pnl; rprem += r.prem; rn += r.n; });
+      const open = L.reduce((a, x) => a + x.pnl, 0), sold = b.reduce((a, x) => a + x.sold, 0) + rprem, pnl = open + rp; return sold > 0 ? { pct: pnl / sold * 100, pnl, open, rp, rn } : null; };   // % of the premium sold (open shorts + closed shorts of the same expiry)
     const ex = subs.slice().sort((a, b) => a.prio - b.prio)[0];
     return { key: subs[0].symbol, symbol: subs[0].symbol, subs, ps, cs, psAgg: agg(ps), csAgg: agg(cs), label: subs.map(x => x.label).join(' · '), legs: subs.flatMap(x => x.legs), stray: subs.flatMap(x => x.stray || []),
       days: Math.min(...subs.map(x => x.days)), expiry: subs.map(x => x.expiry).sort()[0], pnl: subs.reduce((a, x) => a + x.pnl, 0), shortPnl: subs.reduce((a, x) => a + x.shortPnl, 0), shorts_n: subs.reduce((a, x) => a + x.shorts_n, 0),
@@ -11769,8 +11785,8 @@ const ccTradeColsV3 = () => [{ h: 'Stock', v: t => t.symbol, c: t => ccStk(t.sym
   { h: 'HA', v: t => { const h = (window._ccHa || {})[t.symbol]; return h ? h.c : ''; }, ctr: true, w: 80, c: t => { const h = (window._ccHa || {})[t.symbol]; return h ? `<b style="color:var(--${h.c === 'green' ? 'green' : 'red'})" title="Latest completed Heikin-Ashi candle${h.d != null ? ', ' + h.d + ' day(s)' : ''}">${h.c === 'green' ? 'GREEN' : 'RED'}</b>` : ccDash; } },
   { h: 'BPS', v: t => ccOFs(t).ps ? 1 : 0, ctr: true, w: 64, c: t => ccOFs(t).ps ? ccOpCell(t.symbol, 'PE', 'Yes') : '' },   // stock-level: a stock with a BPS row and a CS row shows both on each (user, 2026-12-09)
   { h: 'CS', v: t => ccOFs(t).cs ? 1 : 0, ctr: true, w: 64, c: t => ccOFs(t).cs ? ccOpCell(t.symbol, 'CE', 'Yes') : '' },
-  { h: 'BPS P/L %', v: t => t.psAgg ? t.psAgg.pct : -99999, ctr: true, w: 110, c: t => t.psAgg ? ccPctCell(t.psAgg.pct, 'Whole BPS (short + hedge legs): ' + ccRsTxt(t.psAgg.pnl)) : ccDash },
-  { h: 'CS P/L %', v: t => t.csAgg ? t.csAgg.pct : -99999, ctr: true, w: 110, c: t => t.csAgg ? ccPctCell(t.csAgg.pct, 'Whole CS (short + hedge legs): ' + ccRsTxt(t.csAgg.pnl)) : ccDash },
+  { h: 'BPS P/L %', v: t => t.psAgg ? t.psAgg.pct : -99999, ctr: true, w: 110, c: t => t.psAgg ? ccPctCell(t.psAgg.pct, 'Whole BPS (short + hedge legs): ' + ccRsTxt(t.psAgg.pnl) + (t.psAgg.rn ? ' = open ' + ccRsTxt(t.psAgg.open) + ' + ' + t.psAgg.rn + ' closed leg(s) of the same expiry ' + ccRsTxt(t.psAgg.rp) : '') + '; % of premium sold') : ccDash },
+  { h: 'CS P/L %', v: t => t.csAgg ? t.csAgg.pct : -99999, ctr: true, w: 110, c: t => t.csAgg ? ccPctCell(t.csAgg.pct, 'Whole CS (short + hedge legs): ' + ccRsTxt(t.csAgg.pnl) + (t.csAgg.rn ? ' = open ' + ccRsTxt(t.csAgg.open) + ' + ' + t.csAgg.rn + ' closed leg(s) of the same expiry ' + ccRsTxt(t.csAgg.rp) : '') + '; % of premium sold') : ccDash },
   { h: 'Action', v: t => ccTradeActs(t)[0] || '', txt: true, w: 380, nw: 300, c: t => { const a = ccTradeActs(t); return a.length ? `<b${/(^|: )Close (now|both)/.test(a[0]) ? ' style="color:var(--red)"' : ''}>${ccNum(a)}</b>` : ccDash; } }];
 const ccTradeCols = () => window._ccV3On ? ccTradeColsV3() : ccSlimCols({ trade: true, stock: t => ccStk(t.symbol), pnl: { h: 'P&amp;L', v: t => t.shorts_n ? t.shortPnl : t.pnl, num: true, w: 110, c: t => { const v = t.shorts_n ? t.shortPnl : t.pnl, f = x => (x >= 0 ? '+' : '−') + dhFmtRs(Math.abs(x)); return `<span class="${dhPnlCls(v)}" title="${t.shorts_n ? 'The short option only (the hedge leg is not counted). Whole trade including the hedge: ' + f(t.pnl) : 'No short leg: P&L of the open leg'}">${f(v)}</span>` + (t.kept == null ? '' : `<br><span style="color:var(--text-muted);font-size:11px" title="Share of the short option premium already earned; profit exit at 60%">${t.kept < -200 ? '< −200' : Math.round(t.kept)}% decayed</span>`); } }, ex: t => t.expiry, action: { h: 'Action', v: t => ccTradeAct(t)[1], txt: true, nw: 260, c: t => `<b${/^Break(down|out):/.test(ccTradeAction(t)) ? ' style="color:var(--red)"' : t.needs ? '' : ' style="font-weight:600"'}>${dhEsc(ccTradeAction(t))}</b>` } });
 const ccTradeFilters = [['all', 'All trades', () => true], ['profit', 'In profit', t => t.pnl > 0], ['loss', 'In loss', t => t.pnl < 0], ['hed', 'Hedge / release signal', t => (t.alertTypes || []).some(k => k === 'Hedge signal' || k === 'Release signal')], ['close', 'Close now', t => window._ccV3On ? ccTradeActs(t).some(a => /^(BPS: |CS: )?Close/.test(a)) : /^Close/.test(ccTradeAct(t)[0])], ['gtt', 'No GTT', t => t.noStop], ['bps', 'BPS', t => /(^| · )BPS/.test(t.label)], ['cs', 'CS', t => /(^| · )CS/.test(t.label)], ['soon', 'Expiry within 7 days', t => t.days <= 7]];
