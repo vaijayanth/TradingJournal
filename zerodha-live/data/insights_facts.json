@@ -1,17 +1,17 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-09T19:17:28+05:30",
+ "generated_at": "2026-12-09T19:51:30+05:30",
  "as_of": "2026-12-09",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
-  "signals_total": 19,
+  "signals_total": 20,
   "by_kind": {
    "entry": {
-    "signals": 13,
+    "signals": 14,
     "filled": 9,
     "missed": 4,
-    "pending": 0,
+    "pending": 1,
     "fill_rate_pct": 69.2,
     "decided_n": 13,
     "tier": "weak",
@@ -55,20 +55,6 @@
    }
   },
   "ledger_tail": [
-   {
-    "date": "2026-11-12",
-    "kind": "exit",
-    "symbol": "PAGEIND",
-    "side": "SELL",
-    "ref_price": 31850.0,
-    "signal_qty": 1,
-    "outcome": "filled",
-    "fill_date": "2026-11-16",
-    "fill_price": null,
-    "fill_qty": 1,
-    "slip_pct": null,
-    "delay_days": 4
-   },
    {
     "date": "2026-11-13",
     "kind": "entry",
@@ -259,6 +245,15 @@
     "fill_qty": null,
     "slip_pct": null,
     "delay_days": 1
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "entry",
+    "symbol": "NAUKRI",
+    "side": "BUY",
+    "ref_price": 1300.0,
+    "signal_qty": 15,
+    "outcome": "pending"
    }
   ],
   "overall_fill_rate_pct": 73.7,
@@ -1396,7 +1391,7 @@
    {
     "check": "no guardrail BLOCK",
     "pass": true,
-    "detail": "0 blocks, 4 warnings"
+    "detail": "0 blocks, 3 warnings"
    },
    {
     "check": "every exit signal has an order",
@@ -1425,8 +1420,7 @@
   "guardrail_top": [
    "signals for 2026-12-09 are PROVISIONAL (Yahoo bars for 309 stocks; the backtester's last publish is 2026-12-08). Re-run the refresh after it publishes.",
    "sector Financial Services is 44% of deployed capital (limit 40%)",
-   "2 open option exit / strike-breach alerts on 2 stocks (BAJFINANCE, JINDALSTEL) - see the Options alerts",
-   "4 invalid GTT orders (4 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
+   "3 open option exit / strike-breach alerts on 3 stocks (BAJFINANCE, JINDALSTEL, LICHSGFIN) - see the Options alerts"
   ],
   "swing_risk": {
    "deep_losers_n": 1,
