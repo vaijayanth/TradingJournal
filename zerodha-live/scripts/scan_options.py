@@ -30,11 +30,12 @@ TITLES = {"A": "ORPHANED LONG (bought leg that hedges nothing)", "B": "UNHEDGED 
 
 
 def is_spread_short(l, legs):
-    """V2 phase 2 (user, 2026-12-03): a short whose same-stock, same-expiry, same-type long legs on the protective side (put: lower strike, call: higher) cover its
-    whole group's short quantity is part of a SPREAD and takes no GTT (the spread alerts replace it); a naked short keeps its GTT."""
+    """Spread test, the SAME definition as the engine's `_mark_spreads` (user, 2026-12-09: GODREJCP 840PE with a long 850PE above it was called naked here but is a spread):
+    a short is part of a spread when long legs of the same stock, expiry and type at a different strike (put: above or below, call: above or below, i.e. the v3 debit hedge
+    counts too) cover the group's short quantity. A spread short takes a stop-only 2x GTT; a naked short keeps 3x plus the target."""
     grp = [x for x in legs if x["symbol"] == l["symbol"] and x["expiry"] == l["expiry"] and x["type"] == l["type"]]
     shorts = [x for x in grp if x["side"] == "SHORT"]
-    longs = [x for x in grp if x["side"] == "LONG" and any((x["strike"] < s["strike"]) if l["type"] == "PE" else (x["strike"] > s["strike"]) for s in shorts)]
+    longs = [x for x in grp if x["side"] == "LONG" and any(x["strike"] != s["strike"] for s in shorts)]
     return bool(shorts) and sum(x["qty"] for x in longs) >= sum(x["qty"] for x in shorts)
 
 
@@ -79,21 +80,18 @@ def main():
         shorts = [l for l in ls if l["side"] == "SHORT"]
         longs = [l for l in ls if l["side"] == "LONG"]
         for lg in longs:
-            if typ == "PE":
-                covers = [s for s in shorts if lg["strike"] < s["strike"]]
-            else:
-                covers = [s for s in shorts if lg["strike"] > s["strike"]]
+            covers = [s for s in shorts if lg["strike"] != s["strike"]]   # same definition as the engine (v3 debit hedge counts)
             if not covers:
-                why = "no short against it" if not shorts else "not on the protective side of any short"
+                why = "no short against it" if not shorts else "same strike as the short"
                 gain = lg["pnl_rs"]
                 add("A", "WARN", sym, lg["tradingsymbol"], f"Long {lg['strike']:g}{typ} ({lg['qty']} qty) {why}; P&L Rs{gain:,.0f}, expiry {exp}",
                     "In profit: book it or let it run" if gain > 0 else "Sell it or let it expire")
         for s in shorts:
             if typ == "PE":
-                cover = sum(l["qty"] for l in longs if l["strike"] < s["strike"])
+                cover = sum(l["qty"] for l in longs if l["strike"] != s["strike"])
                 if cover < s["qty"]:
                     miss = s["qty"] - cover
-                    add("B", "WARN" if cover else "HIGH", sym, s["tradingsymbol"], f"Short {s['strike']:g}PE: {miss} of {s['qty']} qty has no put hedge below it (expiry {exp})", "Buy the hedge put or close the short")
+                    add("B", "WARN" if cover else "HIGH", sym, s["tradingsymbol"], f"Short {s['strike']:g}PE: {miss} of {s['qty']} qty has no long put against it (expiry {exp})", "Buy the hedge put or close the short")
             else:
                 add("B", "INFO", sym, s["tradingsymbol"], f"Short {s['strike']:g}CE ({s['qty']} qty) is a naked call (by design; covered only by shares you hold)", "Watch the 3x stop and the Supertrend colour")
 

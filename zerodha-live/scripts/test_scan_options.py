@@ -66,7 +66,9 @@ check("clean spread with a GTT raises nothing but nothing else", not [f for f in
 r = run([leg("BBB", 50, "PE", "LONG", 100, 2, 1)])
 check("A orphaned long (no short at all)", has(r, "A", "WARN", "no short against it"))
 r = run([leg("BBB", 50, "PE", "SHORT", 100, 5, 4), leg("BBB", 60, "PE", "LONG", 100, 2, 3)])
-check("A long put ABOVE the short is not a hedge", has(r, "A", "WARN", "not on the protective side"))
+check("A (2026-12-09) a long put ABOVE the short is the v3 debit hedge, not an orphan", not has(r, "A"))
+r = run([leg("BBB", 50, "PE", "SHORT", 100, 5, 4), leg("BBB", 50, "PE", "LONG", 100, 2, 3)])
+check("A a long at the SAME strike as the short is not a hedge", has(r, "A", "WARN", "same strike"))
 check("A a real hedge is not flagged", not has(run(spread, ok_gtt), "A"))
 # B unhedged short put / naked call
 check("B short put with no hedge = HIGH", has(run([leg("CCC", 100, "PE", "SHORT", 100, 5, 4)], [gtt(2, "CCC26DEC100PE", [2, 15])]), "B", "HIGH"))
@@ -77,11 +79,45 @@ sp_nogtt = [leg("SPA", 100, "PE", "SHORT", 100, 5, 4), leg("SPA", 90, "PE", "LON
 check("C (2026-12-09) a hedged short (put spread) with no GTT is flagged: it needs the 2x stop", has(run(sp_nogtt), "C"))
 check("C (2026-12-09) a hedged call spread with no GTT is flagged: it needs the 2x stop", has(run([leg("SPB", 100, "CE", "SHORT", 100, 5, 4), leg("SPB", 110, "CE", "LONG", 100, 2, 1.5)]), "C"))
 check("C (V2 phase 2) a half-hedged short still needs its GTT", has(run([leg("SPC", 100, "PE", "SHORT", 100, 5, 4), leg("SPC", 90, "PE", "LONG", 50, 2, 1.5)]), "C", "WARN"))
-check("C (V2 phase 2) a long on the wrong side is not a hedge: the short needs its GTT", has(run([leg("SPD", 100, "PE", "SHORT", 100, 5, 4), leg("SPD", 110, "PE", "LONG", 100, 2, 1.5)]), "C", "WARN"))
+check("C (2026-12-09) a long put ABOVE the short put is the v3 debit hedge: it is a spread (stop-only 2x), not an unhedged put", not has(run([leg("SPD", 840, "PE", "SHORT", 1000, 4.45, 4.15), leg("SPD", 850, "PE", "LONG", 1000, 4.7, 5.55)]), "B", "HIGH"))
+check("A (2026-12-09) a long put above its short is not an orphan", not has(run([leg("SPD", 840, "PE", "SHORT", 1000, 4.45, 4.15), leg("SPD", 850, "PE", "LONG", 1000, 4.7, 5.55)]), "A"))
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location("bgt", HERE / "build_gtt_tickets.py"); _bg = _iu.module_from_spec(_sp); _sp.loader.exec_module(_bg)
 _L = lambda s, k, ty, sd, q: {"symbol": s, "expiry": "2026-12-29", "strike": float(k), "type": ty, "side": sd, "qty": q}
 check("GTT ticket builder: a spread short is skipped", _bg.is_spread_short(_L("X", 100, "PE", "SHORT", 10), [_L("X", 100, "PE", "SHORT", 10), _L("X", 90, "PE", "LONG", 10)]))
+import importlib.util as _iu2
+_ccp = _iu2.spec_from_file_location("ccx", HERE / "compute_covered_call.py"); _cc = _iu2.module_from_spec(_ccp); _ccp.loader.exec_module(_cc)
+_so = _iu2.spec_from_file_location("sox", HERE / "scan_options.py"); _sox = _iu2.module_from_spec(_so); _so.loader.exec_module(_sox)
+def _engine_says(legs):
+    my = [dict(l) for l in legs if l["symbol"] == legs[0]["symbol"]]   # the engine works per stock
+    _cc._mark_spreads(my)
+    return {i for i, l in enumerate(legs) if l["symbol"] == legs[0]["symbol"] and l["side"] == "SHORT" and my[i]["spread"]}
+def _scripts_say(legs, mod):
+    return {i for i, l in enumerate(legs) if l["side"] == "SHORT" and mod.is_spread_short(l, legs)}
+_cases = {
+    "put short, long below (BPS)": [_L("X", 100, "PE", "SHORT", 10), _L("X", 90, "PE", "LONG", 10)],
+    "put short, long ABOVE (GODREJCP debit shape)": [_L("X", 840, "PE", "SHORT", 10), _L("X", 850, "PE", "LONG", 10)],
+    "call short, long above (CS)": [_L("X", 100, "CE", "SHORT", 10), _L("X", 110, "CE", "LONG", 10)],
+    "call short, long BELOW (v3 debit hedge)": [_L("X", 100, "CE", "SHORT", 10), _L("X", 90, "CE", "LONG", 10)],
+    "half hedged": [_L("X", 100, "PE", "SHORT", 10), _L("X", 90, "PE", "LONG", 5)],
+    "long of the other type": [_L("X", 100, "PE", "SHORT", 10), _L("X", 90, "CE", "LONG", 10)],
+    "long of another stock": [_L("X", 100, "PE", "SHORT", 10), _L("Y", 90, "PE", "LONG", 10)],
+    "long of another expiry": [_L("X", 100, "PE", "SHORT", 10), dict(_L("X", 90, "PE", "LONG", 10), expiry="2027-01-26")],
+    "naked call": [_L("X", 100, "CE", "SHORT", 10)],
+    "two shorts one long covers both": [_L("X", 100, "PE", "SHORT", 5), _L("X", 95, "PE", "SHORT", 5), _L("X", 90, "PE", "LONG", 10)],
+    "long only": [_L("X", 100, "PE", "LONG", 10)],
+}
+for _n, _legs in _cases.items():
+    check(f"spread identification parity (engine = ticket builder = scan): {_n}", _engine_says(_legs) == _scripts_say(_legs, _bg) == _scripts_say(_legs, _sox))
+check("spread identification: put debit shape is a spread", _scripts_say(_cases["put short, long ABOVE (GODREJCP debit shape)"], _bg) == {0})
+check("spread identification: half hedged / other type / other stock / other expiry / naked are NOT spreads", all(not _scripts_say(_cases[k], _bg) for k in ("half hedged", "long of the other type", "long of another stock", "long of another expiry", "naked call", "long only")))
+import json as _js
+_real = _js.loads((HERE.parent / "data" / "cc_positions.json").read_text(encoding="utf-8"))["legs"]
+_bysym = {}
+for _l in _real:
+    _bysym.setdefault(_l["symbol"], []).append(_l)
+_bad = [sy for sy, ls in _bysym.items() if not (_engine_says(ls) == _scripts_say(ls, _bg) == _scripts_say(ls, _sox))]
+check(f"spread identification parity on the real book ({len(_bysym)} stocks, {len(_real)} legs): {_bad[:5]}", not _bad)
 check("GTT ticket builder: a naked short is ticketed", not _bg.is_spread_short(_L("X", 100, "CE", "SHORT", 10), [_L("X", 100, "CE", "SHORT", 10)]))
 check("C short past 3x with no GTT = HIGH", has(run([leg("EEE", 100, "CE", "SHORT", 100, 5, 20)]), "C", "HIGH"))
 # D fired GTTs

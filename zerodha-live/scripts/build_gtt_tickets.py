@@ -26,11 +26,12 @@ MAX_BATCH = 40
 
 
 def is_spread_short(l, legs):
-    """V2 phase 2 (user, 2026-12-03): a short whose same-stock, same-expiry, same-type long legs on the protective side (put: lower strike, call: higher) cover its
-    whole group's short quantity is part of a SPREAD and takes no GTT (the spread alerts replace it); a naked short keeps its GTT."""
+    """Spread test, the SAME definition as the engine's `_mark_spreads` (user, 2026-12-09: GODREJCP 840PE with a long 850PE above it was called naked here but is a spread):
+    a short is part of a spread when long legs of the same stock, expiry and type at a different strike (put: above or below, call: above or below, i.e. the v3 debit hedge
+    counts too) cover the group's short quantity. A spread short takes a stop-only 2x GTT; a naked short keeps 3x plus the target."""
     grp = [x for x in legs if x["symbol"] == l["symbol"] and x["expiry"] == l["expiry"] and x["type"] == l["type"]]
     shorts = [x for x in grp if x["side"] == "SHORT"]
-    longs = [x for x in grp if x["side"] == "LONG" and any((x["strike"] < s["strike"]) if l["type"] == "PE" else (x["strike"] > s["strike"]) for s in shorts)]
+    longs = [x for x in grp if x["side"] == "LONG" and any(x["strike"] != s["strike"] for s in shorts)]
     return bool(shorts) and sum(x["qty"] for x in longs) >= sum(x["qty"] for x in shorts)
 
 
