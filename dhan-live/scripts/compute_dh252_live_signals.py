@@ -62,9 +62,9 @@ from corp_actions import adjust_fills  # noqa: E402  (splits / bonus issues reco
 # of them can ever show up as an ENTRY signal either, even if one of them
 # later meets the 52-week-high + Supertrend-green condition.
 DHAN_OPTION_HEDGE_PORTFOLIO = {
-    "INFY", "BPCL", "CGPOWER", "BANKINDIA", "BSE", "CUMMINSIND",
-    "SHRIRAMFIN", "MCX", "HCLTECH", "DIXON", "LIQUIDCASE",
-}
+    "INFY", "BPCL", "CGPOWER", "BSE", "CUMMINSIND",
+    "SHRIRAMFIN", "MCX", "DIXON", "LIQUIDCASE",
+}   # BANKINDIA and HCLTECH moved to dh252 swing shares (user, 2026-12-10); they stay in cc_config.json as option stocks
 
 RULES = json.loads((Path(__file__).resolve().parent.parent / "data" / "rules.json").read_text())   # the single source of the trading numbers; scripts/check_rules_consistency.py guards the copies
 ADD_ON_OFF_FROM = RULES.get("add_on_off_from")   # user, 2026-11-26: no averaging on ND swing shares (investment-share averaging is separate) from this date (positions are stopped out on Supertrend red); None = always on

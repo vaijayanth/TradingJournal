@@ -31,8 +31,8 @@ from pathlib import Path
 # compute_dh252_live_signals.DHAN_OPTION_HEDGE_PORTFOLIO plus the liquid ETF behind it.
 PORTFOLIO_NAMES = {
     "MCX", "Shriram Finance", "CG Power & Industrial Solutions", "BSE", "Dixon Technologies",
-    "Zerodha Nifty 1D Rate Liquid ETF", "HCL Technologies", "Infosys",
-    "Bank of India", "Bharat Petroleum Corporation", "BPCL", "Cummins India",
+    "Zerodha Nifty 1D Rate Liquid ETF", "Infosys",
+    "Bharat Petroleum Corporation", "BPCL", "Cummins India",
 }
 
 

@@ -1099,7 +1099,8 @@ def main():
                 alerts.append({"level": "ENTER", "type": "New trade", "symbol": sym, "flip_days": flip_days, "concern": f"{basis}{f', flipped {flip_days}d ago' if flip_days is not None else ''}, no {'put spread' if desired == 'PUT_SPREAD' else 'short call'} open", "action": "Open bull put spread" if desired == "PUT_SPREAD" else "Sell the call", "text": f"{sym}: {note} - {'bull put spread' if desired == 'PUT_SPREAD' else 'sell call'}"})
         # the shares themselves (Shares sub-tab)
         h = hold_rows.get(sym)
-        if h and h.get("avg_cost"):
+        in_shares = sym not in rules.get("moved_to_swing", [])   # user, 2026-12-10: HCLTECH and BANKINDIA moved to dh252 swing shares, so no investment-share rows, exits, averaging or entries; their options stay here
+        if h and h.get("avg_cost") and in_shares:
             pl_pct = (spot / h["avg_cost"] - 1) * 100
             la = last_add.get(sym)
             since = (today - date.fromisoformat(la)).days if la else None
@@ -1127,7 +1128,7 @@ def main():
                                     "pl_pct": round(pl_pct, 2), "pl_rs": round(h["qty"] * (spot - h["avg_cost"]), 2),
                                     "colour": colour, "flip_date": flip_date, "flip_trading_days": flip_days, "rsi": rsi})
         # share ENTRY: a universe stock you do NOT hold whose Supertrend turned green within the window
-        if held.get(sym, 0) == 0 and colour == "green" and flip_days is not None and flip_days <= rules["share_entry_window_trading_days"]:
+        if in_shares and held.get(sym, 0) == 0 and colour == "green" and flip_days is not None and flip_days <= rules["share_entry_window_trading_days"]:
             pt = prev_trade.get(sym)
             cap = round(pt["capital"] + pt["profit"], 2) if pt else None
             qty_buy = max(1, int(cap // spot)) if cap else None
