@@ -1,40 +1,41 @@
 {
-  "as_of": "9 Dec close (provisional signals), refreshed after the market",
-  "written_at": "2026-12-09T19:51:27+05:30",
-  "confidence": "low",
-  "maturity": "10 closed trades (anecdote): outcome statistics are descriptive only; process and risk numbers are the signal.",
-  "headline": "BHARATFORG filled at the open and NAUKRI is the one new swing entry tonight; two breached call spreads and four stale GTTs still need your decision.",
-  "points": [
-    {
-      "label": "Swing",
-      "text": "BHARATFORG filled today and is now an open position. NAUKRI flipped green and is a new entry for tomorrow's open. No exits and no add-ons. The closed list is still only what the stop has cut, so the open book is the better guide. Tonight's signals are rolled forward from Yahoo bars until the backtester publishes.",
-      "facts": [
-        "swing.today",
-        "strategy_layers.book_shape"
-      ]
-    },
-    {
-      "label": "Options",
-      "text": "Fourteen option contracts closed today, eight winners and six losers, for Rs7,704 in total. SBILIFE and NAUKRI stops cost the most. BAJFINANCE and JINDALSTEL calls are through their strikes and need a decision, and every short now has a stop: 56 spread shorts got a stop-only GTT at 3x the sold price, and 110 contracts are covered.",
-      "facts": [
-        "options_today.today"
-      ]
-    },
-    {
-      "label": "Events",
-      "text": "Only PATANJALI goes ex-dividend on 11 December, and you hold no options on it. Nothing touches your open legs in the next seven days.",
-      "facts": [
-        "events.in_window"
-      ]
-    },
-    {
-      "label": "Risk management",
-      "text": "All five discipline checks pass. Financial Services is about 44% of deployed capital, above the 40% warning. The four stale GTTs from today's manual rolls (AMBER, BAJAJFINSV, GODREJCP, GODREJPROP) have been deleted. Spread shorts now take a 3x stop with no profit target, and the whole spread is closed at 75% of max profit.",
-      "facts": [
-        "risk_daily.discipline_checks",
-        "risk_daily.swing_risk"
-      ]
-    }
-  ],
-  "action": "Decide BAJFINANCE and JINDALSTEL at the open; place or skip the NAUKRI entry; refresh after the backtester publishes."
+ "as_of": "10 Dec close (provisional signals), refreshed after the market",
+ "written_at": "2026-12-10T21:09:43+05:30",
+ "confidence": "low",
+ "maturity": "10 closed trades (anecdote): outcome statistics are descriptive only; process and risk numbers are the signal.",
+ "headline": "NAUKRI is still the one swing entry, and two shorts with fired stops (GRASIM 3300CE and BDL 1000PE) must be closed by hand at the open.",
+ "points": [
+  {
+   "label": "Swing",
+   "text": "No exits and no add-ons today, and no fills. NAUKRI flipped green yesterday and is the one entry waiting. The closed list is only what the stop has cut, so the open book is the better guide: most positions held longer than a month are in profit. Tonight's signals are rolled forward from Yahoo bars until the backtester publishes.",
+   "facts": [
+    "swing.today",
+    "strategy_layers.book_shape"
+   ]
+  },
+  {
+   "label": "Options",
+   "text": "Fifteen option contracts closed today, ten winners and five losers, for a net loss of Rs5,790. Two 3x stops fired, LICHSGFIN 560PE and RELIANCE 1270PE, and together cost Rs16,325. A stop firing means the earlier layers did not catch the move. GRASIM 3300CE and BDL 1000PE had stops fire but the buy-backs were cancelled, so both shorts are still open.",
+   "facts": [
+    "options_today.today",
+    "options_today.exit_reasons"
+   ]
+  },
+  {
+   "label": "Events",
+   "text": "Only PATANJALI goes ex-dividend on 11 December, and you hold no options on it. Nothing touches your open legs in the next seven days.",
+   "facts": [
+    "events.in_window"
+   ]
+  },
+  {
+   "label": "Risk management",
+   "text": "Four of five discipline checks pass. The one failure is the two shorts above with no live stop. Tonight 5 stale GTTs were deleted and 20 protective GTTs placed, so every other short is covered. Financial Services is about 43% of deployed capital, above the 40% warning.",
+   "facts": [
+    "risk_daily.discipline_checks",
+    "risk_daily.swing_risk"
+   ]
+  }
+ ],
+ "action": "Close GRASIM 3300CE and BDL 1000PE at the open; place or skip the NAUKRI entry once the backtester publishes; refresh after it does."
 }

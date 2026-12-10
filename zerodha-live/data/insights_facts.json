@@ -1,6 +1,6 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-10T20:18:45+05:30",
+ "generated_at": "2026-12-10T21:09:33+05:30",
  "as_of": "2026-12-10",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
@@ -1423,7 +1423,7 @@
    {
     "check": "no guardrail BLOCK",
     "pass": true,
-    "detail": "0 blocks, 4 warnings"
+    "detail": "0 blocks, 3 warnings"
    },
    {
     "check": "every exit signal has an order",
@@ -1433,7 +1433,7 @@
    {
     "check": "every short option has a stop",
     "pass": false,
-    "detail": "ABCAPITAL, APOLLOHOSP, BDL, GRASIM, ICICILIFE, INDUSINDBK"
+    "detail": "BDL, GRASIM"
    },
    {
     "check": "no add-on deviation",
@@ -1452,8 +1452,7 @@
   "guardrail_top": [
    "signals for 2026-12-10 are PROVISIONAL (Yahoo bars for 307 stocks; the backtester's last publish is 2026-12-09). Re-run the refresh after it publishes.",
    "sector Financial Services is 43% of deployed capital (limit 40%)",
-   "4 open option exit / strike-breach alerts on 4 stocks (DABUR, ICICILIFE, NESTLEIND, SAIL) - see the Options alerts",
-   "5 invalid GTT orders (5 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
+   "4 open option exit / strike-breach alerts on 4 stocks (DABUR, ICICILIFE, NESTLEIND, SAIL) - see the Options alerts"
   ],
   "swing_risk": {
    "deep_losers_n": 1,

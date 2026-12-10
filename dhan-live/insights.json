@@ -1,43 +1,41 @@
 {
- "as_of": "8 Dec close (facts computed by code)",
- "written_at": "2026-12-08T20:48:12+05:30",
+ "as_of": "10 Dec close (provisional signals), refreshed after the market",
+ "written_at": "2026-12-10T21:09:55+05:30",
  "confidence": "low",
  "maturity": "32 closed swing trades (a fair sample for counts, but the closed book is only what the stop has cut); the open book of 158 positions is the better guide.",
- "headline": "Early but fine, and four new entries are ordered for the open: the three red exits and nine entries all filled at the open as ordered, the open book is mostly green; one short call (HCLTECH 1600CE) is already past its 3x stop and four short calls still have no stop.",
+ "headline": "Eight entries filled at the open; two new exits (BHARTIARTL, KAJARIACER) and four entries wait for the next open, and HCLTECH 1600CE is still past its stop with nothing protecting it.",
  "points": [
   {
    "label": "Swing",
-   "text": "All three red exits (GRWRHITECH, MAHASTEEL, SAREGAMA) sold at the open and nine of ten entries filled; PANACHE was rejected by the broker. The 32 closed trades read badly (4 winners) because the stop has only cut losers so far; of 158 open positions 73% are green, and those held over a month are 91% green. Losses average about 10%, close to the backtest's 9%. Four more entries (COHANCE, CPPLUS, ROSSTECH, STARHEALTH) are ordered for tomorrow's open; four others were held back because one share costs more than the position size.",
+   "text": "The eight entries ordered last night all filled at the open. Two positions flipped red today, BHARTIARTL and KAJARIACER, and both are exits for the next open. Four new 52-week-high entries are listed, and two of them cost more than the position size so they are held back. The closed trades still read badly only because the stop has cut losers so far. Tonight's signals are rolled forward from Yahoo bars until the backtester publishes.",
    "facts": [
-    "strategy_layers.book_shape",
-    "swing"
+    "swing.today",
+    "strategy_layers.book_shape"
    ]
   },
   {
    "label": "Options",
-   "text": "No option contract closed today. HCLTECH's 1600CE short call has run to about 4 times the premium sold, past the 3x stop, and nothing protects it. BPCL, BSE and INFY short calls also have no stop. India VIX is about 14, mid-range.",
+   "text": "No option contract closed today. HCLTECH 1600CE has run past 4 times the premium sold, and nothing protects it. BPCL, BSE and INFY short calls also have no stop. The Heikin-Ashi rule flags HCLTECH and INFY as shorts that need their hedge.",
    "facts": [
     "options_today.today",
-    "options_today.vix",
     "risk_daily.discipline_checks"
    ]
   },
   {
    "label": "Events",
-   "text": "Nothing you hold or have an option on has results or an ex-dividend date inside the 7-day window. Results season starts in mid-January.",
+   "text": "Nothing you hold or have an option on has results or an ex-dividend date inside the next 7 days. Results season starts in mid-January.",
    "facts": [
-    "events"
+    "events.in_window"
    ]
   },
   {
    "label": "Risk management",
-   "text": "One discipline check failed: four short calls have no stop (4 of 5 pass), and HCLTECH is already through its stop level. Consumer cyclicals and healthcare together are about 42% of positions. The scale-up gate counts closed trades only, so it will read poorly until the winners exit.",
+   "text": "Three of five discipline checks pass. The two exits have no order yet, and four short calls have no stop. If every open position hit its Supertrend line the book would be down about Rs38,723.",
    "facts": [
-    "risk_daily",
-    "strategy_layers.tilt",
-    "strategy_layers.book_shape.scale_up_gate"
+    "risk_daily.discipline_checks",
+    "risk_daily.swing_risk"
    ]
   }
  ],
- "action": "Close the HCLTECH 1600CE call at the open in the Dhan app and decide on stops for BPCL, BSE and INFY."
+ "action": "Close HCLTECH 1600CE at the open, decide stops for BPCL, BSE and INFY, and refresh after the backtester publishes before ordering."
 }
