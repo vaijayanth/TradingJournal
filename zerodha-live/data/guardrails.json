@@ -1,34 +1,40 @@
 {
- "generated_at": "2026-12-09T23:57:16+05:30",
+ "generated_at": "2026-12-10T15:05:25+05:30",
  "broker": "zerodha",
  "market_data_date": "2026-12-09",
- "signals_generated_at": "2026-12-09T13:46:33.959057+00:00",
+ "signals_generated_at": "2026-12-10T09:35:07.733311+00:00",
  "status": "WARN",
  "global_block": false,
  "counts": {
   "block": 0,
-  "warn": 3,
+  "warn": 4,
   "info": 0
  },
  "per_symbol_blocks": {},
  "findings": [
   {
-   "id": "F6",
+   "id": "F7",
    "level": "WARN",
    "symbol": null,
-   "msg": "signals for 2026-12-09 are PROVISIONAL (Yahoo bars for 309 stocks; the backtester's last publish is 2026-12-08). Re-run the refresh after it publishes."
+   "msg": "signal audit: 11 Supertrend rows corrected for special sessions 2026-11-08: GRASIM, IIFL, JSWENERGY, JUBLFOOD, LAURUSLABS, NAM-INDIA, ONGC, PIRAMALFIN, SATIN, WAAREEENER; 9 differ from an independent recompute and were left as published: ADANIGREEN, GODFRYPHLP, HAL, JINDRILL, KARURVYSYA, LUPIN, PANAMAPET, SOLARINDS, ZIMLAB (data/signal_audit.json)"
   },
   {
    "id": "C2",
    "level": "WARN",
    "symbol": null,
-   "msg": "sector Financial Services is 44% of deployed capital (limit 40%)"
+   "msg": "sector Financial Services is 43% of deployed capital (limit 40%)"
   },
   {
    "id": "P3",
    "level": "WARN",
    "symbol": null,
-   "msg": "3 open option exit / strike-breach alerts on 3 stocks (BAJFINANCE, JINDALSTEL, LICHSGFIN) - see the Options alerts"
+   "msg": "2 open option exit / strike-breach alerts on 2 stocks (DABUR, NESTLEIND) - see the Options alerts"
+  },
+  {
+   "id": "P5",
+   "level": "WARN",
+   "symbol": null,
+   "msg": "5 invalid GTT orders (5 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
   }
  ]
 }
