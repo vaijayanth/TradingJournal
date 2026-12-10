@@ -1,17 +1,17 @@
 {
  "broker": "ND",
- "generated_at": "2026-12-10T21:08:43+05:30",
+ "generated_at": "2026-12-10T21:34:26+05:30",
  "as_of": "2026-12-10",
  "scope": "ND swing shares and ND stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-13",
-  "signals_total": 138,
+  "signals_total": 143,
   "by_kind": {
    "entry": {
-    "signals": 100,
+    "signals": 103,
     "filled": 71,
     "missed": 29,
-    "pending": 0,
+    "pending": 3,
     "fill_rate_pct": 71.0,
     "decided_n": 100,
     "tier": "moderate",
@@ -30,10 +30,10 @@
     "missed_avg_move_since_signal_pct": 10.94
    },
    "exit": {
-    "signals": 21,
+    "signals": 23,
     "filled": 20,
     "missed": 1,
-    "pending": 0,
+    "pending": 2,
     "fill_rate_pct": 95.2,
     "decided_n": 21,
     "tier": "weak",
@@ -64,66 +64,6 @@
    }
   },
   "ledger_tail": [
-   {
-    "date": "2026-12-07",
-    "kind": "exit",
-    "symbol": "SAREGAMA",
-    "side": "SELL",
-    "ref_price": 589.35,
-    "signal_qty": 1,
-    "outcome": "filled",
-    "fill_date": "2026-12-08",
-    "fill_price": 597.3,
-    "fill_qty": 1,
-    "slip_pct": -1.35,
-    "delay_days": 1
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "entry",
-    "symbol": "COHANCE",
-    "side": "BUY",
-    "ref_price": 557.75,
-    "signal_qty": 8,
-    "outcome": "filled",
-    "fill_date": "2026-12-09",
-    "fill_price": 572.15,
-    "fill_qty": 8,
-    "slip_pct": 2.58,
-    "delay_days": 1
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "entry",
-    "symbol": "CPPLUS",
-    "side": "BUY",
-    "ref_price": 4524.6,
-    "signal_qty": 1,
-    "outcome": "filled",
-    "fill_date": "2026-12-09",
-    "fill_price": 4528.5,
-    "fill_qty": 1,
-    "slip_pct": 0.09,
-    "delay_days": 1
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "entry",
-    "symbol": "HAL",
-    "side": "BUY",
-    "ref_price": 5505.0,
-    "signal_qty": 1,
-    "outcome": "missed"
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "entry",
-    "symbol": "KODYTECH",
-    "side": "BUY",
-    "ref_price": 1827.4,
-    "signal_qty": 2,
-    "outcome": "missed"
-   },
    {
     "date": "2026-12-08",
     "kind": "entry",
@@ -263,6 +203,51 @@
     "fill_qty": 2,
     "slip_pct": 1.48,
     "delay_days": 1
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "entry",
+    "symbol": "CHEMPLASTS",
+    "side": "BUY",
+    "ref_price": 351.35,
+    "signal_qty": 14,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "entry",
+    "symbol": "CRAFTSMAN",
+    "side": "BUY",
+    "ref_price": 12739.0,
+    "signal_qty": 1,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "entry",
+    "symbol": "NH",
+    "side": "BUY",
+    "ref_price": 2089.5,
+    "signal_qty": 2,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "exit",
+    "symbol": "BHARTIARTL",
+    "side": "SELL",
+    "ref_price": 2000.0,
+    "signal_qty": 1,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "exit",
+    "symbol": "KAJARIACER",
+    "side": "SELL",
+    "ref_price": 1143.3,
+    "signal_qty": 4,
+    "outcome": "pending"
    }
   ],
   "overall_fill_rate_pct": 75.4,
@@ -858,8 +843,8 @@
    },
    {
     "check": "every exit signal has an order",
-    "pass": false,
-    "detail": "BHARTIARTL, KAJARIACER"
+    "pass": true,
+    "detail": "all ordered"
    },
    {
     "check": "every short option has a stop",
@@ -877,7 +862,7 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 3,
+  "checks_passed": 4,
   "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
@@ -1014,15 +999,15 @@
   },
   "quality": {
    "available": true,
-   "coverage_n": 168,
+   "coverage_n": 169,
    "tier": "moderate",
    "open_book": {
-    "n": 168,
+    "n": 169,
     "median_eps_growth_pct": 43.6,
     "median_sales_growth_pct": 29.3,
     "median_roe_pct": 14.7,
     "median_debt_to_equity_pct": 30.8,
-    "median_pe": 45.8,
+    "median_pe": 45.7,
     "eps_growth_25_pct_share": 70,
     "sales_growth_15_pct_share": 85,
     "roe_15_pct_share": 47,
@@ -1046,15 +1031,15 @@
    },
    "bottom_quartile": {
     "n": 42,
-    "median_eps_growth_pct": 46.2,
-    "median_sales_growth_pct": 24.5,
-    "median_roe_pct": 14.3,
-    "median_debt_to_equity_pct": 42.1,
-    "median_pe": 46.0,
-    "eps_growth_25_pct_share": 71,
-    "sales_growth_15_pct_share": 77,
-    "roe_15_pct_share": 44,
-    "low_debt_share_pct": 61,
+    "median_eps_growth_pct": 45.5,
+    "median_sales_growth_pct": 24.4,
+    "median_roe_pct": 14.5,
+    "median_debt_to_equity_pct": 43.5,
+    "median_pe": 39.7,
+    "eps_growth_25_pct_share": 70,
+    "sales_growth_15_pct_share": 76,
+    "roe_15_pct_share": 45,
+    "low_debt_share_pct": 60,
     "loss_making_share_pct": 11,
     "micro_cap_share_pct": 7
    },
@@ -1270,9 +1255,9 @@
    "market_cap": {
     "micro_below_cr": 2000,
     "open": {
-     "n": 168,
+     "n": 169,
      "micro_pct": 8,
-     "median_mcap_cr": 17030
+     "median_mcap_cr": 17228
     },
     "open_top_quartile": {
      "n": 42,
@@ -1280,9 +1265,9 @@
      "median_mcap_cr": 16302
     },
     "open_bottom_quartile": {
-     "n": 41,
+     "n": 42,
      "micro_pct": 7,
-     "median_mcap_cr": 17262
+     "median_mcap_cr": 17772
     },
     "closed": {
      "n": 32,
