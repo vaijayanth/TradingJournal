@@ -34,8 +34,13 @@ def run(cmd):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--branch", default="main", help="backtester branch to read screens from")
+    ap.add_argument("--options-only", action="store_true", help="/opr (user, 2026-12-11): only rebuild covered_call_signals.json and the guardrails from the option files already pulled; no screens download, no signals rebuild")
     args = ap.parse_args()
     py = sys.executable
+    if args.options_only:
+        run([py, SCRIPTS / "compute_covered_call.py"])
+        run([py, SCRIPTS / "guardrails.py"])
+        return
     cache = DATA / "cache"
     cache.mkdir(exist_ok=True)
     run([py, SCRIPTS / "update_fno_universe.py"])                      # no-op unless the stored list is from an earlier month
