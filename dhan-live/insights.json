@@ -1,13 +1,13 @@
 {
- "as_of": "10 Dec close (provisional signals), refreshed after the market",
- "written_at": "2026-12-10T21:34:37+05:30",
+ "as_of": "11 Dec close (official backtester signals)",
+ "written_at": "2026-12-11T19:09:26+05:30",
  "confidence": "low",
- "maturity": "32 closed swing trades (a fair sample for counts, but the closed book is only what the stop has cut); the open book of 158 positions is the better guide.",
- "headline": "Both exits and two of the four entries are ordered for the next open; HCLTECH 1600CE is still past its stop with nothing protecting it.",
+ "maturity": "34 closed swing trades (the closed book is only what the stop has cut); the open book of 178 positions is the better guide.",
+ "headline": "Today's four orders all filled and the book is quiet: no new exits or entries, but the short put on SOLARINDS has no hedge or stop, and HCLTECH 1600CE is still open with no stop.",
  "points": [
   {
    "label": "Swing",
-   "text": "BHARTIARTL and KAJARIACER are ordered to sell at the open, and CHEMPLASTS and NH are ordered as limit buys. CRAFTSMAN and FINEORG are held back because one share costs more than the position size. The closed trades still read badly only because the stop has cut losers so far. Tonight's signals are rolled forward from Yahoo bars until the backtester publishes.",
+   "text": "The two exits and two entries ordered last night all filled at the open. Today's official signals show nothing new to sell or buy. Closed trades still look bad only because the stop has cut the losers so far; the open book is the better guide, and it is mostly green with the older positions doing best. Two entries from yesterday, CRAFTSMAN and FINEORG, stay held back as above the position size.",
    "facts": [
     "swing.today",
     "strategy_layers.book_shape"
@@ -15,7 +15,7 @@
   },
   {
    "label": "Options",
-   "text": "No option contract closed today. HCLTECH 1600CE has run past 4 times the premium sold, and nothing protects it. BPCL, BSE and INFY short calls also have no stop. The Heikin-Ashi rule flags HCLTECH and INFY as shorts that need their hedge.",
+   "text": "You rolled CUMMINSIND and CGPOWER and closed the BPCL call and the DIXON put today. The four contracts closed netted about Rs534. A new short put on SOLARINDS 18500 has no hedge below it and no stop. HCLTECH 1600CE, BSE 4300CE and INFY 1320CE still have no stop either. The Heikin-Ashi rule flags CGPOWER, HCLTECH and INFY as shorts that need their hedge.",
    "facts": [
     "options_today.today",
     "risk_daily.discipline_checks"
@@ -30,12 +30,12 @@
   },
   {
    "label": "Risk management",
-   "text": "The two exits now have orders, which the discipline check will count at the next refresh. Four short calls still have no stop. If every open position hit its Supertrend line the book would be down about Rs38,723.",
+   "text": "Four of five discipline checks pass. The one that fails is shorts without a stop, which are BPCL, BSE, HCLTECH and INFY. The new SOLARINDS put adds to that list. If every open position hit its Supertrend line the book would be down about Rs41,392.",
    "facts": [
     "risk_daily.discipline_checks",
     "risk_daily.swing_risk"
    ]
   }
  ],
- "action": "Close HCLTECH 1600CE at the open, decide stops for BPCL, BSE and INFY, and run /refresh-dhan after the open to record the fills."
+ "action": "Hedge or close the SOLARINDS short put, decide stops for BSE, HCLTECH and INFY, and run /refresh-dhan after the next open."
 }

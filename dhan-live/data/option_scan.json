@@ -1,8 +1,8 @@
 {
- "fetched_at": "2026-12-10T21:08:26+05:30",
+ "fetched_at": "2026-12-11T19:09:12+05:30",
  "stale_inputs": [],
- "open_legs": 24,
- "shorts": 13,
+ "open_legs": 25,
+ "shorts": 14,
  "super_orders": 0,
  "fired_cleanly": [],
  "findings": [
@@ -11,24 +11,16 @@
    "severity": "WARN",
    "symbol": "BSE",
    "leg": "BSE 4250CE 2026-12-29",
-   "concern": "Long 4250CE (200 qty) not on the protective side of any short; P&L Rs-14,900, expiry 2026-12-29",
+   "concern": "Long 4250CE (200 qty) not on the protective side of any short; P&L Rs-12,250, expiry 2026-12-29",
    "action": "Sell it or let it expire"
   },
   {
-   "section": "A",
-   "severity": "WARN",
-   "symbol": "DIXON",
-   "leg": "DIXON 11000PE 2026-12-29",
-   "concern": "Long 11000PE (50 qty) no short against it; P&L Rs468, expiry 2026-12-29",
-   "action": "In profit: book it or let it run"
-  },
-  {
    "section": "B",
-   "severity": "INFO",
-   "symbol": "BPCL",
-   "leg": "BPCL 340CE 2026-12-29",
-   "concern": "Short 340CE (5925 qty) is a naked call (by design; covered by shares you hold)",
-   "action": "Watch the 3x stop and the Supertrend colour"
+   "severity": "HIGH",
+   "symbol": "SOLARINDS",
+   "leg": "SOLARINDS 18500PE 2026-12-29",
+   "concern": "Short 18500PE: 25 of 25 qty has no put hedge below it (expiry 2026-12-29)",
+   "action": "Buy the hedge put or close the short"
   },
   {
    "section": "B",
@@ -36,6 +28,22 @@
    "symbol": "BSE",
    "leg": "BSE 4300CE 2026-12-29",
    "concern": "Short 4300CE (200 qty) is a naked call (by design; covered by shares you hold)",
+   "action": "Watch the 3x stop and the Supertrend colour"
+  },
+  {
+   "section": "B",
+   "severity": "INFO",
+   "symbol": "CGPOWER",
+   "leg": "CGPOWER 840CE 2026-12-29",
+   "concern": "Short 840CE (2550 qty) is a naked call (by design; covered by shares you hold)",
+   "action": "Watch the 3x stop and the Supertrend colour"
+  },
+  {
+   "section": "B",
+   "severity": "INFO",
+   "symbol": "CUMMINSIND",
+   "leg": "CUMMINSIND 4550CE 2026-12-29",
+   "concern": "Short 4550CE (400 qty) is a naked call (by design; covered by shares you hold)",
    "action": "Watch the 3x stop and the Supertrend colour"
   },
   {
@@ -72,26 +80,18 @@
   },
   {
    "section": "C",
-   "severity": "HIGH",
-   "symbol": "HCLTECH",
-   "leg": "HCLTECH 1600CE 2026-12-29",
-   "concern": "No super order matches this short (400 @ 6.75, premium 27.65, already 4.1x)",
-   "action": "Close it now"
-  },
-  {
-   "section": "C",
    "severity": "WARN",
-   "symbol": "BPCL",
-   "leg": "BPCL 340CE 2026-12-29",
-   "concern": "No super order matches this short (5925 @ 1.03, premium 0.45)",
+   "symbol": "BSE",
+   "leg": "BSE 4300CE 2026-12-29",
+   "concern": "No super order matches this short (200 @ 80.8, premium 54)",
    "action": "Close and re-enter as a super order, or place a daily stop order"
   },
   {
    "section": "C",
    "severity": "WARN",
-   "symbol": "BSE",
-   "leg": "BSE 4300CE 2026-12-29",
-   "concern": "No super order matches this short (200 @ 80.8, premium 43.15)",
+   "symbol": "HCLTECH",
+   "leg": "HCLTECH 1600CE 2026-12-29",
+   "concern": "No super order matches this short (400 @ 6.75, premium 19.2)",
    "action": "Close and re-enter as a super order, or place a daily stop order"
   },
   {
@@ -99,16 +99,16 @@
    "severity": "WARN",
    "symbol": "INFY",
    "leg": "INFY 1320CE 2026-12-29",
-   "concern": "No super order matches this short (400 @ 4, premium 7.3)",
+   "concern": "No super order matches this short (400 @ 4, premium 4.8)",
    "action": "Close and re-enter as a super order, or place a daily stop order"
   },
   {
-   "section": "F",
+   "section": "C",
    "severity": "WARN",
-   "symbol": "BPCL",
-   "leg": "BPCL 340CE 2026-12-29",
-   "concern": "S2 NO STOP: No super order matches this short (5925 @ 1.03): no stop protects it",
-   "action": "Close and re-enter as a super order, or use a daily stop order"
+   "symbol": "SOLARINDS",
+   "leg": "SOLARINDS 18500PE 2026-12-29",
+   "concern": "No super order matches this short (25 @ 93.25, premium 101)",
+   "action": "Close and re-enter as a super order, or place a daily stop order"
   },
   {
    "section": "F",
@@ -132,6 +132,14 @@
    "symbol": "INFY",
    "leg": "INFY 1320CE 2026-12-29",
    "concern": "S2 NO STOP: No super order matches this short (400 @ 4): no stop protects it",
+   "action": "Close and re-enter as a super order, or use a daily stop order"
+  },
+  {
+   "section": "F",
+   "severity": "WARN",
+   "symbol": "SOLARINDS",
+   "leg": "SOLARINDS 18500PE 2026-12-29",
+   "concern": "S2 NO STOP: No super order matches this short (25 @ 93.25): no stop protects it",
    "action": "Close and re-enter as a super order, or use a daily stop order"
   }
  ]
