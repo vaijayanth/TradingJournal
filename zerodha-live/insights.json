@@ -1,21 +1,22 @@
 {
- "as_of": "10 Dec close (provisional signals), refreshed after the market",
- "written_at": "2026-12-10T21:24:13+05:30",
+ "as_of": "11 Dec close (official signals), refreshed after the market",
+ "written_at": "2026-12-11T19:16:06+05:30",
  "confidence": "low",
  "maturity": "10 closed trades (anecdote): outcome statistics are descriptive only; process and risk numbers are the signal.",
- "headline": "The NAUKRI entry is ordered for the open, and two shorts with fired stops (GRASIM 3300CE and BDL 1000PE) must be closed by hand.",
+ "headline": "A quiet day for the swing book and a good day for options, but the spreads you rolled today have no stop orders yet.",
  "points": [
   {
    "label": "Swing",
-   "text": "No exits and no add-ons today, and no fills. NAUKRI flipped green yesterday and its entry order is in for the open. The closed list is only what the stop has cut, so the open book is the better guide: most positions held longer than a month are in profit. Tonight's signals are rolled forward from Yahoo bars until the backtester publishes.",
+   "text": "No exits, add-ons or new signals today. The NAUKRI entry filled at the open, so the book now holds 49 positions, and about 61% of them are in profit. The three trades closed this month all lost, but closed trades are only what the stop has cut, so the open book is the better guide for now.",
    "facts": [
     "swing.today",
-    "strategy_layers.book_shape"
+    "swing.open_book",
+    "swing.month_trades"
    ]
   },
   {
    "label": "Options",
-   "text": "Fifteen option contracts closed today, ten winners and five losers, for a net loss of Rs5,790. Two 3x stops fired, LICHSGFIN 560PE and RELIANCE 1270PE, and together cost Rs16,325. A stop firing means the earlier layers did not catch the move. GRASIM 3300CE and BDL 1000PE had stops fire but the buy-backs were cancelled, so both shorts are still open.",
+   "text": "Fourteen option contracts closed today, ten winners and four losers, for a net gain of Rs10,826. Two 3x stops fired, DRREDDY 1390PE and NESTLEIND 1240PE, and together cost Rs21,219. A stop firing means the earlier layers did not catch the move, so those two are the ones to review.",
    "facts": [
     "options_today.today",
     "options_today.exit_reasons"
@@ -23,19 +24,19 @@
   },
   {
    "label": "Events",
-   "text": "Only PATANJALI goes ex-dividend on 11 December, and you hold no options on it. Nothing touches your open legs in the next seven days.",
+   "text": "Only PATANJALI goes ex-dividend today, and you hold no options on it. Nothing touches your open legs in the next seven days.",
    "facts": [
     "events.in_window"
    ]
   },
   {
    "label": "Risk management",
-   "text": "Four of five discipline checks pass. The one failure is the two shorts above with no live stop. Tonight 5 stale GTTs were deleted and 20 protective GTTs placed, so every other short is covered. Financial Services is about 43% of deployed capital, above the 40% warning.",
+   "text": "Four of five discipline checks pass. The failure is the many short legs you rolled today into new strikes: they have no stop order yet, and one stale SAIL stop order is still live. Financial Services is about 43% of deployed capital, above the 40% warning.",
    "facts": [
     "risk_daily.discipline_checks",
     "risk_daily.swing_risk"
    ]
   }
  ],
- "action": "Close GRASIM 3300CE and BDL 1000PE at the open; refresh after the backtester publishes so the NAUKRI fill is recorded."
+ "action": "Run /zerodha-gtt-order to delete the stale SAIL stop and place stops on the rolled shorts, then refresh tomorrow after the open."
 }

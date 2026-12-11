@@ -1,22 +1,22 @@
 {
- "generated_at": "2026-12-10T21:22:35+05:30",
+ "generated_at": "2026-12-11T19:15:34+05:30",
  "broker": "zerodha",
- "market_data_date": "2026-12-10",
- "signals_generated_at": "2026-12-10T14:48:04.177946+00:00",
+ "market_data_date": "2026-12-11",
+ "signals_generated_at": "2026-12-11T13:45:27.257791+00:00",
  "status": "WARN",
  "global_block": false,
  "counts": {
   "block": 0,
-  "warn": 3,
+  "warn": 4,
   "info": 0
  },
  "per_symbol_blocks": {},
  "findings": [
   {
-   "id": "F6",
+   "id": "F7",
    "level": "WARN",
    "symbol": null,
-   "msg": "signals for 2026-12-10 are PROVISIONAL (Yahoo bars for 307 stocks; the backtester's last publish is 2026-12-09). Re-run the refresh after it publishes."
+   "msg": "signal audit: 9 Supertrend rows corrected for special sessions 2026-11-08: CARBORUNIV, GRASIM, JSWENERGY, JUBLFOOD, ONGC, PIRAMALFIN, SATIN, WAAREEENER, WIPRO; 17 differ from an independent recompute and were left as published: BAJAJ-AUTO, BAJAJCON, BHEL, BPCL, CONCOR, DEEDEV, GMRAIRPORT, HAL, IIFL, MRPL (data/signal_audit.json)"
   },
   {
    "id": "C2",
@@ -28,7 +28,13 @@
    "id": "P3",
    "level": "WARN",
    "symbol": null,
-   "msg": "4 open option exit / strike-breach alerts on 4 stocks (DABUR, ICICILIFE, NESTLEIND, SAIL) - see the Options alerts"
+   "msg": "2 open option exit / strike-breach alerts on 2 stocks (BAJFINANCE, ICICILIFE) - see the Options alerts"
+  },
+  {
+   "id": "P5",
+   "level": "WARN",
+   "symbol": null,
+   "msg": "1 invalid GTT orders (1 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
   }
  ]
 }
