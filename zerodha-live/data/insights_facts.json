@@ -1,6 +1,6 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-11T19:15:47+05:30",
+ "generated_at": "2026-12-11T20:07:51+05:30",
  "as_of": "2026-12-11",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
@@ -1579,7 +1579,7 @@
    {
     "check": "no guardrail BLOCK",
     "pass": true,
-    "detail": "0 blocks, 4 warnings"
+    "detail": "0 blocks, 3 warnings"
    },
    {
     "check": "every exit signal has an order",
@@ -1588,8 +1588,8 @@
    },
    {
     "check": "every short option has a stop",
-    "pass": false,
-    "detail": "ADANIENSOL, ADANIGREEN, ADANIPORTS, APARINDS, AUBANK, BAJFINANCE"
+    "pass": true,
+    "detail": "all stopped"
    },
    {
     "check": "no add-on deviation",
@@ -1602,14 +1602,13 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 4,
+  "checks_passed": 5,
   "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
    "signal audit: 9 Supertrend rows corrected for special sessions 2026-11-08: CARBORUNIV, GRASIM, JSWENERGY, JUBLFOOD, ONGC, PIRAMALFIN, SATIN, WAAREEENER, WIPRO; 17 differ from an independent recompute and were left as published: BAJAJ-AUTO, BAJAJCON, BHEL, BPCL, CONCOR, DEEDEV, GMRAIRPORT, HAL, IIFL, MRPL (data/signal_audit.json)",
    "sector Financial Services is 43% of deployed capital (limit 40%)",
-   "2 open option exit / strike-breach alerts on 2 stocks (BAJFINANCE, ICICILIFE) - see the Options alerts",
-   "1 invalid GTT orders (1 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
+   "2 open option exit / strike-breach alerts on 2 stocks (BAJFINANCE, ICICILIFE) - see the Options alerts"
   ],
   "swing_risk": {
    "deep_losers_n": 1,

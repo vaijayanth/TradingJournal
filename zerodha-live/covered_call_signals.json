@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-11T13:45:34.250074+00:00",
+ "generated_at": "2026-12-11T14:37:44.316385+00:00",
  "market_data_date": "2026-12-11",
  "live_prices_at": "2026-12-11T19:13:15+05:30",
- "gtt_scan_at": "2026-12-11T19:12:39+05:30",
- "gtt_checked_at": "2026-12-11T19:12:39+05:30",
+ "gtt_scan_at": "2026-12-11T20:07:24+05:30",
+ "gtt_checked_at": "2026-12-11T20:07:24+05:30",
  "rules": {
   "short_call_delta": 0.1,
   "short_put_delta": 0.1,
@@ -8635,6 +8635,10 @@
    "st_dist_pct": 1.44,
    "st_bar": "2026-12-11",
    "st_flip_move_3d": 5.1,
+   "stop_fired": {
+    "date": "2026-12-11",
+    "type": "PE"
+   },
    "ha_colour": "red",
    "ha_days": 2,
    "ha_next_open": 1411.04,
@@ -8671,7 +8675,8 @@
     "flip_age": 1,
     "blocks": [],
     "cautions": [
-     "doji flip candle"
+     "doji flip candle",
+     "3x stop fired recently"
     ],
     "ema_x": null,
     "ha_rule": null
@@ -19589,6 +19594,10 @@
    "st_dist_pct": 3.78,
    "st_bar": "2026-12-11",
    "st_flip_move_3d": 2.7,
+   "stop_fired": {
+    "date": "2026-12-11",
+    "type": "PE"
+   },
    "ha_colour": "red",
    "ha_days": 3,
    "ha_next_open": 1290.48,
@@ -19620,7 +19629,9 @@
     "blocks": [
      "same side already open"
     ],
-    "cautions": [],
+    "cautions": [
+     "3x stop fired recently"
+    ],
     "ema_x": {
      "side": "CS",
      "age": 1,
@@ -29286,17 +29297,6 @@
    "text": "ICICILIFE 2026-12-29 430/400PE: short premium 3.20 is 2.3x the 1.40 sold - close both legs"
   },
   {
-   "level": "BREACH",
-   "type": "Invalid GTT",
-   "symbol": "SAIL",
-   "expiry": "2026-12-29",
-   "strike": 165.0,
-   "opt_type": "CE",
-   "concern": "Stale: No open position on this contract (closed or expired): if it triggers it BUYS a new long position",
-   "action": "Delete this GTT (GTT 348584797)",
-   "text": "SAIL SAIL26DEC165CE: No open position on this contract (closed or expired): if it triggers it BUYS a new long position"
-  },
-  {
    "expiry": "2026-12-29",
    "strike": 1090.0,
    "opt_type": "CE",
@@ -29313,66 +29313,6 @@
   },
   {
    "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "ADANIENSOL",
-   "expiry": "2026-12-29",
-   "strike": 1420.0,
-   "opt_type": "CE",
-   "qty": 675,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 41.4 (3x, spread)",
-   "text": "ADANIENSOL 2026-12-29 short 1420CE: no active buy-back GTT (3x premium stop = 41.4)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "ADANIGREEN",
-   "expiry": "2026-12-29",
-   "strike": 1260.0,
-   "opt_type": "CE",
-   "qty": 600,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 39 (3x, spread)",
-   "text": "ADANIGREEN 2026-12-29 short 1260CE: no active buy-back GTT (3x premium stop = 39)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "ADANIPORTS",
-   "expiry": "2026-12-29",
-   "strike": 1960.0,
-   "opt_type": "CE",
-   "qty": 475,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 40.8 (3x, spread)",
-   "text": "ADANIPORTS 2026-12-29 short 1960CE: no active buy-back GTT (3x premium stop = 40.8)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "APARINDS",
-   "expiry": "2026-12-29",
-   "strike": 16250.0,
-   "opt_type": "CE",
-   "qty": 50,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 534.15 (3x, spread)",
-   "text": "APARINDS 2026-12-29 short 16250CE: no active buy-back GTT (3x premium stop = 534.15)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "AUBANK",
-   "expiry": "2026-12-29",
-   "strike": 1010.0,
-   "opt_type": "CE",
-   "qty": 1000,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 19.95 (3x, spread)",
-   "text": "AUBANK 2026-12-29 short 1010CE: no active buy-back GTT (3x premium stop = 19.95)"
-  },
-  {
-   "level": "WARN",
    "type": "Over-hedged",
    "symbol": "BAJFINANCE",
    "expiry": "2026-12-29",
@@ -29381,90 +29321,6 @@
    "concern": "1500 of 2250 hedge qty has no short to cover (short 750)",
    "action": "Sell the extra long puts or confirm it is deliberate",
    "text": "BAJFINANCE 2026-12-29: short 1090CE 750 qty, hedge 2250 qty - 1500 qty over-hedged"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "BAJFINANCE",
-   "expiry": "2026-12-29",
-   "strike": 1010.0,
-   "opt_type": "PE",
-   "qty": 750,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 8.85 (3x, spread)",
-   "text": "BAJFINANCE 2026-12-29 short 1010PE: no active buy-back GTT (3x premium stop = 8.85)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "BDL",
-   "expiry": "2026-12-29",
-   "strike": 1000.0,
-   "opt_type": "PE",
-   "qty": 850,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 17.17 (3x, spread)",
-   "text": "BDL 2026-12-29 short 1000PE: no active buy-back GTT (3x premium stop = 17.17)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "BHARTIARTL",
-   "expiry": "2026-12-29",
-   "strike": 2140.0,
-   "opt_type": "CE",
-   "qty": 475,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 15 (3x, spread)",
-   "text": "BHARTIARTL 2026-12-29 short 2140CE: no active buy-back GTT (3x premium stop = 15)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "BHEL",
-   "expiry": "2026-12-29",
-   "strike": 460.0,
-   "opt_type": "CE",
-   "qty": 2625,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 12.15 (3x, spread)",
-   "text": "BHEL 2026-12-29 short 460CE: no active buy-back GTT (3x premium stop = 12.15)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "CAMS",
-   "expiry": "2026-12-29",
-   "strike": 770.0,
-   "opt_type": "CE",
-   "qty": 825,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 19.2 (3x, spread)",
-   "text": "CAMS 2026-12-29 short 770CE: no active buy-back GTT (3x premium stop = 19.2)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "CANBK",
-   "expiry": "2026-12-29",
-   "strike": 143.0,
-   "opt_type": "CE",
-   "qty": 6750,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 3.21 (3x, spread)",
-   "text": "CANBK 2026-12-29 short 143CE: no active buy-back GTT (3x premium stop = 3.21)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "CDSL",
-   "expiry": "2026-12-29",
-   "strike": 1480.0,
-   "opt_type": "CE",
-   "qty": 475,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 36.6 (3x, spread)",
-   "text": "CDSL 2026-12-29 short 1480CE: no active buy-back GTT (3x premium stop = 36.6)"
   },
   {
    "expiry": "2026-12-29",
@@ -29480,42 +29336,6 @@
    "concern": "Price 2.0% from the short strike",
    "action": "Watch; plan the roll",
    "text": "CGPOWER 2026-12-29: price 785.1 is within 2.0% of the short 770PE"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "CGPOWER",
-   "expiry": "2026-12-29",
-   "strike": 840.0,
-   "opt_type": "CE",
-   "qty": 850,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 24.15 (3x, spread)",
-   "text": "CGPOWER 2026-12-29 short 840CE: no active buy-back GTT (3x premium stop = 24.15)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "CHOLAFIN",
-   "expiry": "2026-12-29",
-   "strike": 1840.0,
-   "opt_type": "CE",
-   "qty": 625,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 40.5 (3x, spread)",
-   "text": "CHOLAFIN 2026-12-29 short 1840CE: no active buy-back GTT (3x premium stop = 40.5)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "COALINDIA",
-   "expiry": "2027-01-25",
-   "strike": 410.0,
-   "opt_type": "CE",
-   "qty": 1350,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place GTT at 13.65 (3x premium)",
-   "text": "COALINDIA 2027-01-25 short 410CE: no active buy-back GTT (3x premium stop = 13.65)"
   },
   {
    "level": "WARN",
@@ -29543,54 +29363,6 @@
   },
   {
    "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "CUMMINSIND",
-   "expiry": "2026-12-29",
-   "strike": 4500.0,
-   "opt_type": "CE",
-   "qty": 200,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 111.38 (3x, spread)",
-   "text": "CUMMINSIND 2026-12-29 short 4500CE: no active buy-back GTT (3x premium stop = 111.38)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "DIXON",
-   "expiry": "2026-12-29",
-   "strike": 13500.0,
-   "opt_type": "CE",
-   "qty": 50,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 366 (3x, spread)",
-   "text": "DIXON 2026-12-29 short 13500CE: no active buy-back GTT (3x premium stop = 366)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "FEDERALBNK",
-   "expiry": "2026-12-29",
-   "strike": 370.0,
-   "opt_type": "CE",
-   "qty": 5000,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 5.55 (3x, spread)",
-   "text": "FEDERALBNK 2026-12-29 short 370CE: no active buy-back GTT (3x premium stop = 5.55)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "GODREJPROP",
-   "expiry": "2026-12-29",
-   "strike": 2000.0,
-   "opt_type": "CE",
-   "qty": 650,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 48.6 (3x, spread)",
-   "text": "GODREJPROP 2026-12-29 short 2000CE: no active buy-back GTT (3x premium stop = 48.6)"
-  },
-  {
-   "level": "WARN",
    "type": "Partly hedged",
    "symbol": "GRASIM",
    "expiry": "2026-12-29",
@@ -29599,90 +29371,6 @@
    "concern": "250 of 500 qty uncovered (hedge 250)",
    "action": "Buy a hedge",
    "text": "GRASIM 2026-12-29: short 3300CE 500 qty, hedge 250 qty - 250 qty uncovered"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "GRASIM",
-   "expiry": "2026-12-29",
-   "strike": 3300.0,
-   "opt_type": "CE",
-   "qty": 500,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place GTT at 21.9 (3x premium)",
-   "text": "GRASIM 2026-12-29 short 3300CE: no active buy-back GTT (3x premium stop = 21.9)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "GVT&D",
-   "expiry": "2026-12-29",
-   "strike": 4500.0,
-   "opt_type": "CE",
-   "qty": 125,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 142.65 (3x, spread)",
-   "text": "GVT&D 2026-12-29 short 4500CE: no active buy-back GTT (3x premium stop = 142.65)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "HINDZINC",
-   "expiry": "2026-12-29",
-   "strike": 570.0,
-   "opt_type": "CE",
-   "qty": 1225,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 11.25 (3x, spread)",
-   "text": "HINDZINC 2026-12-29 short 570CE: no active buy-back GTT (3x premium stop = 11.25)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "JSWENERGY",
-   "expiry": "2026-12-29",
-   "strike": 530.0,
-   "opt_type": "CE",
-   "qty": 2150,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 8.85 (3x, spread)",
-   "text": "JSWENERGY 2026-12-29 short 530CE: no active buy-back GTT (3x premium stop = 8.85)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "JSWSTEEL",
-   "expiry": "2026-12-29",
-   "strike": 1370.0,
-   "opt_type": "CE",
-   "qty": 1350,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 27.53 (3x, spread)",
-   "text": "JSWSTEEL 2026-12-29 short 1370CE: no active buy-back GTT (3x premium stop = 27.53)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "KARURVYSYA",
-   "expiry": "2026-12-29",
-   "strike": 360.0,
-   "opt_type": "CE",
-   "qty": 3100,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 8.55 (3x, spread)",
-   "text": "KARURVYSYA 2026-12-29 short 360CE: no active buy-back GTT (3x premium stop = 8.55)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "KEI",
-   "expiry": "2026-12-29",
-   "strike": 4200.0,
-   "opt_type": "CE",
-   "qty": 350,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 48 (3x, spread)",
-   "text": "KEI 2026-12-29 short 4200CE: no active buy-back GTT (3x premium stop = 48)"
   },
   {
    "expiry": "2026-12-29",
@@ -29701,54 +29389,6 @@
   },
   {
    "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "MFSL",
-   "expiry": "2026-12-29",
-   "strike": 1480.0,
-   "opt_type": "CE",
-   "qty": 800,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 35.7 (3x, spread)",
-   "text": "MFSL 2026-12-29 short 1480CE: no active buy-back GTT (3x premium stop = 35.7)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "MPHASIS",
-   "expiry": "2026-12-29",
-   "strike": 2600.0,
-   "opt_type": "CE",
-   "qty": 275,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 46.65 (3x, spread)",
-   "text": "MPHASIS 2026-12-29 short 2600CE: no active buy-back GTT (3x premium stop = 46.65)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "MUTHOOTFIN",
-   "expiry": "2026-12-29",
-   "strike": 2700.0,
-   "opt_type": "CE",
-   "qty": 275,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 48.9 (3x, spread)",
-   "text": "MUTHOOTFIN 2026-12-29 short 2700CE: no active buy-back GTT (3x premium stop = 48.9)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "NATIONALUM",
-   "expiry": "2027-01-25",
-   "strike": 350.0,
-   "opt_type": "CE",
-   "qty": 3750,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place GTT at 6.6 (3x premium)",
-   "text": "NATIONALUM 2027-01-25 short 350CE: no active buy-back GTT (3x premium stop = 6.6)"
-  },
-  {
-   "level": "WARN",
    "type": "Leftover hedge",
    "symbol": "NATIONALUM",
    "expiry": "2026-12-29",
@@ -29758,42 +29398,6 @@
    "concern": "Long 360CE (3750 qty) has no short against it - P&L Rs0, 18d to expiry",
    "action": "Sell it or let it expire",
    "text": "NATIONALUM 2026-12-29: Long 360CE (3750 qty) has no short against it - P&L Rs0, 18d to expiry - sell it or let it expire"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "NESTLEIND",
-   "expiry": "2026-12-29",
-   "strike": 1230.0,
-   "opt_type": "PE",
-   "qty": 1000,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 16.8 (3x, spread)",
-   "text": "NESTLEIND 2026-12-29 short 1230PE: no active buy-back GTT (3x premium stop = 16.8)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "NHPC",
-   "expiry": "2026-12-29",
-   "strike": 82.0,
-   "opt_type": "CE",
-   "qty": 13900,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 1.59 (3x, spread)",
-   "text": "NHPC 2026-12-29 short 82CE: no active buy-back GTT (3x premium stop = 1.59)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "OFSS",
-   "expiry": "2026-12-29",
-   "strike": 10250.0,
-   "opt_type": "CE",
-   "qty": 50,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 254.55 (3x, spread)",
-   "text": "OFSS 2026-12-29 short 10250CE: no active buy-back GTT (3x premium stop = 254.55)"
   },
   {
    "level": "WARN",
@@ -29808,30 +29412,6 @@
   },
   {
    "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "PAGEIND",
-   "expiry": "2026-12-29",
-   "strike": 33500.0,
-   "opt_type": "CE",
-   "qty": 20,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 623.1 (3x, spread)",
-   "text": "PAGEIND 2026-12-29 short 33500CE: no active buy-back GTT (3x premium stop = 623.1)"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "PIIND",
-   "expiry": "2026-12-29",
-   "strike": 1680.0,
-   "opt_type": "CE",
-   "qty": 350,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 17.77 (3x, spread)",
-   "text": "PIIND 2026-12-29 short 1680CE: no active buy-back GTT (3x premium stop = 17.77)"
-  },
-  {
-   "level": "WARN",
    "type": "Leftover hedge",
    "symbol": "POLICYBZR",
    "expiry": "2026-12-29",
@@ -29841,18 +29421,6 @@
    "concern": "Long 860PE (350 qty) has no short against it - P&L Rs-4,305, 18d to expiry",
    "action": "Sell it or let it expire",
    "text": "POLICYBZR 2026-12-29: Long 860PE (350 qty) has no short against it - P&L Rs-4,305, 18d to expiry - sell it or let it expire"
-  },
-  {
-   "level": "WARN",
-   "type": "No GTT placed",
-   "symbol": "POWERINDIA",
-   "expiry": "2026-12-29",
-   "strike": 33000.0,
-   "opt_type": "CE",
-   "qty": 25,
-   "concern": "No buy-back GTT on this short",
-   "action": "Place stop-only GTT at 915 (3x, spread)",
-   "text": "POWERINDIA 2026-12-29 short 33000CE: no active buy-back GTT (3x premium stop = 915)"
   },
   {
    "level": "WARN",
