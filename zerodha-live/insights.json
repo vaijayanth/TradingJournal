@@ -1,42 +1,39 @@
 {
  "as_of": "11 Dec close (official signals), refreshed after the market",
- "written_at": "2026-12-11T20:07:52+05:30",
+ "written_at": "2026-12-11T23:13:59+05:30",
  "confidence": "low",
- "maturity": "10 closed trades (anecdote): outcome statistics are descriptive only; process and risk numbers are the signal.",
- "headline": "A quiet day for the swing book and a good day for options, and every short now has a stop order.",
+ "maturity": "10 closed trades, 49 open positions.",
+ "headline": "Shares look early but fine; the option stops are the leak, giving back about as much as the profit targets earn.",
  "points": [
   {
-   "label": "Swing",
-   "text": "No exits, add-ons or new signals today. The NAUKRI entry filled at the open, so the book now holds 49 positions, and about 61% of them are in profit. The three trades closed this month all lost, but closed trades are only what the stop has cut, so the open book is the better guide for now.",
+   "label": "Stops against targets",
+   "text": "The 25 stops that fired cost Rs2.02 lakh, almost exactly what 54 profit targets earned, Rs2.05 lakh. Your 56 early exits by hand earned Rs1.38 lakh, so your own judgement has paid. Worth asking whether a 3x stop is the right layer.",
    "facts": [
-    "swing.today",
-    "swing.open_book",
-    "swing.month_trades"
+    "options_today.exit_reasons.cumulative"
    ]
   },
   {
-   "label": "Options",
-   "text": "Fourteen option contracts closed today, ten winners and four losers, for a net gain of Rs10,826. Two 3x stops fired, DRREDDY 1390PE and NESTLEIND 1240PE, and together cost Rs21,219. A stop firing means the earlier layers did not catch the move, so those two are the ones to review.",
+   "label": "Exits outside the rules",
+   "text": "Eight closes made outside the rules, for an event or by hand, lost Rs29,479. That is a smaller leak than the stops, but it is the one fully in your control.",
    "facts": [
-    "options_today.today",
-    "options_today.exit_reasons"
+    "options_today.exit_reasons.cumulative"
    ]
   },
   {
-   "label": "Events",
-   "text": "Only PATANJALI goes ex-dividend today, and you hold no options on it. Nothing touches your open legs in the next seven days.",
+   "label": "Entries",
+   "text": "Four of 14 entry signals never became fills (ENRIN, ICICIGI, MFSL, PAYTM), and the filled ones took a median two days. The cost of the misses cannot be priced yet.",
    "facts": [
-    "events.in_window"
+    "adherence_leakage.by_kind.entry"
    ]
   },
   {
-   "label": "Risk management",
-   "text": "All five discipline checks pass now. The stale SAIL stop was deleted and stops were placed on the shorts you rolled today, so every short option is covered. Financial Services is about 43% of deployed capital, above the 40% warning.",
+   "label": "Concentration",
+   "text": "Financial Services is 43% of deployed capital against a 40% limit. Live shares are within normal range of comparable backtest trades, so this is a choice, not a problem.",
    "facts": [
-    "risk_daily.discipline_checks",
-    "risk_daily.swing_risk"
+    "risk_daily.swing_risk",
+    "bootstrap"
    ]
   }
  ],
- "action": "Refresh after Monday's open so the NAUKRI fill settles into holdings, and review the two 3x stops that fired today, DRREDDY 1390PE and NESTLEIND 1240PE."
+ "action": "Decide whether to trim Financial Services, and say if you want a tighter spread stop tested."
 }

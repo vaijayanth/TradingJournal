@@ -74,9 +74,17 @@ BANNED = ["on track", "stay the course", "trust the process", "market this strat
 
 def style_problems(ins):
     out = []
-    labels = [pt.get("label") for pt in ins.get("points", [])]
-    if labels != LABELS:
-        out.append("points must be exactly %s in that order (found %s)" % (LABELS, labels))
+    # free-form points (user, 2026-12-11: 'free-form, only what is notable'): 1 to 4 points, each with a short topical label and no stock name as label
+    pts = ins.get("points", [])
+    if not 1 <= len(pts) <= 4:
+        out.append("points must be 1 to 4 items (found %d)" % len(pts))
+    for pt in pts:
+        lab = (pt.get("label") or "").strip()
+        if not lab or len(lab) > 40 or re.fullmatch(r"[A-Z0-9&-]{3,}", lab):
+            out.append("point label must be a short topic, not empty or a ticker: '%s'" % lab)
+    words = len(text_of(ins).split())
+    if words > 190:
+        out.append("box is %d words; the target is about 150 (hard limit 190)" % words)
     low = text_of(ins).lower()
     out += ["banned phrase: '%s'" % b for b in BANNED if b in low]
     return out
