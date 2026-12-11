@@ -727,6 +727,13 @@ def main():
         print(f"WARNING risk_daily: {facts['risk_daily']['error']}", file=sys.stderr)
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from behaviour_facts import behaviour as _behaviour          # user 2026-12-11: process facts (exit types, rolls, naked days, concentration trend, missed entries)
+        facts["behaviour"] = _behaviour(sig, cc, signal_ledger(git_signal_history(), fills, sig["market_data_date"]))
+    except Exception as e:  # noqa: BLE001
+        facts["behaviour"] = {"error": f"{type(e).__name__}: {e}"}
+        print(f"WARNING behaviour: {facts['behaviour']['error']}", file=sys.stderr)
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
         from strategy_layers import layers as _strategy_layers
         facts["strategy_layers"] = _strategy_layers(sig)          # user 2026-12-05: five strategy-health layers (book shape, quality, entries, batches, tilt)
     except Exception as e:  # noqa: BLE001

@@ -1,6 +1,6 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-11T20:07:51+05:30",
+ "generated_at": "2026-12-11T23:25:25+05:30",
  "as_of": "2026-12-11",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
@@ -1639,6 +1639,341 @@
    "naked_call_stocks": 20
   },
   "note": "Discipline score (user, 2026-12-05: the Supertrend-colour check is retired because v3 / Heikin-Ashi is the active option layer) is counted by code from the five checks above; the narrator lists the failed ones first and does not add checks of its own."
+ },
+ "behaviour": {
+  "exit_types": {
+   "by_reason": {
+    "early profit exit": {
+     "n": 56,
+     "pnl_rs": 138492.0,
+     "avg_rs": 2473.0,
+     "avg_win_rs": 2473.0,
+     "avg_loss_rs": null
+    },
+    "profit target": {
+     "n": 54,
+     "pnl_rs": 205173.0,
+     "avg_rs": 3800.0,
+     "avg_win_rs": 3800.0,
+     "avg_loss_rs": null
+    },
+    "hedge closed": {
+     "n": 43,
+     "pnl_rs": -16320.0,
+     "avg_rs": -380.0,
+     "avg_win_rs": 3106.0,
+     "avg_loss_rs": -2062.0
+    },
+    "trend flip": {
+     "n": 31,
+     "pnl_rs": -14096.0,
+     "avg_rs": -455.0,
+     "avg_win_rs": 1222.0,
+     "avg_loss_rs": -2027.0
+    },
+    "3x stop (gap backstop)": {
+     "n": 25,
+     "pnl_rs": -201754.0,
+     "avg_rs": -8070.0,
+     "avg_win_rs": null,
+     "avg_loss_rs": -8070.0
+    },
+    "loss exit outside the rules (event or manual)": {
+     "n": 8,
+     "pnl_rs": -29479.0,
+     "avg_rs": -3685.0,
+     "avg_win_rs": null,
+     "avg_loss_rs": -3685.0
+    }
+   },
+   "one_stop_erases_n_target_wins": 2.1,
+   "stop_vs_target": {
+    "stops_n": 25,
+    "stops_pnl_rs": -201754.0,
+    "targets_n": 54,
+    "targets_pnl_rs": 205173.0,
+    "net_rs": 3419.0
+   },
+   "ivp_split": {
+    "ivp_50_plus": {
+     "n": 80,
+     "pnl_rs": 61232.0
+    },
+    "ivp_under_50": {
+     "n": 72,
+     "pnl_rs": 42399.0
+    }
+   }
+  },
+  "rolls": {
+   "snapshots": 18,
+   "first_snapshot": "2026-11-20",
+   "last_snapshot": "2026-12-11",
+   "shorts_closed_early": 202,
+   "rolls_n": 68,
+   "rolled_at_a_loss_n": 7,
+   "rolled_at_a_profit_n": 51,
+   "closed_pnl_of_rolled_legs_rs": 138016.0,
+   "latest": [
+    {
+     "date": "2026-12-11",
+     "symbol": "FEDERALBNK",
+     "side": "CE",
+     "from": [
+      400.0,
+      "2026-12-29"
+     ],
+     "to": [
+      370.0,
+      "2026-12-29"
+     ],
+     "closed_pnl_rs": 1750.0
+    },
+    {
+     "date": "2026-12-11",
+     "symbol": "KEI",
+     "side": "CE",
+     "from": [
+      4300.0,
+      "2026-12-29"
+     ],
+     "to": [
+      4200.0,
+      "2026-12-29"
+     ],
+     "closed_pnl_rs": 2021.2499999999995
+    },
+    {
+     "date": "2026-12-11",
+     "symbol": "NATIONALUM",
+     "side": "CE",
+     "from": [
+      345.0,
+      "2026-12-29"
+     ],
+     "to": [
+      350.0,
+      "2027-01-25"
+     ],
+     "closed_pnl_rs": 2156.25
+    },
+    {
+     "date": "2026-12-11",
+     "symbol": "NESTLEIND",
+     "side": "PE",
+     "from": [
+      1240.0,
+      "2026-12-29"
+     ],
+     "to": [
+      1230.0,
+      "2026-12-29"
+     ],
+     "closed_pnl_rs": -7000.0
+    },
+    {
+     "date": "2026-12-11",
+     "symbol": "PIIND",
+     "side": "CE",
+     "from": [
+      1700.0,
+      "2026-12-29"
+     ],
+     "to": [
+      1680.0,
+      "2026-12-29"
+     ],
+     "closed_pnl_rs": 4672.5
+    },
+    {
+     "date": "2026-12-11",
+     "symbol": "PIIND",
+     "side": "CE",
+     "from": [
+      1880.0,
+      "2026-12-29"
+     ],
+     "to": [
+      1680.0,
+      "2026-12-29"
+     ],
+     "closed_pnl_rs": 1890.0
+    }
+   ],
+   "note": "A roll = a short leg closed before expiry and a new short on the same stock and side first seen on the next snapshot. Snapshots exist only for days a refresh ran, so a roll made and undone between two refreshes is not seen, and legs closed and re-opened the same day are not seen at all."
+  },
+  "naked": {
+   "today_n": 23,
+   "unhedged_puts_n": 0,
+   "unhedged_puts": [],
+   "naked_calls_n": 23,
+   "naked_calls_longest": [
+    {
+     "contract": "COCHINSHIP 1300CE",
+     "expiry": "2026-12-29",
+     "qty": 800,
+     "naked_since": "2026-11-25",
+     "days_naked": 16
+    },
+    {
+     "contract": "SUNPHARMA 2080CE",
+     "expiry": "2026-12-29",
+     "qty": 700,
+     "naked_since": "2026-12-01",
+     "days_naked": 10
+    },
+    {
+     "contract": "ADANIPOWER 225CE",
+     "expiry": "2026-12-29",
+     "qty": 3550,
+     "naked_since": "2026-12-03",
+     "days_naked": 8
+    },
+    {
+     "contract": "ALKEM 5650CE",
+     "expiry": "2026-12-29",
+     "qty": 125,
+     "naked_since": "2026-12-03",
+     "days_naked": 8
+    }
+   ],
+   "longest_current_days": 16,
+   "longest_put_days": 0,
+   "share_of_snapshots_with_a_naked_short_pct": 100.0,
+   "avg_naked_per_snapshot": 37.8,
+   "peak_naked": 61,
+   "peak_date": "2026-12-04",
+   "note": "Naked calls are the strategy's design (CS sold without a hedge, protected by the 3x stop; a v3 hedge signal asks for a hedge only on a clean green candle), so an unhedged PUT is the real exposure. Naked = a short with no long of the same stock, expiry and side covering its quantity (the engine's spread definition). Days are calendar days between the first snapshot it appears in and today."
+  },
+  "concentration": {
+   "snapshots": 18,
+   "today": {
+    "date": "2026-12-11",
+    "invested_rs": 1419902,
+    "top_sector": "Financial Services",
+    "top_share_pct": 42.9,
+    "positions": 49
+   },
+   "five_snapshots_ago": {
+    "date": "2026-12-04",
+    "invested_rs": 1382065,
+    "top_sector": "Financial Services",
+    "top_share_pct": 45.5,
+    "positions": 47
+   },
+   "ten_snapshots_ago": {
+    "date": "2026-11-28",
+    "invested_rs": 1161100,
+    "top_sector": "Financial Services",
+    "top_share_pct": 46.1,
+    "positions": 40
+   },
+   "top_share_change_5_pts": -2.6,
+   "top_share_change_10_pts": -3.2,
+   "deployed_change_10_pct": 22.0,
+   "peak_top_share": {
+    "date": "2026-11-25",
+    "sector": "Financial Services",
+    "share_pct": 53.3
+   },
+   "series_tail": [
+    {
+     "date": "2026-12-02",
+     "top_share_pct": 48.5,
+     "invested_rs": 1359071
+    },
+    {
+     "date": "2026-12-03",
+     "top_share_pct": 46.7,
+     "invested_rs": 1411975
+    },
+    {
+     "date": "2026-12-04",
+     "top_share_pct": 45.5,
+     "invested_rs": 1382065
+    },
+    {
+     "date": "2026-12-07",
+     "top_share_pct": 44.7,
+     "invested_rs": 1361346
+    },
+    {
+     "date": "2026-12-08",
+     "top_share_pct": 44.7,
+     "invested_rs": 1361346
+    },
+    {
+     "date": "2026-12-09",
+     "top_share_pct": 44.1,
+     "invested_rs": 1381116
+    },
+    {
+     "date": "2026-12-10",
+     "top_share_pct": 43.4,
+     "invested_rs": 1400788
+    },
+    {
+     "date": "2026-12-11",
+     "top_share_pct": 42.9,
+     "invested_rs": 1419902
+    }
+   ],
+   "limit_pct": 40,
+   "note": "Sector shares of invested capital at cost, from the git history of the signals file (newest commit per day). 'five / ten snapshots ago' counts refresh days, not trading days; a change is shown only when the top sector is the same."
+  },
+  "missed_entries": {
+   "missed_n": 4,
+   "real_miss_n": 4,
+   "ledger_gap_n": 0,
+   "rows": [
+    {
+     "symbol": "ENRIN",
+     "signal_date": "2026-11-12",
+     "ref_price": 3037.7,
+     "price_now": 3414.0,
+     "move_pct": 12.4,
+     "rs_at_signal_qty": 2258.0,
+     "held_now": false,
+     "reading": "real miss"
+    },
+    {
+     "symbol": "ICICIGI",
+     "signal_date": "2026-11-12",
+     "ref_price": 1700.6,
+     "price_now": 1670.0,
+     "move_pct": -1.8,
+     "rs_at_signal_qty": -337.0,
+     "held_now": false,
+     "reading": "real miss"
+    },
+    {
+     "symbol": "MFSL",
+     "signal_date": "2026-11-12",
+     "ref_price": 1375.0,
+     "price_now": 1382.2,
+     "move_pct": 0.5,
+     "rs_at_signal_qty": 101.0,
+     "held_now": false,
+     "reading": "real miss"
+    },
+    {
+     "symbol": "PAYTM",
+     "signal_date": "2026-11-12",
+     "ref_price": 1925.0,
+     "price_now": 1703.8,
+     "move_pct": -11.5,
+     "rs_at_signal_qty": -2212.0,
+     "held_now": false,
+     "reading": "real miss"
+    }
+   ],
+   "avg_move_real_misses_pct": -0.1,
+   "rs_at_signal_qty_real_misses": -190.0,
+   "entries_filled_n": 10,
+   "entries_filled_late_n": 3,
+   "median_delay_days": 2.0,
+   "note": "Move = price now vs the signal close for entries with no recorded fill; a stock held now is a recording gap, not a miss. The rupee figure uses the signal quantity (the tier size), not a forecast."
+  }
  },
  "strategy_layers": {
   "as_of": "2026-12-11",
