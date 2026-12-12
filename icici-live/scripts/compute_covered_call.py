@@ -254,6 +254,20 @@ def _v2_raw(hi, lo, cl, hc, ho, col, dates):
     return {"atr": round(atr, 4), "sma50": round(sum(cl[-50:]) / 50, 2) if n >= 50 else None, "fl_age": fl_age, "fl_col": fl_col, "fl_doji": fl_doji, "sh": sh, "sl": sl, "ema_x": ex, "hr": hr}
 
 
+def _double_pat(raw):
+    """Double top / double bottom on real-price confirmed 3-bar swings (user, 2026-12-12: 'add filters double top, double bottom'): same definition as the V2 structure score, independent of the HA colour:
+    the last two swing highs (lows) within V2_DBL_TOL_PCT of each other, 5-40 bars apart, the latest within 20 bars. Returns {'dt': {...}|None, 'db': {...}|None}. Information only."""
+    out = {"dt": None, "db": None}
+    for key, name in (("sh", "dt"), ("sl", "db")):
+        sw = (raw or {}).get(key) or []
+        if len(sw) >= 2:
+            (p1, a1, d1), (p2, a2, d2) = sw[-2], sw[-1]
+            gap = a1 - a2
+            if a2 <= 20 and 5 <= gap <= 40 and p1 and abs(p2 - p1) / p1 * 100 <= V2_DBL_TOL_PCT:
+                out[name] = {"level": round((p1 + p2) / 2, 2), "p1": p1, "p2": p2, "bars_ago": a2, "gap": gap, "d1": d1, "d2": d2}
+    return out
+
+
 def _v2_signal(s_, r_, ban, mdate, lots):
     """Options Strategy V2 signal for one stock (user, 2026-12-02 'defaults', 2026-12-03 'approve phase 1'; swing-backtest/v2_score_study.py): direction = the HA colour (red -> call sale CS, green -> bull put spread BPS).
     Score = (flip event 30 [age 0 / 1 / 2 = 30 / 20 / 10] + location up to 25 [distance of the price from the IMMEDIATE HA level in ATR: <= 0.5 -> 25, <= 1 -> 18, <= 2 -> 8] + structure up to 25 [double top / bottom = 25,
@@ -931,6 +945,10 @@ def main():
             v_ = None
         if v_:
             s_["v2"] = v_
+        try:
+            s_["pat"] = _double_pat((_ha.get(s_.get("symbol")) or {}).get("v2raw"))   # double top / double bottom for the Options All and Entry filters (user, 2026-12-12)
+        except Exception:  # noqa: BLE001
+            pass
     # Strategy v3 signals (user, 2026-12-05): entry / add / hedge / release from the Heikin-Ashi candle against its 21 EMA. Information only.
     import v3_signals as p3
     for s_ in stocks:
