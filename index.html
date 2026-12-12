@@ -10869,7 +10869,7 @@ const ccSideAgg = (sym, type) => { ccLedgerLoad(); const legs = ccLegsOf(sym, ty
   sold += rprem; return any && sold > 0 ? { pct: (open + rp) / sold * 100, pnl: open + rp, open, rp, rn } : null; };
 const ccSideCol = (h, type) => ({ h, v: r => { const a = ccSideAgg(r.symbol, type); return a ? a.pnl : -9e9; }, ctr: true, w: 110, c: r => { const a = ccSideAgg(r.symbol, type); return a ? ccPlCell(a, 'Whole ' + (type === 'PE' ? 'BPS' : 'CS') + ' (short + hedge legs): ' + ccRsTxt(a.pnl) + (a.rn ? ' = open ' + ccRsTxt(a.open) + ' + ' + a.rn + ' closed leg(s) of the same expiry ' + ccRsTxt(a.rp) : '') + '; % of premium sold') : ccDash; } });
 const ccExitRuleLbl = r => r.type === 'EMA exit' ? (r.opt_type === 'CE' ? 'HA back above 21 EMA' : 'HA back below 21 EMA') : ({ '3× premium': '3× stop', 'Spread 2x loss': '2× loss', 'Spread profit': 'Profit target', 'Profit Exit': '70% profit', 'Through hedge': 'Through hedge', 'Beyond strike': 'Past strike', 'Event close': 'Event', 'Expiry risk': 'Expiry', 'F&O ban': 'F&O ban', 'Hedge signal': 'No hedge' }[r.type] || r.type);
-const ccExitCols = () => [ccBaseCols(ccStockCell)[0], { h: 'Position', v: r => (r.opt_type || '') + (r.expiry || ''), txt: true, w: 100, c: ccStructCell }, ...ccOpenCols(),
+const ccExitCols = () => [ccBaseCols(ccStockCell)[0], ...ccOpenCols(),
   { h: 'Crossed', v: r => r.type === 'EMA exit' ? (r.xcAge == null ? 999 : r.xcAge) : 998, txt: true, w: 120, c: r => { if (r.type !== 'EMA exit') return ccDash; const x = ((window._ccV3 || {})[r.symbol] || {}).xc, h = (window._ccHa || {})[r.symbol] || {};
     if (!x) return '<span style="color:var(--text-muted)" title="No cross in the stored history">no cross</span>';
     const col = x.colour === 'green' ? 'green' : 'red', t = x.age < 0 ? 'today (forming)' : ccAgoTxt(ccAgo(x.age, h.b));
@@ -10878,7 +10878,7 @@ const ccExitCols = () => [ccBaseCols(ccStockCell)[0], { h: 'Position', v: r => (
   { h: 'HA', v: r => { const h = (window._ccHa || {})[r.symbol]; return h ? h.c : ''; }, ctr: true, w: 80, c: r => { const h = (window._ccHa || {})[r.symbol]; return h ? `<b style="color:var(--${h.c === 'green' ? 'green' : 'red'})" title="Latest completed Heikin-Ashi candle${h.d != null ? ', ' + h.d + ' day(s)' : ''}">${h.c === 'green' ? 'GREEN' : 'RED'}</b>` : ccDash; } },
   ccSideCol('BPS P&amp;L', 'PE'), ccSideCol('CS P&amp;L', 'CE'),
   { h: 'Action', v: r => ccExitAct(r), txt: true, w: 380, nw: 300, c: r => `<b title="${dhEsc((r.concern || '') + (r.action ? ' | ' + r.action : ''))}">${ccNum([ccExitAct(r)])}</b>${ccInBan(r.symbol) ? '<br>' + ccBanChip(true) : ''}` },
-  { h: 'Rule', v: r => ccExitRuleLbl(r), txt: true, w: 130, nw: 120, c: r => `<span${r.type === 'EMA exit' ? ' style="font-weight:600"' : ''}>${dhEsc(ccExitRuleLbl(r))}</span>` }];
+  { h: 'Rule', v: r => ccRuleTxt(r), txt: true, w: 190, nw: 170, c: r => `<span${r.type === 'EMA exit' ? ' style="font-weight:600"' : ''}>${dhEsc(ccRuleTxt(r))}</span>` }];
 // Fix tab on the new rules (user, 2026-12-06: build 1-4)
 const ccEmaWrong = (sym, t) => { const v = ((window._ccV3 || {})[sym] || {}).vs, h = (window._ccHa || {})[sym]; return v != null && !!h && ((t === 'CE' && v >= 0 && h.c === 'green') || (t === 'PE' && v < 0 && h.c === 'red')); };   // the Exit-tab EMA rule
 const ccFixEma = r => r.type !== 'Leftover hedge' && r.opt_type && ccEmaWrong(r.symbol, r.opt_type);
@@ -10893,8 +10893,8 @@ const ccFixActs = r => { const call = r.opt_type === 'CE', v = ((window._ccV3 ||
     return [(q ? 'Buy ' + q + ' × ' : 'Buy ') + (hl ? ccStrike(hl.strike) + r.opt_type + ' (same hedge as the rest)' : 'a ' + (call ? 'call' : 'put') + ' two listed strikes ' + (call ? 'above' : 'below') + ' the ' + ccStrike(r.strike) + r.opt_type + ' short'), 'Or close the short'];
   }
   return [ccExitAct(r)]; };
-const ccFixCols = () => [ccBaseCols(ccStockCell)[0], { h: 'Position', v: r => (r.opt_type || '') + (r.expiry || ''), txt: true, w: 100, c: ccStructCell }, ...ccOpenCols(),
-  { h: 'Rule', v: r => r.type, txt: true, w: 150, c: r => `<span style="white-space:nowrap">${dhEsc(r.type)}</span>${ccFixEma(r) ? '<br><span style="font-size:10px;color:var(--red)">also in Exit</span>' : ''}` }, ccEmaArrowCol(),
+const ccFixCols = () => [ccBaseCols(ccStockCell)[0], ...ccOpenCols(),
+  { h: 'Rule', v: r => ccRuleTxt(r), txt: true, w: 190, c: r => `<span style="white-space:nowrap">${dhEsc(ccRuleTxt(r))}</span>${ccFixEma(r) ? '<br><span style="font-size:10px;color:var(--red)">also in Exit</span>' : ''}` }, ccEmaArrowCol(),
   { h: 'HA', v: r => { const h = (window._ccHa || {})[r.symbol]; return h ? h.c : ''; }, ctr: true, w: 80, c: r => { const h = (window._ccHa || {})[r.symbol]; return h ? `<b style="color:var(--${h.c === 'green' ? 'green' : 'red'})">${h.c === 'green' ? 'GREEN' : 'RED'}</b>` : ccDash; } },
   ccSideCol('BPS P&amp;L', 'PE'), ccSideCol('CS P&amp;L', 'CE'),
   { h: 'Gap / value', v: r => { const m = /(\d+) of/.exec(r.concern || ''); if (m) return +m[1]; const l = r.type === 'Leftover hedge' ? ccFixLeg(r) : null; return l && l.ltp != null ? l.ltp * (l.qty || 0) : -1; }, ctr: true, w: 120, c: r => { const m = /(\d+) of (\d+)/.exec(r.concern || ''); if (m) return `<span title="Short quantity without a hedge">${m[1]} qty open</span>`; const l = r.type === 'Leftover hedge' ? ccFixLeg(r) : null; return l && l.ltp != null ? `<span title="Current value of the leftover long: ${l.qty} × ${l.ltp}">${dhFmtRs(Math.round(l.ltp * l.qty))}</span>` : ccDash; } },
@@ -10905,7 +10905,7 @@ const ccHedgeAct = r => { const x = (window._ccV3 || {})[r.symbol] || {}, rel = 
   const h = x.hedge || {}; return ['Buy the ' + (call ? 'call one strike below' : 'put one strike above') + ' the short' + ((call ? h.open_bps : h.open_cs) ? '' : ', open the ' + (call ? 'BPS' : 'CS')), 'Cancel the short\'s GTT', 'Or close the position']; };
 // the v3 hedge is a long call BELOW the short call / a long put ABOVE the short put (a BPS protective put below the short is not it)
 const ccV3HedgeLegs = r => ccLegsOf(r.symbol, r.opt_type, r.expiry).filter(l => l.side === 'LONG' && (r.opt_type === 'CE' ? l.strike < r.strike : l.strike > r.strike));
-const ccHedgeCols = () => [ccBaseCols(ccStockCell)[0], { h: 'Position', v: r => (r.opt_type || '') + (r.expiry || ''), txt: true, w: 100, c: ccStructCell }, ...ccOpenCols(),
+const ccHedgeCols = () => [ccBaseCols(ccStockCell)[0], ...ccOpenCols(),
   ccPnlAlertCol(), ccEmaArrowCol(),
   { h: 'When', v: r => { const x = (window._ccV3 || {})[r.symbol] || {}, e = r.type === 'Release signal' ? x.release : x.hedge; return e ? (e.prov ? -1 : e.age) : 99; }, txt: true, w: 140, c: r => { const x = (window._ccV3 || {})[r.symbol] || {}, e = r.type === 'Release signal' ? x.release : x.hedge, h = (window._ccHa || {})[r.symbol] || {}; return e ? (e.prov ? 'today (provisional)' : ccAgoTxt(ccAgo(e.age, h.b))) : ccDash; } },
   { h: 'Action', v: r => ccHedgeAct(r)[0], txt: true, nw: 250, c: r => `<b>${ccNum(ccHedgeAct(r))}</b>` }];
@@ -11268,7 +11268,20 @@ function ccBuildOF(d) {
     return [x.symbol, { ps: pe.length > 0, cs: ce.length > 0, psPnl: sum(pe), csPnl: sum(ce), hedged: (x.legs || []).some(l => l.side === 'LONG' && ty(l) === 'PE') }];
   }));
 }
-const ccOpenCols = () => [{ h: 'BPS', v: r => ccOF(r).ps ? 1 : 0, ctr: true, w: 64, c: ccBpsCell }, { h: 'CS', v: r => ccOF(r).cs ? 1 : 0, ctr: true, w: 64, c: ccCsCell }];   // stock-level open structures on Exit / Fix / Hedge (user, 2026-12-11: 'ALKEM says no hedge but you do not have a CS column')
+// Position merged into the BPS / CS columns (user, 2026-12-12: 'why a separate Position column'): the structure an alert row is about is marked (amber underline, bold) and its hover gives strike, expiry, days left and hedge.
+const ccOpMark = (r, type, yes) => { if (!yes) return ''; const base = ccOpCell(r.symbol, type, 'Yes'); if (r.strike == null || r.opt_type !== type) return base;
+  const lg = ccLegsOf(r.symbol, r.opt_type, r.expiry).filter(l => l.side === 'LONG'), n = ccDte(r.expiry);
+  return `<span style="border-bottom:2px solid var(--amber);padding-bottom:1px;font-weight:700;white-space:nowrap" title="${dhEsc('This alert is on the ' + ccStrike(r.strike) + r.opt_type + (r.expiry ? ', expiry ' + dhFmtDate(r.expiry) : '') + (n != null ? ' (' + n + 'd left)' : '') + (lg.length ? ', hedge ' + lg.map(l => ccStrike(l.strike)).join(' + ') : ', no hedge'))}">${base}</span>`; };
+const ccOpenCols = () => [{ h: 'BPS', v: r => ccOF(r).ps ? 1 : 0, ctr: true, w: 64, c: r => ccOpMark(r, 'PE', ccOF(r).ps) }, { h: 'CS', v: r => ccOF(r).cs ? 1 : 0, ctr: true, w: 64, c: r => ccOpMark(r, 'CE', ccOF(r).cs) }];
+// Rule column with the specific trigger (user, 2026-12-12): event name and date, strike distance, premium multiple, days to expiry, hedge state
+const ccRuleTxt = r => { const ev = ccNextEv(r.symbol), t = ccShortAlert(r)[0];
+  switch (r.type) {
+    case 'EMA exit': return ccExitRuleLbl(r);
+    case 'Event close': return ev ? 'Event: ' + ev : (t || 'Event');
+    case 'Hedge signal': return 'No hedge: clean HA ' + (r.opt_type === 'CE' ? 'green above' : 'red below') + ' 21 EMA';
+    case 'Spread profit': { const x = /captured (\d+)%/.exec(r.concern || ''); return x ? 'Spread ' + x[1] + '% of max profit' : 'Spread profit'; }
+    case 'Near strike': case 'Beyond strike': case '3× premium': case 'Near 3× stop': case 'Spread 2x loss': case 'Expiry risk': case 'Partly hedged': case 'No hedge': case 'Over-hedged': return t || ccExitRuleLbl(r);
+    default: return ccExitRuleLbl(r) === r.type && t ? t : ccExitRuleLbl(r); } };
 const ccBpsCell = r => { const o = ccOF(r); return o.ps ? ccOpCell(r.symbol, 'PE', 'Yes') : ''; };
 const ccCsCell = r => ccOF(r).cs ? ccOpCell(r.symbol, 'CE', 'Yes') : '';
 // Option payoff hover (user, 2026-12-07): hover BPS / CS / Both in any Options table to see the payoff of that structure.
