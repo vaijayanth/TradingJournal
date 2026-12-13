@@ -833,7 +833,7 @@ tbody tr:hover { filter: brightness(0.97); }
 .cc-op { cursor:help; border-bottom:1px dashed var(--amber); }
 .cc-op.hot { background:rgba(232,169,59,.18); border:1px solid var(--amber); color:var(--amber); border-radius:99px; padding:0 7px; }
 .cc-oppop { position:fixed; z-index:9999; display:none; gap:12px; pointer-events:none; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 10px 34px rgba(0,0,0,.5); padding:12px 14px; max-width:calc(100vw - 16px); }
-.cc-oppop .pn { width:min(760px, calc((100vw - 80px) / var(--n,1))); } .cc-oppop svg { width:100%; height:auto; display:block; }
+.cc-oppop .pn { width:min(680px, calc((100vw * 0.7) / var(--n,1))); } .cc-oppop svg { width:100%; height:auto; display:block; }
 .cc-oppop .ph { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; font-size:12px; }
 .cc-oppop .ph b { font-size:14px; }
 .cc-oppop .m { color:var(--text-muted); } .cc-oppop .g { color:var(--green); } .cc-oppop .r { color:var(--red); }
@@ -850,7 +850,9 @@ tbody tr:hover { filter: brightness(0.97); }
 .cc-oppop .lgd i { display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:4px; }
 .cc-oppop .lgt { width:100%; font-size:12px; border-collapse:collapse; margin-top:6px; } .cc-oppop .lgt th { text-align:left; color:var(--text-muted); font-weight:500; border-bottom:1px solid var(--border); padding:2px 6px; } .cc-oppop .lgt td { padding:2px 6px; }
 .cc-oppop .nt { font-size:11px; color:var(--text-muted); margin-top:6px; }
-@media (max-width:640px) { .cc-oppop { display:none !important; } }
+@media (max-width:640px) { .cc-oppop, .cc-hapop { display:none !important; } }
+@media (hover:none) { .cc-oppop, .cc-hapop { display:none !important; } }   /* touch screens have no hover; a tap must never leave a chart covering the table (user, 2026-12-13) */
+.cc-hapop { max-height:72vh; overflow:hidden; }
 .cc-hapop svg { display:block; }
 .cc-hapop { max-width:calc(100vw - 16px); box-sizing:border-box; }
 .cc-hapop svg { max-width:100%; height:auto; }
@@ -11135,7 +11137,7 @@ function ccChartLoad(id) {
   return window._ccChartData[id];
 }
 function ccChartSvg(sym, b) {
-  const W = Math.max(760, Math.min(1900, window.innerWidth - 40)), H = Math.max(460, Math.min(900, window.innerHeight - 90, Math.round(W * 0.56))), ml = 8, mr = 110, mt = 8, mb = 22, n = b.t.length, h = (window._ccHa || {})[sym] || {};
+  const W = Math.max(420, Math.min(1100, Math.round(window.innerWidth * 0.6))), H = Math.max(300, Math.min(640, Math.round(window.innerHeight * 0.62), Math.round(W * 0.56))),   /* smaller popover (user, 2026-12-13: too large on a small screen) */ ml = 8, mr = 110, mt = 8, mb = 22, n = b.t.length, h = (window._ccHa || {})[sym] || {};
   const ema = []; b.c.forEach((c, i) => ema.push(i ? c * (2 / 22) + ema[i - 1] * (20 / 22) : c));   // 21-day EMA of the Heikin-Ashi close (user, 2026-12-03)
   const lastC = b.c[n - 1], stk = ((window._ccStrikes || {})[sym] || []).filter(q => q.k != null), near10 = q => Math.abs(q.k / lastC - 1) <= 0.15;
   const lv = [h.res, h.sup].filter(v => v != null), vals = b.h.concat(b.l, lv, ema.slice(1), stk.filter(near10).map(q => q.k)), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.04;
@@ -11196,7 +11198,7 @@ function swcLoad(id) {
   return window._swcData[id];
 }
 function swcSvg(sym, b, pos) {
-  const W = Math.max(420, Math.min(1500, window.innerWidth - 56)), H = Math.max(360, Math.min(760, window.innerHeight - 110, Math.round(W * 0.5))), ml = 8, mr = 96, mt = 8, mb = 22, n = b.t.length;
+  const W = Math.max(420, Math.min(1100, Math.round(window.innerWidth * 0.6))), H = Math.max(300, Math.min(640, Math.round(window.innerHeight * 0.62), Math.round(W * 0.5))), ml = 8, mr = 96, mt = 8, mb = 22, n = b.t.length;
   const f = z => z >= 1000 ? Math.round(z).toLocaleString('en-IN') : z >= 100 ? z.toFixed(1) : z.toFixed(2), G = 'var(--green)', R = 'var(--red)', M = 'var(--text-muted)';
   const cost = pos && pos.avgCost > 0 ? pos.avgCost : null, ent = pos && pos.entryDate ? +String(pos.entryDate).replace(/-/g, '').slice(2) : null;
   const vals = b.h.concat(b.l, b.st, b.hh.slice(1), cost != null ? [cost] : []), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.04;
