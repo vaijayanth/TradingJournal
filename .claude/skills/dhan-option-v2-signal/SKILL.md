@@ -1,6 +1,6 @@
 ---
 name: dhan-option-v2-signal
-description: Read-only ND options v3 signal list - clean Heikin-Ashi candle entries and adds (50 EMA cross or colour flip), Hedge signals and Release signals. Signals only, no strike, size or score. Places nothing. Use when the user says "dhan option v2 signal", "/dhan-option-v2-signal", "option v3 signal", or wants the option entry / hedge signals.
+description: Read-only ND options v3 signal list - clean daily-candle entries and adds (a close across the 50 EMA; colour flips are no longer a trigger), Hedge signals and Release signals. Signals only, no strike, size or score. Places nothing. Use when the user says "dhan option v2 signal", "/dhan-option-v2-signal", "option v3 signal", or wants the option entry / hedge signals.
 ---
 
 # dhan-option-v2-signal - ND options v3 signals (read-only)

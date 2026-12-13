@@ -116,6 +116,17 @@ def _st_distances(symbols, data_dir, ttl_minutes=30, flips=None):
     return rows
 
 
+def _lvl21(hi, lo, dates):
+    """Plain-candle support / resistance (user, 2026-12-13): resistance = the highest high and support = the lowest low of the 21 sessions BEFORE the latest bar, so a close beyond it is a real breakout / breakdown.
+    Returns (res, res_date, sup, sup_date). Replaces the Heikin-Ashi flip pivots. Information only."""
+    n = len(hi)
+    a, b = max(0, n - 22), n - 1
+    if b - a < 5:
+        return None, None, None, None
+    ri = max(range(a, b), key=lambda i: hi[i]); si = min(range(a, b), key=lambda i: lo[i])
+    return round(hi[ri], 2), str(dates[ri])[:10], round(lo[si], 2), str(dates[si])[:10]
+
+
 def _flip_pivots(hi, lo, hc, ho, col, dates):
     """Immediate Heikin-Ashi pivots (user, 2026-11-30): ONE resistance and ONE support. At every HA colour flip the run that just ended leaves a swing level: the highest HA high of a green run
     (resistance) or the lowest HA low of a red run (support). Resistance = the top of the LATEST completed green run, raised to any older flip top within 1% above it and no more than 20 sessions
@@ -399,7 +410,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 13 and "rsi" in rows[s] for s in symbols):
+        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 14 and "rsi" in rows[s] for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -421,17 +432,14 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
             n = len(cl)
             if n < 30:
                 continue
-            hc = [(op[i] + hi[i] + lo[i] + cl[i]) / 4 for i in range(n)]
-            ho = [(op[0] + cl[0]) / 2]
-            for i in range(1, n):
-                ho.append((ho[i - 1] + hc[i - 1]) / 2)
+            hc, ho = list(cl), list(op)                        # plain candles (user, 2026-12-13: Heikin-Ashi retired); the machinery below reads hc / ho as close / open
             col = ["green" if hc[i] > ho[i] else "red" for i in range(n)]
             days = 1
             while days < n and col[n - 1 - days] == col[-1]:
                 days += 1
             chart[s] = _ha_chart(op, hi, lo, cl, hc, ho, x.index)
-            out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "rsi": _rsi14(cl), "bar": str(x.index[-1].date()), "pv": 13, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), "v3raw": __import__("v3_signals").v3raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
+            out[s] = {"colour": col[-1], "days": days, "next_open": round(cl[-1], 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
+                      "price": round(cl[-1], 2), "rsi": _rsi14(cl), "bar": str(x.index[-1].date()), "pv": 14, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), "v3raw": __import__("v3_signals").v3raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _lvl21(hi, lo, x.index))), **_retest(_lvl21(hi, lo, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:
@@ -462,8 +470,8 @@ def _ha_provisional(ha, data_dir):
             b = (f.get("bars") or {}).get(s)
             r = dict(r)
             if b and r.get("bar") and r["bar"] < today:
-                hc = (b["open"] + b["high"] + b["low"] + b["last"]) / 4
-                r["prov_colour"], r["prov_close"] = ("green" if hc > r["next_open"] else "red"), round(hc, 2)
+                hc = b["last"]                                  # plain candle: colour = last vs today's open (user, 2026-12-13)
+                r["prov_colour"], r["prov_close"], r["live_open"] = ("green" if hc > b["open"] else "red"), round(hc, 2), b["open"]
                 r["live_last"], r["live_high"], r["live_low"] = b["last"], b["high"], b["low"]
             out[s] = r
         return out
@@ -1228,21 +1236,6 @@ def main():
         if r_:
             s_["ha_res_state"], s_["ha_sup_state"] = r_.get("res_state"), r_.get("sup_state")
     alerts.extend(_ha_alerts(stocks, _ha))
-    # Hedge window (user, 2026-11-30, rule 2; swing-backtest/rule2_hedge_study.py): Supertrend green and HA flipped RED (mirror: red and HA flipped GREEN) within the last 3 sessions while the price is within
-    # HEDGE_WINDOW_PCT of the Supertrend line. Information only: the call sale / put spread stays the user's discretion; the exit is HA turning back to the trend colour.
-    for s_ in stocks:
-        r_, d_, c_ = _ha.get(s_.get("symbol")), s_.get("st_dist_pct"), s_.get("st_colour")
-        if not r_ or d_ is None or d_ > HEDGE_WINDOW_PCT or (r_.get("days") or 99) > 4:
-            continue
-        if c_ == "green" and r_["colour"] == "red":
-            s_["hedge_window"] = {"side": "call", "dist": round(d_, 1), "level": r_.get("res"), "days": r_["days"]}
-        elif c_ == "red" and r_["colour"] == "green":
-            s_["hedge_window"] = {"side": "put", "dist": round(d_, 1), "level": r_.get("sup"), "days": r_["days"]}
-    # HA setups (user, 2026-12-01): clean flip at support / resistance, shown in the Heikin-Ashi tab. Information only.
-    for s_ in stocks:
-        r_ = _ha.get(s_.get("symbol"))
-        if r_ and r_.get("sig"):
-            s_["ha_setup"] = r_["sig"]
     # Options Strategy V2 signals (phase 1, read-only): the ranked entry list of the Options page and the -v2-signal skills. Information only.
     _bans = _ban_symbols(DATA)[0]
     for s_ in stocks:

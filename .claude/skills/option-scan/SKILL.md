@@ -1,6 +1,6 @@
 ---
 name: option-scan
-description: Read-only intraday Heikin-Ashi (HK) scan of every Nifty F&O stock plus Nifty and Bank Nifty - v3 entry / add signals (clean candle on a 50 EMA cross or flip), Hedge and Release signals - with a delta price cache so it can run many times a day, the F&O ban list called out, and one action table each for the user's AZ (Zerodha), ND (Dhan) and DI (ICICI) option positions. Places nothing. Use when the user says "option scan", "/option-scan", "scan the market", "any HK signals", "F&O ban check", or wants to know what to do with open option positions during the session.
+description: Read-only intraday daily candle scan of every Nifty F&O stock plus Nifty and Bank Nifty - v3 entry / add signals (clean candle on a 50 EMA cross or flip), Hedge and Release signals - with a delta price cache so it can run many times a day, the F&O ban list called out, and one action table each for the user's AZ (Zerodha), ND (Dhan) and DI (ICICI) option positions. Places nothing. Use when the user says "option scan", "/option-scan", "scan the market", "any HK signals", "F&O ban check", or wants to know what to do with open option positions during the session.
 ---
 
 # option-scan - HK signals, F&O ban and position actions (read-only)

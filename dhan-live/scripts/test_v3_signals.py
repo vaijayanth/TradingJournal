@@ -42,7 +42,7 @@ unclean = [bar("red", "below", "down", True, clean=False), bar("green", "below")
 check("an unclean candle gives no entry", not v.signals(stock(), row(unclean), set())["entries"])
 flip = [bar("red", "below", None, True), bar("red", "below"), bar("red", "below")]
 e = v.signals(stock(), row(flip), set())["entries"]
-check("clean flip to red below the EMA = entry (how: flipped)", e and e[0]["how"] == "flipped")
+check("a colour flip with no cross is NO entry (flip retired 2026-12-13)", not e)
 up = [bar("green", "above", "up", True), bar("red", "above"), bar("red", "below")]
 e = v.signals(stock(), row(up), set())["entries"]
 check("clean green cross up = BPS entry", len(e) == 1 and e[0]["side"] == "BPS")

@@ -1,4 +1,4 @@
-"""Intraday HK (Heikin-Ashi) scan for ALL F&O stocks + Nifty / Bank Nifty, the F&O ban list, and one action table per broker (ND, AZ, DI).
+"""Intraday plain-candle scan (Heikin-Ashi retired 2026-12-13; plain daily candles, 50 EMA of the close, 21-day high / low levels) for ALL F&O stocks + Nifty / Bank Nifty, the F&O ban list, and one action table per broker (ND, AZ, DI).
 
 Usage (the /option-scan skill runs this; safe to run many times a day):
   python option-scan/scan.py [--live-file <Zerodha market ohlc json>] [--az-positions <raw Zerodha get_positions json>] [--no-net] [--json out.json]
@@ -6,8 +6,7 @@ Usage (the /option-scan skill runs this; safe to run many times a day):
 Standalone and READ-ONLY (user, 2026-12-04): it writes only inside option-scan/cache/ (git-ignored). It reads the universe and each broker's own engine file
 (<broker>-live/covered_call_signals.json) but never writes to, imports from or changes any broker folder, so ND, AZ and DI signals cannot influence each other.
 
-Signals (v3, 2026-12-05): clean-candle entry / add rows, Hedge and Release signals; the older flip / cross text below is history. HK flip (HA colour change, last 3 bars, clean = no wick on the far side and body >= 20%, size by the HA close vs its 50 EMA),
-HK x 50 EMA (HA close crosses its 50-day EMA, last 3 bars), HK level breach (price through the immediate HA flip resistance / support, or a rejected / held retest).
+Signals (v3): clean-candle entry / add rows (a clean candle closing across the 50 EMA; colour flips are no longer a trigger), Hedge and Release signals. Levels = 21-day high / low.
 A bar still forming is PROVISIONAL (marked); only completed bars are confirmed.
 
 Delta pulls: completed daily bars are cached (cache/daily.json) and only the sessions missing since the last run are downloaded (nothing on most runs); the live bar comes from ONE call
@@ -36,13 +35,10 @@ def now_ist():
     return datetime.now(IST)
 
 
-# ---------------------------------------------------------------- Heikin-Ashi maths
+# ---------------------------------------------------------------- plain-candle maths (was Heikin-Ashi until 2026-12-13)
 def ha_series(o, h, l, c):
     n = len(c)
-    hc = [(o[i] + h[i] + l[i] + c[i]) / 4 for i in range(n)]
-    ho = [(o[0] + c[0]) / 2]
-    for i in range(1, n):
-        ho.append((ho[i - 1] + hc[i - 1]) / 2)
+    hc, ho = list(c), list(o)              # plain candles (user, 2026-12-13: Heikin-Ashi retired); keys keep their names
     hh = [max(h[i], ho[i], hc[i]) for i in range(n)]
     hl = [min(l[i], ho[i], hc[i]) for i in range(n)]
     col = ["green" if hc[i] > ho[i] else "red" for i in range(n)]
@@ -53,31 +49,13 @@ def ha_series(o, h, l, c):
 
 
 def flip_pivots(hi, lo, hc, ho, col, dates):
-    """Immediate HA flip levels (own copy of the engines' _flip_pivots): resistance = top of the latest completed green run (raised to older tops within 0.5% above, <= 20 sessions old),
-    support = floor of the latest completed red run (lowered the same way); only flips in the last 60 sessions count. -> (res, res_date, sup, sup_date)."""
-    n = len(col)
-    hh = [max(hi[i], ho[i], hc[i]) for i in range(n)]
-    ll = [min(lo[i], ho[i], hc[i]) for i in range(n)]
-    res, sup, i = [], [], 0
-    while i < n:
-        j = i
-        while j + 1 < n and col[j + 1] == col[i]:
-            j += 1
-        if j + 1 < n and n - 1 - j <= 60:
-            d, age = str(dates[j + 1])[:10], n - 1 - j
-            if col[i] == "green":
-                res.append((max(hh[i:j + 2]), d, age))
-            else:
-                sup.append((min(ll[i:j + 2]), d, age))
-        i = j + 1
-    r = s = (None, None)
-    if res:
-        lv, d, _ = res[-1]
-        r = (round(max([lv] + [a for a, _, ag in res[:-1] if ag <= 20 and lv <= a <= lv * 1.005]), 2), d)
-    if sup:
-        lv, d, _ = sup[-1]
-        s = (round(min([lv] + [a for a, _, ag in sup[:-1] if ag <= 20 and lv * 0.995 <= a <= lv]), 2), d)
-    return r[0], r[1], s[0], s[1]
+    """Plain-candle levels (user, 2026-12-13; own copy of the engines' _lvl21): resistance = highest high, support = lowest low of the 21 sessions before the latest bar. -> (res, res_date, sup, sup_date)."""
+    n = len(hi)
+    a, b = max(0, n - 22), n - 1
+    if b - a < 5:
+        return None, None, None, None
+    ri = max(range(a, b), key=lambda i: hi[i]); si = min(range(a, b), key=lambda i: lo[i])
+    return round(hi[ri], 2), str(dates[ri])[:10], round(lo[si], 2), str(dates[si])[:10]
 
 
 def analyse(bars, live=None):
@@ -102,21 +80,7 @@ def analyse(bars, live=None):
     m = len(d2)
     hc, ho, hh, hl, col, ema = s["hc"], s["ho"], s["hh"], s["hl"], s["col"], s["ema"]
     out.update({"ha_col": col[-1], "ha_close": round(hc[-1], 2), "ema21": round(ema[-1], 2), "ha_vs_ema": "above" if hc[-1] > ema[-1] else "below", "date": d2[-1]})
-    # ---- HK flip: age 0 = the newest bar (the forming one when live), up to 2 bars back; must still be the current colour
-    fl = None
-    for k in range(3):
-        i = m - 1 - k
-        if i >= 1 and col[i] != col[i - 1]:
-            rng = hh[i] - hl[i]
-            if rng > 0 and col[i] == col[-1]:
-                wick = ((hh[i] - ho[i]) if col[i] == "red" else (ho[i] - hl[i])) / rng
-                body = abs(hc[i] - ho[i]) / rng
-                pos = "above" if hc[i] > ema[i] else "below"
-                half = (col[i] == "red" and pos == "above") or (col[i] == "green" and pos == "below")
-                fl = {"age": k, "provisional": bool(live) and k == 0, "colour": col[i], "side": "CS" if col[i] == "red" else "BPS", "clean": bool(wick <= WICK_MAX and body >= BODY_MIN),
-                      "wick_pct": round(wick * 100, 1), "body_pct": round(body * 100), "pos": pos, "size": "half" if half else "full", "date": d2[i]}
-            break
-    out["flip"] = fl
+    out["flip"] = None                                     # colour flips retired as a signal (user, 2026-12-13); the key stays so older readers do not break
     # ---- HK x 50 EMA cross
     ex = None
     for k in range(3):
@@ -146,10 +110,10 @@ def analyse(bars, live=None):
     for bi, b in enumerate(cb):
         # validity (user, 2026-12-07): an older setup is dead once ANY later bar (the forming bar included) has its HA close back on the wrong side of the 50 EMA
         later = cb[:bi]
-        if b["clean"] and b["col"] == "red" and not b["above"] and (b["cross_dn"] or b["flip"]):
-            ents.append({"side": "CS", "age": b["age"], "prov": b["prov"], "how": "crossed below the 50 EMA" if b["cross_dn"] else "flipped to red", "date": b["date"], "valid": not any(x["above"] for x in later)})
-        if b["clean"] and b["col"] == "green" and b["above"] and (b["cross_up"] or b["flip"]):
-            ents.append({"side": "BPS", "age": b["age"], "prov": b["prov"], "how": "crossed above the 50 EMA" if b["cross_up"] else "flipped to green", "date": b["date"], "valid": not any(not x["above"] for x in later)})
+        if b["clean"] and b["col"] == "red" and not b["above"] and b["cross_dn"]:
+            ents.append({"side": "CS", "age": b["age"], "prov": b["prov"], "how": "crossed below the 50 EMA", "date": b["date"], "valid": not any(x["above"] for x in later)})
+        if b["clean"] and b["col"] == "green" and b["above"] and b["cross_up"]:
+            ents.append({"side": "BPS", "age": b["age"], "prov": b["prov"], "how": "crossed above the 50 EMA", "date": b["date"], "valid": not any(not x["above"] for x in later)})
     out["v3"] = {"entries": ents, "bars": cb}
     # ---- level breach / retest against the immediate HA levels (completed-bar levels, live price)
     lv = []

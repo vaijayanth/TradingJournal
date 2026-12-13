@@ -28,13 +28,9 @@ HEAVY = ["RELIANCE", "HDFCBANK", "ICICIBANK", "INFY", "TCS", "BHARTIARTL", "ITC"
 
 
 def ha_block(rows):
-    """Heikin-Ashi of the Nifty, its 50-day EMA of the HA close, the side, the last cross and the colour run. rows = [(date, o, h, l, c)]."""
-    ho, hc = [], []
-    for i, (_, o, h, l, c) in enumerate(rows):
-        close = (o + h + l + c) / 4
-        hc.append(close)
-        ho.append((o + c) / 2 if i == 0 else (ho[-1] + hc[-2]) / 2)
-    col = ["green" if hc[i] >= ho[i] else "red" for i in range(len(hc))]
+    """Plain daily candle of the Nifty (was Heikin-Ashi until 2026-12-13), its 50-day EMA of the HA close, the side, the last cross and the colour run. rows = [(date, o, h, l, c)]."""
+    ho = [r[1] for r in rows]; hc = [r[4] for r in rows]   # plain candles (user, 2026-12-13: Heikin-Ashi retired); keys keep their names
+    col = ["green" if hc[i] > ho[i] else "red" for i in range(len(hc))]
     ema = [hc[0]]
     for i in range(1, len(hc)):
         ema.append(hc[i] * ALPHA + ema[-1] * (1 - ALPHA))
