@@ -11352,7 +11352,7 @@ const ccOpCell = (sym, type, label) => { const ts = type === 'both' ? ['PE', 'CE
 function ccOpSvg(m) {
   const W = 760, H = 400, ml = 56, mr = 12, ha = (window._ccHa || {})[m.sym] || {}, call = m.type === 'CE', G = 'var(--green)', R = 'var(--red)', MU = 'var(--text-muted)', V = '#a78bfa', A = 'var(--amber)';
   // strike labels (user, 2026-12-09: 'BOUGHT 1000PE / SOLD 1000PE overlap and are not legible'): short 'Sold 1000' / 'Bought 980' pills in a band above the plot, packed into as many rows as needed so no two pills overlap
-  const lblX = x => ml + (x - m.lo) / (m.hi - m.lo) * (W - ml - mr), rowEnd = [], lab = m.L.slice().sort((p, q) => p.k - q.k).map(l => { const x = lblX(l.k); if (!(x > ml && x < W - mr)) return null; const sold = l.side === 'SHORT', tx = (sold ? 'Sold ' : 'Bought ') + l.k, w = Math.round(tx.length * 7.4 + 14), lx = Math.max(ml, Math.min(W - mr - w, x - w / 2)); let r = 0; while (rowEnd[r] != null && lx < rowEnd[r] + 4) r++; rowEnd[r] = lx + w; return { l, x, sold, tx, w, lx, r }; }).filter(Boolean);
+  const lblX = x => ml + (x - m.lo) / (m.hi - m.lo) * (W - ml - mr), rowEnd = [], lab = m.L.slice().sort((p, q) => p.k - q.k).map(l => { const x = lblX(l.k); if (!(x > ml && x < W - mr)) return null; const sold = l.side === 'SHORT', pc = (l.k / m.S - 1) * 100, tx = (sold ? 'Sold ' : 'Bought ') + l.k + ' (' + (pc >= 0 ? '+' : '') + pc.toFixed(1) + '%)', w = Math.round(tx.length * 7.4 + 14), lx = Math.max(ml, Math.min(W - mr - w, x - w / 2)); let r = 0; while (rowEnd[r] != null && lx < rowEnd[r] + 4) r++; rowEnd[r] = lx + w; return { l, x, sold, tx, w, lx, r }; }).filter(Boolean);
   const mt = 20 + (rowEnd.length ? rowEnd.length * 20 + 4 : 0), mb = 30;
   const all = m.ys.concat(m.cur || []), mx = Math.max(...all), mn = Math.min(...all), pad = (mx - mn) * 0.12 || 1, y0 = mn - pad, y1 = mx + pad;
   const X = x => ml + (x - m.lo) / (m.hi - m.lo) * (W - ml - mr), Y = v => mt + (1 - (v - y0) / (y1 - y0)) * (H - mt - mb), z = Y(0), f = v => Math.round(v).toLocaleString('en-IN');
@@ -11372,6 +11372,11 @@ function ccOpSvg(m) {
   // strikes: a full-height vertical line per leg (sold = solid red, bought = dashed green) from its label pill down to the axis, plus a dot on the expiry curve
   lab.forEach(o => { const col = o.sold ? R : G, ly = 4 + o.r * 20, yv = Y(m.ys[m.xs.reduce((bi, v, j) => Math.abs(v - o.l.k) < Math.abs(m.xs[bi] - o.l.k) ? j : bi, 0)]);
     g += `<line x1="${o.x}" x2="${o.x}" y1="${ly + 17}" y2="${H - mb}" stroke="${col}" stroke-width="${o.sold ? 2.4 : 1.6}" ${o.sold ? '' : 'stroke-dasharray="5 3"'}/><circle cx="${o.x}" cy="${yv}" r="4.5" fill="${col}" stroke="var(--bg-card,#111)" stroke-width="1.5"/><rect x="${o.lx}" y="${ly}" width="${o.w}" height="17" rx="4" fill="${col}"/><text x="${o.lx + o.w / 2}" y="${ly + 12.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">${o.tx}</text>`; });
+  // distance spot -> nearest sold strike (user, 2026-12-13: 'you dont highlight how much % far is sold leg from spot'): a double arrow along the zero line with the % above it
+  const soldK = m.L.filter(l => l.side === 'SHORT').map(l => l.k);
+  if (soldK.length && m.S) { const k0 = soldK.reduce((a, b) => Math.abs(b - m.S) < Math.abs(a - m.S) ? b : a), xa = X(m.S), xb = X(k0), d = (k0 / m.S - 1) * 100;
+    if (Math.abs(xb - xa) > 24 && xb > ml && xb < W - mr) { const dir = xb > xa ? 1 : -1, yy = z - 14;
+      g += `<line x1="${xa + dir * 3}" x2="${xb - dir * 3}" y1="${yy}" y2="${yy}" stroke="${A}" stroke-width="2"/><path d="M${xb - dir * 3} ${yy}l${-dir * 7} -4v8z" fill="${A}"/><path d="M${xa + dir * 3} ${yy}l${dir * 7} -4v8z" fill="${A}"/><text x="${(xa + xb) / 2}" y="${yy - 5}" font-size="13" font-weight="700" text-anchor="middle" fill="${A}" stroke="var(--surface,#fff)" stroke-width="3" paint-order="stroke">${Math.abs(d).toFixed(1)}% ${d >= 0 ? 'above' : 'below'} spot</text>`; } }
   [mx, 0, mn].forEach(v => { g += `<text x="${ml - 4}" y="${Y(v) + 3}" font-size="11" fill="${MU}" text-anchor="end">${f(v)}</text>`; });
   return { svg: `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`, relTxt, relOk };
 }
