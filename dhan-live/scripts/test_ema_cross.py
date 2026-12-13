@@ -1,4 +1,4 @@
-"""Self-test of the Heikin-Ashi x 21 EMA cross in dhan-live/scripts/compute_covered_call.py (_v2_raw 'ema_x'), added 2026-12-03 (user: 'entry signals of Heikin-Ashi candle crossing 21 EMA').
+"""Self-test of the Heikin-Ashi x 50 EMA cross in dhan-live/scripts/compute_covered_call.py (_v2_raw 'ema_x'), added 2026-12-03 (user: 'entry signals of Heikin-Ashi candle crossing 50 EMA').
 Up-cross (HA close from <= EMA21 to > EMA21 within the last 3 completed bars) -> BPS; down-cross -> CS; older than 2 bars or no cross -> None. Run: python dhan-live/scripts/test_ema_cross.py"""
 import importlib.util
 import sys

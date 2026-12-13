@@ -1,5 +1,5 @@
 """DI Options v3 signal list (read-only; places nothing). Spec: OPTIONS_STRATEGY_V2.md 'User option strategy v3'.
-Reads covered_call_signals.json (stocks[].v3, written by compute_covered_call.py): entry / add rows (clean Heikin-Ashi candle on a 21 EMA cross or a colour flip),
+Reads covered_call_signals.json (stocks[].v3, written by compute_covered_call.py): entry / add rows (clean Heikin-Ashi candle on a 50 EMA cross or a colour flip),
 Hedge signals (short without its hedge) and Release signals (hedge held, original direction is back). Signals only: no strike, delta, size or score.
 Usage: python icici-live/scripts/option_v2_signal.py [--side CS|BPS] [--all] [--json]"""
 import argparse, json

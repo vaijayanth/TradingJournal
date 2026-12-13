@@ -384,7 +384,7 @@ def options(sig, cc):
 def _options_rules():
     """The option rules in force today, from cc_config.json (user, 2026-12-05): so the narrator never judges options from a remembered rule."""
     c = (load(ROOT / "data" / "cc_config.json", {}) or {}).get("rules") or {}
-    return {"decision_layer": "v3: clean Heikin-Ashi candle against the 21-day EMA decides call sales (CS), bull put spreads (BPS), hedge and release signals; the Supertrend colour is NOT a reason to open or close an option structure",
+    return {"decision_layer": "v3: clean Heikin-Ashi candle against the 50-day EMA decides call sales (CS), bull put spreads (BPS), hedge and release signals; the Supertrend colour is NOT a reason to open or close an option structure",
             "profit_target_decay_pct": c.get("profit_exit_decay_pct"), "stop_premium_multiple": c.get("stop_premium_multiple"), "event_close_days": c.get("event_close_days"),
             "expiry_risk_days": c.get("expiry_risk_days"),
             "stops": "naked shorts (plain call or unhedged put) keep the stop at the multiple above and the profit target; spreads take no stop or GTT",

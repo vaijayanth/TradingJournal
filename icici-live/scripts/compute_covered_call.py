@@ -230,22 +230,22 @@ def _v2_raw(hi, lo, cl, hc, ho, col, dates):
     f = 3
     sh = [(round(hi[i], 2), n - 1 - i, str(dates[i])[:10]) for i in range(max(f, n - 130), n - f) if hi[i] == max(hi[i - f:i + f + 1])][-3:]
     sl = [(round(lo[i], 2), n - 1 - i, str(dates[i])[:10]) for i in range(max(f, n - 130), n - f) if lo[i] == min(lo[i - f:i + f + 1])][-3:]
-    # Heikin-Ashi close crossing its 21-day EMA (user, 2026-12-03: 'entry signals of Heikin-Ashi candle crossing 21 EMA'): up-cross -> bull put spread (BPS), down-cross -> call sale (CS), within the last 3 completed bars
+    # Heikin-Ashi close crossing its 50-day EMA (user, 2026-12-03: 'entry signals of Heikin-Ashi candle crossing 50 EMA'): up-cross -> bull put spread (BPS), down-cross -> call sale (CS), within the last 3 completed bars
     ema, ex = [hc[0]], None
     for i in range(1, n):
-        ema.append(hc[i] * (2 / 22) + ema[-1] * (1 - 2 / 22))
+        ema.append(hc[i] * (2 / 52) + ema[-1] * (1 - 2 / 52))
     for k in range(3):
         i = n - 1 - k
-        if i >= 1 and n >= 40:
+        if i >= 1 and n >= 60:
             if hc[i - 1] <= ema[i - 1] and hc[i] > ema[i]:
                 ex = {"side": "BPS", "age": k, "ema": round(ema[-1], 2), "dist_pct": round((cl[-1] / ema[-1] - 1) * 100, 1), "date": str(dates[i])[:10]}
                 break
             if hc[i - 1] >= ema[i - 1] and hc[i] < ema[i]:
                 ex = {"side": "CS", "age": k, "ema": round(ema[-1], 2), "dist_pct": round((cl[-1] / ema[-1] - 1) * 100, 1), "date": str(dates[i])[:10]}
                 break
-    # HA flip x 21 EMA position rule (user, 2026-12-03): the flip bar's HA close above / below its EMA (fl_pos) and the latest bar's (pos); information only
+    # HA flip x 50 EMA position rule (user, 2026-12-03): the flip bar's HA close above / below its EMA (fl_pos) and the latest bar's (pos); information only
     hr = None
-    if n >= 40:
+    if n >= 60:
         fi = n - 1 - fl_age if fl_age is not None else None
         fw = None   # wick on the flip candle's far side (user, 2026-12-03: a red flip needs no head = no upper wick, a green flip needs no tail = no lower wick), share of the HA range
         if fi is not None and hh[fi] - ll[fi] > 0:
@@ -344,7 +344,7 @@ def _v2_signal(s_, r_, ban, mdate, lots):
         if emx["side"] == "BPS" and ivp is not None and ivp < 30:
             eb.append("IVP under 30")
         emx["blocks"] = eb
-    # HA x 21 EMA rule (user, 2026-12-03): a fresh HA flip (last 3 bars) to RED -> call sale, half size when the flip bar closed ABOVE its 21 EMA, full size when BELOW; a flip to GREEN -> bull put spread, half size
+    # HA x 50 EMA rule (user, 2026-12-03): a fresh HA flip (last 3 bars) to RED -> call sale, half size when the flip bar closed ABOVE its 50 EMA, full size when BELOW; a flip to GREEN -> bull put spread, half size
     # when the flip bar closed BELOW its EMA, full size when ABOVE. Shown even when that side is already open (the page notes it). Exit side: see _ha_alerts. Information only.
     hr, hrule = raw.get("hr"), None
     if hr and raw.get("fl_col") and hr.get("fl_pos") and hr.get("fl_wick") is not None and hr["fl_wick"] <= HA_WICK_MAX * 100:   # only a clean flip candle (no head on red, no tail on green) counts
@@ -386,7 +386,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 12 and "rsi" in rows[s] for s in symbols):
+        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 13 and "rsi" in rows[s] for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -418,7 +418,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
                 days += 1
             chart[s] = _ha_chart(op, hi, lo, cl, hc, ho, x.index)
             out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "rsi": _rsi14(cl), "bar": str(x.index[-1].date()), "pv": 12, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), "v3raw": __import__("v3_signals").v3raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
+                      "price": round(cl[-1], 2), "rsi": _rsi14(cl), "bar": str(x.index[-1].date()), "pv": 13, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), "v3raw": __import__("v3_signals").v3raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:
@@ -487,21 +487,21 @@ def _ha_alerts(stocks, ha):
         puts = [l for l in shorts if l.get("type") == "PE"]
         calls = [l for l in shorts if l.get("type") == "CE"]
         hrp = ((r.get("v2raw") or {}).get("hr") or {}).get("pos")
-        if puts and r["colour"] == "red" and hrp == "below":   # HA x 21 EMA exit (user, 2026-12-03): a short put is open, HA is red and below its 21 EMA
+        if puts and r["colour"] == "red" and hrp == "below":   # HA x 50 EMA exit (user, 2026-12-03): a short put is open, HA is red and below its 50 EMA
             p = puts[0]
             out.append({"level": "EXIT", "type": "HA exit", "symbol": sym, "expiry": p.get("expiry"), "strike": p.get("strike"), "opt_type": "PE",
-                        "concern": f"Heikin-Ashi is red ({r['days']}d) and below its 21 EMA while a put is sold: the downtrend is confirmed (price {r['price']:g}; bar {r['bar']})",
-                        "action": "Close the put spread", "text": f"{sym}: Heikin-Ashi red below its 21 EMA with a put sold"})
+                        "concern": f"Heikin-Ashi is red ({r['days']}d) and below its 50 EMA while a put is sold: the downtrend is confirmed (price {r['price']:g}; bar {r['bar']})",
+                        "action": "Close the put spread", "text": f"{sym}: Heikin-Ashi red below its 50 EMA with a put sold"})
         elif puts and r["colour"] == "red":
             p = puts[0]
             out.append({"level": "WARN", "type": "HA red on put spread", "symbol": sym, "expiry": p.get("expiry"), "strike": p.get("strike"), "opt_type": "PE",
                         "concern": f"Heikin-Ashi is red ({r['days']}d) while a bull put spread is open (Supertrend {st}): {_pv_txt(r)}; price {r['price']:g}; the candle turns green if tomorrow's average price is above {r['next_open']:g} (bar {r['bar']})",
                         "action": f"Your call: sell a call above {_res_lvl(r):g}, or hold the put spread", "text": f"{sym}: Heikin-Ashi red {r['days']}d with a put spread open"})
-        if calls and r["colour"] == "green" and hrp == "above":   # HA x 21 EMA exit (user, 2026-12-03): a short call is open, HA is green and above its 21 EMA (replaces the softer prompt below)
+        if calls and r["colour"] == "green" and hrp == "above":   # HA x 50 EMA exit (user, 2026-12-03): a short call is open, HA is green and above its 50 EMA (replaces the softer prompt below)
             c0 = calls[0]
             out.append({"level": "EXIT", "type": "HA exit", "symbol": sym, "expiry": c0.get("expiry"), "strike": c0.get("strike"), "opt_type": "CE",
-                        "concern": f"Heikin-Ashi is green ({r['days']}d) and above its 21 EMA while a call is sold: the uptrend is confirmed (price {r['price']:g}; bar {r['bar']})",
-                        "action": "Close the call", "text": f"{sym}: Heikin-Ashi green above its 21 EMA with a call sold"})
+                        "concern": f"Heikin-Ashi is green ({r['days']}d) and above its 50 EMA while a call is sold: the uptrend is confirmed (price {r['price']:g}; bar {r['bar']})",
+                        "action": "Close the call", "text": f"{sym}: Heikin-Ashi green above its 50 EMA with a call sold"})
         elif calls and r["colour"] == "green" and st == "green":
             c0 = calls[0]
             out.append({"level": "WARN", "type": "HA green on call", "symbol": sym, "expiry": c0.get("expiry"), "strike": c0.get("strike"), "opt_type": "CE",
@@ -966,7 +966,7 @@ def main():
             s_["pat"] = _double_pat((_ha.get(s_.get("symbol")) or {}).get("v2raw"))   # double top / double bottom for the Options All and Entry filters (user, 2026-12-12)
         except Exception:  # noqa: BLE001
             pass
-    # Strategy v3 signals (user, 2026-12-05): entry / add / hedge / release from the Heikin-Ashi candle against its 21 EMA. Information only.
+    # Strategy v3 signals (user, 2026-12-05): entry / add / hedge / release from the Heikin-Ashi candle against its 50 EMA. Information only.
     import v3_signals as p3
     for s_ in stocks:
         try:

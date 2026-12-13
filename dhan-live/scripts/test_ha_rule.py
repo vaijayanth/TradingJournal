@@ -1,5 +1,5 @@
-"""Self-test of the HA flip x 21 EMA rule (user, 2026-12-03) in compute_covered_call.py: _v2_raw 'hr', _v2_signal 'ha_rule' and the 'HA exit' alert of _ha_alerts.
-Flip to RED above its 21 EMA = call sale half size, below = full; flip to GREEN below = BPS half, above = full; shown even when that side is open. Exit: short call + HA green above EMA, short put + HA red below EMA.
+"""Self-test of the HA flip x 50 EMA rule (user, 2026-12-03) in compute_covered_call.py: _v2_raw 'hr', _v2_signal 'ha_rule' and the 'HA exit' alert of _ha_alerts.
+Flip to RED above its 50 EMA = call sale half size, below = full; flip to GREEN below = BPS half, above = full; shown even when that side is open. Exit: short call + HA green above EMA, short put + HA red below EMA.
 Run: python dhan-live/scripts/test_ha_rule.py"""
 import importlib.util
 import sys

@@ -22,13 +22,13 @@ IST = timezone(timedelta(hours=5, minutes=30))
 OUT = {"dhan": "dhan-live/data/nifty_trend.json", "zerodha": "zerodha-live/data/nifty_trend.json"}
 
 
-ALPHA = 2 / 22                                           # 21-day EMA, same as the stock engines (v3_signals.py)
+ALPHA = 2 / 52                                           # 50-day EMA, same as the stock engines (v3_signals.py)
 # Nifty heavyweights: a results date inside the window moves the index (taken from each broker's own option_events.json, when the stock is in it)
 HEAVY = ["RELIANCE", "HDFCBANK", "ICICIBANK", "INFY", "TCS", "BHARTIARTL", "ITC", "LT", "SBIN", "KOTAKBANK", "AXISBANK", "M&M", "HINDUNILVR", "BAJFINANCE"]
 
 
 def ha_block(rows):
-    """Heikin-Ashi of the Nifty, its 21-day EMA of the HA close, the side, the last cross and the colour run. rows = [(date, o, h, l, c)]."""
+    """Heikin-Ashi of the Nifty, its 50-day EMA of the HA close, the side, the last cross and the colour run. rows = [(date, o, h, l, c)]."""
     ho, hc = [], []
     for i, (_, o, h, l, c) in enumerate(rows):
         close = (o + h + l + c) / 4

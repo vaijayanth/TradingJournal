@@ -3,7 +3,7 @@
   python scripts/metals_trend.py [--broker dhan|zerodha]   writes dhan-live/data/metals_trend.json and zerodha-live/data/metals_trend.json (one separate copy per broker, like nifty_trend.json)
 A file is rewritten only when its data changed (generated_at ignored).
 
-Yahoo daily candles of gold (GC=F) and silver (SI=F) futures and USDINR; Supertrend(10,3) and the Heikin-Ashi / 21-day EMA read on completed daily bars (a bar dated today UTC is still forming and is dropped),
+Yahoo daily candles of gold (GC=F) and silver (SI=F) futures and USDINR; Supertrend(10,3) and the Heikin-Ashi / 50-day EMA read on completed daily bars (a bar dated today UTC is still forming and is dropped),
 the same indicators the stock signals use (scripts/nifty_trend.py helpers). Also the gold / silver ratio and rupee equivalents (dollar price x USDINR, NO import duty or GST: an estimate, not the MCX price).
 Information only: no rule, signal or order reads it. The Dashboard's 'Gold and silver' strip draws it.
 """
@@ -60,12 +60,12 @@ def main(argv=None):
     usdinr = fx[-1][4] if fx else None
     ratio = gc[-1] / sc[-1]
     ratio20 = gc[-21] / sc[-21]
-    out = {"generated_at": datetime.now(IST).isoformat(timespec="seconds"), "source": "Yahoo GC=F / SI=F futures and USDINR, Supertrend(10,3) and Heikin-Ashi 21 EMA on completed daily bars",
+    out = {"generated_at": datetime.now(IST).isoformat(timespec="seconds"), "source": "Yahoo GC=F / SI=F futures and USDINR, Supertrend(10,3) and Heikin-Ashi 50 EMA on completed daily bars",
            "gold": gold, "silver": silver, "ratio": round(ratio, 2), "ratio_chg_20d_pct": round((ratio / ratio20 - 1) * 100, 2), "usdinr": round(usdinr, 2) if usdinr else None,
            "gold_inr_10g": round(gc[-1] * usdinr / OZ_G * 10) if usdinr else None, "silver_inr_kg": round(sc[-1] * usdinr / OZ_G * 1000) if usdinr else None}
     wrote = [b for b in ([a.broker] if a.broker else sorted(OUT)) if write_if_changed(ROOT / OUT[b], out)]
     print("written: " + (", ".join(wrote) if wrote else "nothing (unchanged)"))
-    print(f"Gold {gold['close']} ({gold['chg_pct']:+.2f}%) ST {gold['st']} since {gold['since']}, HA {gold['ha']['colour']} {gold['ha']['side']} 21EMA | Silver {silver['close']} ST {silver['st']} HA {silver['ha']['colour']} | ratio {out['ratio']} | USDINR {out['usdinr']}")
+    print(f"Gold {gold['close']} ({gold['chg_pct']:+.2f}%) ST {gold['st']} since {gold['since']}, HA {gold['ha']['colour']} {gold['ha']['side']} 50EMA | Silver {silver['close']} ST {silver['st']} HA {silver['ha']['colour']} | ratio {out['ratio']} | USDINR {out['usdinr']}")
 
 
 if __name__ == "__main__":

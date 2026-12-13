@@ -6,8 +6,8 @@ Usage (the /option-scan skill runs this; safe to run many times a day):
 Standalone and READ-ONLY (user, 2026-12-04): it writes only inside option-scan/cache/ (git-ignored). It reads the universe and each broker's own engine file
 (<broker>-live/covered_call_signals.json) but never writes to, imports from or changes any broker folder, so ND, AZ and DI signals cannot influence each other.
 
-Signals (v3, 2026-12-05): clean-candle entry / add rows, Hedge and Release signals; the older flip / cross text below is history. HK flip (HA colour change, last 3 bars, clean = no wick on the far side and body >= 20%, size by the HA close vs its 21 EMA),
-HK x 21 EMA (HA close crosses its 21-day EMA, last 3 bars), HK level breach (price through the immediate HA flip resistance / support, or a rejected / held retest).
+Signals (v3, 2026-12-05): clean-candle entry / add rows, Hedge and Release signals; the older flip / cross text below is history. HK flip (HA colour change, last 3 bars, clean = no wick on the far side and body >= 20%, size by the HA close vs its 50 EMA),
+HK x 50 EMA (HA close crosses its 50-day EMA, last 3 bars), HK level breach (price through the immediate HA flip resistance / support, or a rejected / held retest).
 A bar still forming is PROVISIONAL (marked); only completed bars are confirmed.
 
 Delta pulls: completed daily bars are cached (cache/daily.json) and only the sessions missing since the last run are downloaded (nothing on most runs); the live bar comes from ONE call
@@ -48,7 +48,7 @@ def ha_series(o, h, l, c):
     col = ["green" if hc[i] > ho[i] else "red" for i in range(n)]
     ema = [hc[0]]
     for i in range(1, n):
-        ema.append(hc[i] * (2 / 22) + ema[-1] * (1 - 2 / 22))
+        ema.append(hc[i] * (2 / 52) + ema[-1] * (1 - 2 / 52))
     return {"hc": hc, "ho": ho, "hh": hh, "hl": hl, "col": col, "ema": ema}
 
 
@@ -117,7 +117,7 @@ def analyse(bars, live=None):
                       "wick_pct": round(wick * 100, 1), "body_pct": round(body * 100), "pos": pos, "size": "half" if half else "full", "date": d2[i]}
             break
     out["flip"] = fl
-    # ---- HK x 21 EMA cross
+    # ---- HK x 50 EMA cross
     ex = None
     for k in range(3):
         i = m - 1 - k
@@ -144,12 +144,12 @@ def analyse(bars, live=None):
         cb.append({"age": age, "prov": prov, "col": col[i], "clean": clean, "above": hc[i] > ema[i], "cross_up": up, "cross_dn": dn, "flip": col[i] != col[i - 1], "date": d2[i]})
     ents = []
     for bi, b in enumerate(cb):
-        # validity (user, 2026-12-07): an older setup is dead once ANY later bar (the forming bar included) has its HA close back on the wrong side of the 21 EMA
+        # validity (user, 2026-12-07): an older setup is dead once ANY later bar (the forming bar included) has its HA close back on the wrong side of the 50 EMA
         later = cb[:bi]
         if b["clean"] and b["col"] == "red" and not b["above"] and (b["cross_dn"] or b["flip"]):
-            ents.append({"side": "CS", "age": b["age"], "prov": b["prov"], "how": "crossed below the 21 EMA" if b["cross_dn"] else "flipped to red", "date": b["date"], "valid": not any(x["above"] for x in later)})
+            ents.append({"side": "CS", "age": b["age"], "prov": b["prov"], "how": "crossed below the 50 EMA" if b["cross_dn"] else "flipped to red", "date": b["date"], "valid": not any(x["above"] for x in later)})
         if b["clean"] and b["col"] == "green" and b["above"] and (b["cross_up"] or b["flip"]):
-            ents.append({"side": "BPS", "age": b["age"], "prov": b["prov"], "how": "crossed above the 21 EMA" if b["cross_up"] else "flipped to green", "date": b["date"], "valid": not any(not x["above"] for x in later)})
+            ents.append({"side": "BPS", "age": b["age"], "prov": b["prov"], "how": "crossed above the 50 EMA" if b["cross_up"] else "flipped to green", "date": b["date"], "valid": not any(not x["above"] for x in later)})
     out["v3"] = {"entries": ents, "bars": cb}
     # ---- level breach / retest against the immediate HA levels (completed-bar levels, live price)
     lv = []
@@ -441,7 +441,7 @@ def v3_leg_signal(l, legs, sig):
     back = [b for b in bars if b["clean"] and b["col"] == orig_col and b["above"] != want_above]
     latest_ok = bars[0]["above"] == want_above
     if not hedged and fresh and latest_ok:
-        return f"Hedge signal: clean {want_col} candle {'above' if want_above else 'below'} the 21 EMA: buy the {typ} one strike {'below' if below else 'above'} and open the {'BPS' if below else 'CS'}"
+        return f"Hedge signal: clean {want_col} candle {'above' if want_above else 'below'} the 50 EMA: buy the {typ} one strike {'below' if below else 'above'} and open the {'BPS' if below else 'CS'}"
     if hedged and back and not fresh:
         return f"Release signal: clean {orig_col} candle is back: close the bought {typ} hedge"
     return None
