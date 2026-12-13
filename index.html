@@ -23,8 +23,8 @@
   --surface2: #ECEFF3;
   --border: #DCE1E8;
   --text-primary: #10151C;
-  --text-secondary: #566070;
-  --text-muted: #6F7A8B;
+  --text-secondary: #475163;
+  --text-muted: #5C6678;
   --accent: #2359D6;
   --accent-soft: #E7EEFC;
   --green: #0E8F62;
@@ -1035,6 +1035,40 @@ tr.cc-det td { background:var(--surface2); white-space:normal !important; paddin
 .a2-t th:not(:first-child) { font-family: var(--font-ui); }
 .a2-t td:first-child { font-family: var(--font-ui); }
 .a2-t td.txt, .a2-t th.txt { text-align:left; font-family: var(--font-ui); }
+/* Options tables, legibility pass (user, 2026-12-13): UI font for text, tabular figures, larger type,
+   darker secondary text (>= 4.5:1), one hairline per row instead of full cell borders, quiet hover. Scoped to #cc-root. */
+#cc-root .p2-table.a2-t { border-collapse:separate; border-spacing:0; font-family:var(--font-ui); }
+#cc-root .p2-table.a2-t thead { background:transparent; }
+#cc-root .p2-table.a2-t th { font-family:var(--font-ui); font-size:11.5px; font-weight:600; color:var(--text-secondary); background:var(--surface2);
+  padding:10px 10px; border-bottom:1px solid var(--border); letter-spacing:.01em; line-height:1.3; }
+#cc-root .p2-table.a2-t th:hover { color:var(--text-primary); }
+#cc-root .p2-table.a2-t td { font-family:var(--font-ui); font-size:13px; line-height:1.45; padding:11px 10px; color:var(--text-primary);
+  font-variant-numeric:tabular-nums; border:0; border-bottom:1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+#cc-root .p2-table.a2-t tbody tr:last-child td { border-bottom:0; }
+#cc-root .p2-table.a2-t tbody tr:hover { filter:none; background:color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+#cc-root .p2-table.a2-t td:not(:first-child), #cc-root .p2-table.a2-t th:not(:first-child) { font-family:var(--font-ui); }
+#cc-root .p2-table.a2-t td b.stk { font-size:13.5px; letter-spacing:-.005em; }
+#cc-root .p2-table.a2-t td small, #cc-root .p2-table.a2-t td .muted, #cc-root .p2-table.a2-t td .sub { font-size:11.5px; color:var(--text-secondary); }
+#cc-root .p2-table.a2-t .p2-scroll, #cc-root .p2-scroll { border-radius:8px; }
+#cc-root .p2-table.a2-t th:focus-visible, #cc-root .p2-table.a2-t tr:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+[data-theme="dark"] #cc-root .p2-table.a2-t td { border-bottom-color:color-mix(in srgb, var(--border) 70%, transparent); }
+/* All screens legibility pass (user, 2026-12-13: 'scan entire screens'): same rules as the Options tables for every other
+   table (Swing Trading blotters, Performance / Analysis / DI tables, dashboard drawers). Desktop only; card tables on phones keep theirs. */
+@media (min-width: 641px) {
+  .dh-blotter, .p2-table:not(.a2-t), .d2-attn-drawer table { font-family:var(--font-ui); }
+  .dh-blotter thead th, .p2-table:not(.a2-t) th, .d2-attn-drawer th { font-family:var(--font-ui); font-size:11.5px; font-weight:600; color:var(--text-secondary); letter-spacing:.01em; line-height:1.3; }
+  .dh-blotter thead { background:var(--surface2); }
+  .dh-blotter td { font-size:13px; line-height:1.45; padding:10px 12px; font-variant-numeric:tabular-nums; border-bottom-color:color-mix(in srgb, var(--border) 60%, transparent); }
+  .p2-table:not(.a2-t) { font-size:13px; }
+  .p2-table:not(.a2-t) td { padding:10px 15px; font-variant-numeric:tabular-nums; border-bottom-color:color-mix(in srgb, var(--border) 60%, transparent); }
+  .p2-table:not(.a2-t) td.mono, .p2-table:not(.a2-t) td:last-child { font-family:var(--font-ui); }
+  .p2-table .p2-sub, .p2-table:not(.a2-t) .p2-muted td { color:var(--text-secondary); font-size:11.5px; }
+  .d2-attn-drawer table { font-size:13px; } .d2-attn-drawer th { color:var(--text-secondary); }
+  .d2-attn-drawer td { border-bottom-color:color-mix(in srgb, var(--border) 60%, transparent); }
+  .dh-blotter tbody tr:hover, .p2-table:not(.a2-t) tbody tr:hover { filter:none; background:color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+}
+.d2-legend2, .dhm-kpi-sub, .a2-note { color:var(--text-secondary); }
+th:focus-visible, tbody tr:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
 .a2-note { font-size: 11px; color: var(--text-muted); line-height: 1.55; margin-top: 8px; }
 .a2-callout { padding: 10px 13px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; font-size: 12px; color: var(--text-secondary); margin-top: 10px; line-height: 1.5; }
 .a2-callout b { color: var(--accent); }
