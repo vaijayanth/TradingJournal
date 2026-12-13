@@ -375,6 +375,19 @@ def _v2_signal(s_, r_, ban, mdate, lots):
             "below_sma50": bool(sma50 and px < sma50), "flip_age": raw.get("fl_age") if flip else None, "blocks": blocks, "cautions": cautions, "ema_x": emx, "ha_rule": hrule}
 
 
+def _rsi14(cl, n=14):
+    """Wilder RSI(14) of the last completed daily close (user, 2026-12-13: TECHM showed 14-23 from the stale backtester screen, TradingView 67). Same Yahoo bars as the Heikin-Ashi state."""
+    if len(cl) <= n:
+        return None
+    ag = sum(max(cl[i] - cl[i - 1], 0) for i in range(1, n + 1)) / n
+    al = sum(max(cl[i - 1] - cl[i], 0) for i in range(1, n + 1)) / n
+    for i in range(n + 1, len(cl)):
+        d = cl[i] - cl[i - 1]
+        ag = (ag * (n - 1) + max(d, 0)) / n
+        al = (al * (n - 1) + max(-d, 0)) / n
+    return round(100.0, 1) if al == 0 else round(100 - 100 / (1 + ag / al), 1)
+
+
 def _ha_state(symbols, data_dir, ttl_minutes=30):
     """Heikin-Ashi daily state per stock (user, 2026-11-30): colour of the last completed HA candle, how many days it has lasted, tomorrow's HA open (known today: the candle turns the other
     colour if the day's average price ends past it), the 5-day high / low (the immediate pivot) and the price. HA close = (O+H+L+C)/4, HA open = (previous HA open + previous HA close)/2.
@@ -386,7 +399,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 12 for s in symbols):
+        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 12 and "rsi" in rows[s] for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -418,7 +431,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
                 days += 1
             chart[s] = _ha_chart(op, hi, lo, cl, hc, ho, x.index)
             out[s] = {"colour": col[-1], "days": days, "next_open": round((ho[-1] + hc[-1]) / 2, 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "bar": str(x.index[-1].date()), "pv": 12, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), "v3raw": __import__("v3_signals").v3raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
+                      "price": round(cl[-1], 2), "rsi": _rsi14(cl), "bar": str(x.index[-1].date()), "pv": 12, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), "v3raw": __import__("v3_signals").v3raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _flip_pivots(hi, lo, hc, ho, col, x.index))), **_retest(_flip_pivots(hi, lo, hc, ho, col, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:
@@ -1206,6 +1219,10 @@ def main():
         if r_ and s_.get("legs") and r_.get("prov_colour"):
             s_["ha_prov_colour"] = r_["prov_colour"]
     _ha = _lvl_states(_ha)
+    for s_ in stocks:
+        r_ = _ha.get(s_.get("symbol"))
+        if r_ and r_.get("rsi") is not None:
+            s_["rsi"] = r_["rsi"]   # display RSI from the same Yahoo bars as the HA state (the backtester screen's RSI can be days old; no rule reads it, rsi_override is off)
     for s_ in stocks:
         r_ = _ha.get(s_.get("symbol"))
         if r_:
