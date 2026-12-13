@@ -1069,6 +1069,18 @@ tr.cc-det td { background:var(--surface2); white-space:normal !important; paddin
 }
 .d2-legend2, .dhm-kpi-sub, .a2-note { color:var(--text-secondary); }
 th:focus-visible, tbody tr:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+/* VJ Wheel tab (user, 2026-12-13) */
+.wh-pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap;background:var(--surface2);color:var(--text-secondary)}
+.wh-pill.g{background:var(--green-soft);color:var(--green)}.wh-pill.r{background:var(--red-soft);color:var(--red)}.wh-pill.a{background:var(--amber-soft);color:var(--amber)}.wh-pill.b{background:var(--accent-soft);color:var(--accent)}
+.wh-sub{display:block;font-size:11.5px;color:var(--text-secondary);margin-top:1px;font-weight:400}
+.wh-act{display:flex;gap:14px;padding:14px 16px;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent)}.wh-act:last-child{border-bottom:0}
+.wh-stripe{width:4px;border-radius:3px;flex:none;background:var(--accent)}.wh-stripe.neg{background:var(--red)}.wh-stripe.amb{background:var(--amber)}
+.wh-what{min-width:0}.wh-what ol{margin:8px 0 0;padding-left:18px;color:var(--text-secondary);font-size:13px}.wh-what li{margin:2px 0}
+.wh-lot{min-width:110px}.wh-bar{height:7px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:5px}.wh-bar i{display:block;height:100%;background:var(--accent);border-radius:4px}.wh-bar.full i{background:var(--green)}
+.wh-det{display:grid;grid-template-columns:1fr 1fr;gap:18px;white-space:normal;font-size:13px}.wh-det > div{min-width:0}
+.wh-tl{list-style:none;margin:6px 0 0;padding:0}.wh-tl li{display:grid;grid-template-columns:64px 1fr auto;gap:10px;padding:5px 0;border-bottom:1px dashed var(--border)}.wh-tl li:last-child{border-bottom:0}.wh-tl .d{color:var(--text-muted)}
+.wh-legs{margin-top:6px;color:var(--text-secondary)}.wh-plan{margin-top:10px;color:var(--text-secondary)}
+@media(max-width:700px){.wh-det{grid-template-columns:1fr}}
 .a2-note { font-size: 11px; color: var(--text-muted); line-height: 1.55; margin-top: 8px; }
 .a2-callout { padding: 10px 13px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; font-size: 12px; color: var(--text-secondary); margin-top: 10px; line-height: 1.5; }
 .a2-callout b { color: var(--accent); }
@@ -1258,6 +1270,7 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
       <button class="nav-tab" data-page="diuniverse" style="display:none" onclick="showPage('diuniverse', this)"><span class="nav-label-full">Universe</span><span class="nav-label-short">Univ</span></button>
       <button class="nav-tab" data-page="dhanlive" onclick="showPage('dhanlive', this)"><span class="nav-label-full">Swing Trading</span><span class="nav-label-short">Swing</span></button>
       <button class="nav-tab" data-page="covcall" onclick="showPage('covcall', this)"><span class="nav-label-full">Options</span><span class="nav-label-short">Opt</span></button>
+      <button class="nav-tab" data-page="wheel" style="display:none" onclick="showPage('wheel', this)"><span class="nav-label-full">Wheel</span><span class="nav-label-short">Wheel</span></button>
       <button class="nav-tab" data-page="performance" onclick="showPage('performance', this)"><span class="nav-label-full">Performance</span><span class="nav-label-short">Perf</span></button>
       <button class="nav-tab" data-page="analysis" onclick="showPage('analysis', this)"><span class="nav-label-full">Analysis</span><span class="nav-label-short">Analysis</span></button>
       <button class="nav-tab" data-page="sheet" style="display:none" onclick="showPage('sheet', this)" title="The original Google-Sheet dashboard"><span class="nav-label-full">Sheet Dashboard</span><span class="nav-label-short">Sheet</span></button>
@@ -1429,6 +1442,22 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
     </div>
   </div>
   <div id="di-uni-root"><div class="a2-pending">Loading DI data…</div></div>
+</div>
+
+<!-- VJ WHEEL tab (user, 2026-12-13; AZ only; spec VJ_WHEEL_STRATEGY.md): oversold candidates, active wheels, actions. Information only. -->
+<div id="page-wheel" class="page" style="display:none">
+  <div class="d2-head">
+    <div>
+      <div class="d2-eyebrow">VJ Wheel · <span>AZ</span> workspace</div>
+      <h1>Wheel</h1>
+      <div class="d2-sub">RSI below 30 candidates, the wheels you run (shares plus 0.15 delta put spreads, then covered calls at one lot) and what each needs today.</div>
+    </div>
+    <div class="d2-filters">
+      <span class="d2-chip d2-chip-soft" id="wh-asof">—</span>
+      <button class="d2-chip d2-chip-btn" onclick="whLoad(true).then(whRender)">↻ Refresh</button>
+    </div>
+  </div>
+  <div id="wh-root"><div class="a2-pending">Loading wheel data…</div></div>
 </div>
 
 <div id="page-dashboard2" class="page page-alt" style="display:none">
@@ -8994,7 +9023,7 @@ const WORKSPACES = {
                     bt: { label: '10-yr backtest · Rs50L start · Rs5k + Rs2.5k ladder · 6% on idle cash', cagr: 28.01, maxDd: -15.6, winRate: 41.4, pf: 2.0, avgWin: 32.9, avgLoss: -9.1, holdWin: 102, holdLoss: 39, maxPos: 468, trades: 7847 } },
              pages: { live: true, covcall: true, dashboard: 'v2', performance: 'v2', analysis: 'v2' } },   // 'v2' = contract-driven page-dashboard2
   zerodha: { id: 'zerodha', label: 'AZ',      strategy: 'F&O Supertrend', source: 'MCP snapshot', status: 'live',
-             snapshotUrl: 'zerodha-live/zerodha_live_signals.json', insightsUrl: 'zerodha-live/insights.json', banUrl: 'zerodha-live/data/fno_ban.json',
+             snapshotUrl: 'zerodha-live/zerodha_live_signals.json', wheelUrl: 'zerodha-live/data/wheel_state.json', insightsUrl: 'zerodha-live/insights.json', banUrl: 'zerodha-live/data/fno_ban.json',
              ordersUrl: 'zerodha-live/data/orders_snapshot.json', swingChartUrl: 'zerodha-live/data/swing_chart.json', projectionUrl: 'zerodha-live/data/projection.json', optLedgerUrl: 'zerodha-live/data/option_ledger.json', niftyUrl: 'zerodha-live/data/nifty_trend.json', metalsUrl: 'zerodha-live/data/metals_trend.json', crosscheckUrl: 'zerodha-live/data/signal_crosscheck.json', guardUrl: 'zerodha-live/data/guardrails.json',
              ccUrl: 'zerodha-live/covered_call_signals.json',
              cfg: { staleDays: 3, addTriggerPct: -6, addCooldownDays: 7, addFraction: 0.1,
@@ -9009,14 +9038,14 @@ const WORKSPACES = {
                      closedSrc: 'trades closed through this dashboard (it starts with none; closed trades from the old sheet are not included)',
                      entryRule: 'Enter on a fresh Supertrend flip to green (within the last 3 trading days)', lossTitle: 'Positions in loss' },
              // 'sheet' = the old Google-Sheet dashboard, kept as one tab; every other page reads the MCP snapshot
-             pages: { sheet: true, live: true, covcall: true, dashboard: 'v2', performance: 'v2', analysis: 'v2' } },
+             pages: { sheet: true, live: true, covcall: true, wheel: true, dashboard: 'v2', performance: 'v2', analysis: 'v2' } },
   icici:   { id: 'icici',   label: 'DI',      strategy: 'Dividend · 52-week-low averaging', source: 'Yahoo + uploads', status: 'live',
              snapshotUrl: 'icici-live/icici_live_signals.json', holdingsUrl: 'icici-live/data/holdings_income.json', ccUrl: 'icici-live/covered_call_signals.json', banUrl: 'icici-live/data/fno_ban.json',
              copy: { refreshCmd: '/refresh-icici' },
              alt: { dashboard: { el: 'page-dashboard-di', fn: 'diEnsure' } },   // DI has its own Dashboard (universe, dividends, entry signals)
              pages: { dashboard: 'v2', diuniverse: true, covcall: true } },     // no Swing Trading / Performance / Analysis: a dividend-only portfolio
 };
-const WS_PAGE_ORDER = ['dashboard', 'diuniverse', 'dhanlive', 'covcall', 'performance', 'analysis', 'sheet'];
+const WS_PAGE_ORDER = ['dashboard', 'diuniverse', 'dhanlive', 'covcall', 'wheel', 'performance', 'analysis', 'sheet'];
 const WS = { id: 'zerodha' }; // AZ is always the workspace on launch (user, 2026-12-05); a saved choice is no longer read
 const WS_ALT = { // pages whose DOM differs per workspace version: legacy page id -> { v2 element, ensure fn }
   dashboard:   { el: 'page-dashboard2',   fn: 'd2Ensure' },
@@ -9054,11 +9083,12 @@ function wsGate(pageId) {
   if (altEl) altEl.style.display = (ok && useAlt) ? 'block' : 'none';
   if (ok && useAlt && typeof window[alt.fn] === 'function') window[alt.fn]();
   if (ok && pageId === 'diuniverse') diEnsure();
+  if (ok && pageId === 'wheel') whEnsure();
   let ph = document.getElementById('ws-empty');
   if (!ph) { ph = document.createElement('div'); ph.id = 'ws-empty'; swing.prepend(ph); }
   if (ok) { ph.style.display = 'none'; return; }
   const ws = WORKSPACES[WS.id];
-  const names = { dashboard: 'Dashboard', performance: 'Performance', analysis: 'Analysis', strategy: 'Strategy', journal: 'Journal', dhanlive: 'Swing Trading', covcall: 'Options', diuniverse: 'Universe' };
+  const names = { dashboard: 'Dashboard', performance: 'Performance', analysis: 'Analysis', strategy: 'Strategy', journal: 'Journal', dhanlive: 'Swing Trading', covcall: 'Options', diuniverse: 'Universe', wheel: 'Wheel' };
   const msg = ws.status === 'pending'
     ? `${ws.label} isn't connected yet. Its data will arrive over MCP — this page lights up automatically once a snapshot exists.`
     : (WS.id === 'dhan'
@@ -9085,6 +9115,7 @@ function wsApply() {
     t.classList.toggle('nav-tab-off', !wsHasPage(WS.id, t.dataset.page));
     if (t.dataset.page === 'sheet') t.style.display = wsHasPage(WS.id, 'sheet') ? '' : 'none'; // only Zerodha has the old sheet dashboard
     if (t.dataset.page === 'diuniverse') t.style.display = wsHasPage(WS.id, 'diuniverse') ? '' : 'none'; // only DI has the Universe tab
+    if (t.dataset.page === 'wheel') t.style.display = wsHasPage(WS.id, 'wheel') ? '' : 'none';   // only AZ has the Wheel tab (user, 2026-12-13)
     if (['dhanlive', 'performance', 'analysis'].includes(t.dataset.page)) t.style.display = WS.id === 'icici' ? 'none' : '';   // DI (user, 2026-12-07): Dashboard, Universe and Options only, no swing trading
   });
   const sig = document.getElementById('signal-run-info'); // "Signals: …" comes from the sheet feed only
@@ -10371,6 +10402,94 @@ async function diLoad(force) {
 }
 function diEnsure() {
   diLoad(false).then(diRender).catch(e => { const r = document.getElementById('di-root'); if (r) r.innerHTML = `<div class="a2-pending"><b>Could not load DI data.</b><br>${dhEsc(e.message)} — run /refresh-icici to generate icici-live/icici_live_signals.json.</div>`; console.error('DI load error:', e); });
+}
+// ── VJ WHEEL tab (user, 2026-12-13; AZ only; spec VJ_WHEEL_STRATEGY.md). Reads zerodha-live/data/wheel_state.json (scripts/wheel.py). Information only: nothing here places an order. ──
+async function whLoad(force) {
+  if (window._wh && !force) return window._wh;
+  const u = (WORKSPACES[WS.id] || {}).wheelUrl;
+  if (!u) return null;
+  const r = await fetch(u + '?t=' + Date.now());
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  window._wh = await r.json();
+  return window._wh;
+}
+function whEnsure() {
+  whLoad(false).then(whRender).catch(e => { const r = document.getElementById('wh-root'); if (r) r.innerHTML = `<div class="a2-pending"><b>Could not load the wheel data.</b><br>${dhEsc(e.message)}. Run /refresh-zerodha (or /opr az) to build zerodha-live/data/wheel_state.json.</div>`; console.error('Wheel load error:', e); });
+}
+const whPill = (t, k) => `<span class="wh-pill ${k || ''}">${t}</span>`;
+const whRs = v => v == null ? '—' : `<span class="${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}">${dhFmtRs(v)}</span>`;
+const whSt = c => c ? `<span style="color:var(--${c === 'green' ? 'green' : 'red'});font-weight:600">● ${c === 'green' ? 'Green' : 'Red'}</span>` : '—';
+const whSpread = x => `${ccSD(x.expiry)} ${x.long != null ? ccStrike(x.long) + '/' : ''}${ccStrike(x.short)} PE`;
+function whLotCell(w) {
+  if (!w.lot) return '—';
+  const f = Math.min(1, w.lots_held || 0);
+  return `<div class="wh-lot"><span class="num">${(w.lots_held || 0).toFixed(2)} lot</span><div class="wh-bar${w.full_lot ? ' full' : ''}"><i style="width:${Math.max(2, Math.round(f * 100))}%"></i></div></div>`;
+}
+function whActionRows(d) {
+  const A = d.actions || [];
+  if (!A.length) return `<div class="a2-pending">Nothing needs action. The rules are evaluated on the last daily close (${dhEsc(d.market_data_date || '—')}).</div>`;
+  const tone = { bad: 'neg', warn: 'amb', info: 'acc' };
+  return A.map(a => `<div class="wh-act"><div class="wh-stripe ${tone[a.level] || 'acc'}"></div><div class="wh-what"><b class="stk">${dhEsc(a.symbol)}</b> ${whPill(dhEsc(a.title), a.level === 'bad' ? 'r' : a.level === 'warn' ? 'a' : 'b')}`
+    + `<span class="wh-sub">${dhEsc(a.why || '')}</span><ol>${(a.steps || []).map(t => `<li>${dhEsc(t)}</li>`).join('')}</ol></div></div>`).join('');
+}
+function whWheelDetail(w) {
+  const log = (w.log || []).map(e => `<li><span class="d">${ccSD(e.date)}</span><span>${dhEsc(e.contract || '')} ${e.reason ? '· ' + dhEsc(e.reason) : ''}</span>${whRs(e.pnl_rs)}</li>`).join('') || '<li><span>No closed option legs since the wheel started.</span></li>';
+  const legs = [...(w.spreads || []).map(x => `Put spread ${whSpread(x)} · ${x.qty} qty · open ${dhFmtRs(x.pnl_rs)}${x.max_loss != null ? ' · max loss ' + dhFmtRs(x.max_loss) : ''}${x.dist_pct != null ? ' · ' + ccSigned(x.dist_pct) + ' to the short strike' : ''}`),
+    ...(w.calls || []).map(x => `Short call ${ccSD(x.expiry)} ${ccStrike(x.strike)} CE · ${x.qty} qty · open ${dhFmtRs(x.pnl_rs)}${x.dist_pct != null ? ' · ' + ccSigned(x.dist_pct) + ' to strike' : ''}`)];
+  const pl = w.plan ? `<div class="wh-plan"><b>Plan (model estimate)</b>: ${ccSD(w.plan.expiry)} sell ${ccStrike(w.plan.sell)} ${w.plan.type}${w.plan.buy != null ? ', buy ' + ccStrike(w.plan.buy) + ' ' + w.plan.type : ''} · about ${w.plan.delta.toFixed(2)} delta · ${w.plan.dte} days${w.plan.credit_est != null ? ' · credit about ' + dhFmtRs(w.plan.credit_est) : ''}</div>` : '';
+  return `<div class="wh-det"><div><b>Closed option legs since ${ccSD(w.started)}</b><ul class="wh-tl">${log}</ul></div><div><b>Open legs</b><div class="wh-legs">${legs.length ? legs.map(dhEsc).join('<br>') : 'None'}</div>${pl}</div></div>`;
+}
+function whRender(d) {
+  const root = document.getElementById('wh-root');
+  if (!root || !d) return;
+  const S = d.summary || {}, asof = document.getElementById('wh-asof');
+  if (asof) asof.textContent = 'Market data ' + dhFmtDate(d.market_data_date) + ' close' + (d.generated_at ? ' · built ' + d.generated_at.slice(11, 16) : '');
+  const kpis = a2Metrics([
+    ['Active wheels', S.wheels || 0, `${S.building || 0} building (no cap) · ${S.full_lot || 0} at full lot (cap ${S.full_lot_cap || 5})`],
+    ['Needs action', S.actions || 0, 'Decided on the last daily close', (S.actions || 0) ? 'neg' : ''],
+    ['Shares cost', dhFmtRs(S.shares_cost || 0), 'Across the active wheels'],
+    ['Put spread max loss', dhFmtRs(S.spread_max_loss || 0), 'If every open spread ran to full width'],
+    ['Realised option legs', (S.realised_spreads >= 0 ? '+' : '') + dhFmtRs(S.realised_spreads || 0), `${S.cycles || 0} closed legs since each wheel started`, (S.realised_spreads || 0) < 0 ? 'neg' : 'pos'],
+    ['Shares unrealised', (S.shares_pnl >= 0 ? '+' : '') + dhFmtRs(S.shares_pnl || 0), 'On the wheel shares', (S.shares_pnl || 0) < 0 ? 'neg' : 'pos'],
+ ]).replace('d2-kpis a2-kpis', 'd2-kpis a2-kpis d2-kpis6');
+  const W = (d.wheels || []).filter(w => !w.missing);
+  const wheelsT = W.length ? ccTbl('whw', {
+    title: 'Active wheels', rows: W, search: w => w.symbol, empty: 'No wheels yet.', sort: [0, 1], rowKey: w => w.symbol, detail: whWheelDetail, fixed: false,
+    filters: [['all', 'All wheels', () => true], ['spread', 'Building (put spreads)', w => !w.full_lot], ['call', 'Full lot (covered calls)', w => w.full_lot], ['act', 'Needs action', w => (d.actions || []).some(a => a.symbol === w.symbol)]],
+    cols: [
+      { h: 'Stock', txt: true, v: w => w.symbol, c: w => `<b class="stk">${dhEsc(w.symbol)}</b>${w.ban ? ' ' + whPill('F&O ban', 'r') : ''}${w.results ? ' ' + whPill('results ' + ccSD(w.results.date), 'a') : ''}` },
+      { h: 'Phase', txt: true, v: w => w.phase, c: w => w.full_lot ? whPill('Covered call', 'g') : whPill('Put spread', 'b') },
+      { h: 'Shares / avg cost', num: true, v: w => w.shares, c: w => `${w.shares.toLocaleString('en-IN')}<span class="wh-sub">avg ${w.avg_cost ? w.avg_cost.toLocaleString('en-IN') : '—'}</span>` },
+      { h: 'Progress to 1 lot', txt: true, v: w => w.lots_held, c: whLotCell },
+      { h: 'Adds', num: true, v: w => w.adds, c: w => w.adds },
+      { h: 'Open option', txt: true, v: w => (w.spreads[0] || w.calls[0] || {}).expiry || '', c: w => (w.spreads.map(x => `${whSpread(x)}<span class="wh-sub">${x.dist_pct != null ? `<span class="${Math.abs(x.dist_pct) < 5 ? 'neg' : ''}">${ccSigned(x.dist_pct)}</span> to the short strike` : ''}</span>`).concat(w.calls.map(x => `Call ${ccSD(x.expiry)} ${ccStrike(x.strike)} CE<span class="wh-sub">${ccSigned(x.dist_pct)} to strike${w.shares < x.qty ? ' · <span class="neg">uncovered</span>' : ''}</span>`))).join('') || '<span class="wh-sub">none</span>' },
+      { h: 'ST', txt: true, v: w => w.st_colour, c: w => whSt(w.st_colour) },
+      { h: 'RSI', num: true, v: w => w.rsi, c: w => ccRsi(w.rsi) },
+      { h: 'Shares P&L', num: true, v: w => w.pnl_shares, c: w => whRs(w.pnl_shares) },
+      { h: 'Option legs realised', num: true, v: w => w.realised_spreads, c: w => whRs(w.realised_spreads) + `<span class="wh-sub">${w.cycles} legs</span>` },
+    ],
+  }) : `<div class="d2-panel"><div class="d2-panel-head"><div class="d2-title">Active wheels</div></div><div class="a2-pending">No wheels yet. Pick a stock from the candidates below and tell me to start it, or run <code>python zerodha-live/scripts/wheel.py --add SYMBOL</code>.</div></div>`;
+  const C = d.candidates || [];
+  const candT = ccTbl('whc', {
+    title: 'Candidates: RSI below 30', rows: C, search: c => c.symbol, empty: 'No F&O stock is below RSI 30 on the last close.', sort: [1, 1], rowKey: c => c.symbol, fixed: false,
+    filters: [['all', 'All', () => true], ['free', 'Not in ban, no results within 7 days', c => !c.ban && !(c.results && c.results.days <= 7)], ['plan', 'With a spread plan', c => !!c.plan]],
+    cols: [
+      { h: 'Stock', txt: true, v: c => c.symbol, c: c => `<b class="stk">${dhEsc(c.symbol)}</b>${c.sector ? `<span class="wh-sub">${dhEsc(c.sector)}</span>` : ''}` },
+      { h: 'RSI', num: true, v: c => c.rsi, c: c => ccRsi(c.rsi) },
+      { h: 'Price', num: true, v: c => c.price, c: c => c.price != null ? c.price.toLocaleString('en-IN') : '—' },
+      { h: 'ST', txt: true, v: c => c.st_colour, c: c => whSt(c.st_colour) },
+      { h: 'Results', txt: true, v: c => c.results ? c.results.days : 999, c: c => c.results ? (c.results.days <= 7 ? whPill(ccSD(c.results.date), 'a') : ccSD(c.results.date)) + (c.results.estimated ? '*' : '') : '—' },
+      { h: 'F&O ban', txt: true, v: c => c.ban ? 1 : 0, c: c => c.ban ? whPill('In ban', 'r') : '—' },
+      { h: '₹1 L buys', num: true, v: c => c.shares_1l, c: c => c.shares_1l != null ? c.shares_1l.toLocaleString('en-IN') + ' sh' + (c.lot ? `<span class="wh-sub">lot ${c.lot.toLocaleString('en-IN')}</span>` : '') : '—' },
+      { h: 'Starter spread (model)', txt: true, v: c => c.plan ? c.plan.sell : null, c: c => c.plan ? `${ccSD(c.plan.expiry)} ${ccStrike(c.plan.buy)}/${ccStrike(c.plan.sell)} PE<span class="wh-sub">${c.plan.lots} lots · ${c.plan.delta.toFixed(2)} delta · max loss ${dhFmtRs(c.plan.max_loss)}</span>` : '<span class="wh-sub">no listed strikes or IV</span>' },
+      { h: 'Credit (est.)', num: true, v: c => c.plan ? c.plan.credit_est : null, c: c => c.plan ? dhFmtRs(c.plan.credit_est) : '—' },
+    ],
+  });
+  root.innerHTML = kpis
+    + `<div class="d2-panel" style="margin-top:13px"><div class="d2-panel-head"><div class="d2-title">Needs action</div><span class="wh-sub">${dhEsc((d.rules && 'Evaluated on the daily close; orders go in the next session') || '')}</span></div>${whActionRows(d)}</div>`
+    + `<div style="margin-top:13px">${wheelsT}</div><div style="margin-top:13px">${candT}</div>`
+    + `<div class="a2-note" style="margin-top:10px">${dhEsc(d.note || '')} You decide quality, news and sector spread; the system only screens RSI(14) below 30 on the daily close. A full-lot wheel counts toward the cap of ${S.full_lot_cap || 5}; stocks still building have no cap. * = estimated results date.</div>`;
+  ccTblApply('whw'); ccTblApply('whc');
 }
 function diSigPill(s) {
   if (s.short_history_days) return '<span class="trend-pill" style="background:var(--surface2);color:var(--text-muted)" title="Too little price history on Yahoo to judge a 52-week low">NO HISTORY</span>';
