@@ -110,9 +110,9 @@ def analyse(bars, live=None):
     for bi, b in enumerate(cb):
         # validity (user, 2026-12-07): an older setup is dead once ANY later bar (the forming bar included) has its HA close back on the wrong side of the 50 EMA
         later = cb[:bi]
-        if b["clean"] and b["col"] == "red" and not b["above"] and b["cross_dn"]:
+        if not b["above"] and b["cross_dn"]:
             ents.append({"side": "CS", "age": b["age"], "prov": b["prov"], "how": "crossed below the 50 EMA", "date": b["date"], "valid": not any(x["above"] for x in later)})
-        if b["clean"] and b["col"] == "green" and b["above"] and b["cross_up"]:
+        if b["above"] and b["cross_up"]:
             ents.append({"side": "BPS", "age": b["age"], "prov": b["prov"], "how": "crossed above the 50 EMA", "date": b["date"], "valid": not any(not x["above"] for x in later)})
     out["v3"] = {"entries": ents, "bars": cb}
     # ---- level breach / retest against the immediate HA levels (completed-bar levels, live price)

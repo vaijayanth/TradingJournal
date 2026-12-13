@@ -39,7 +39,7 @@ check("clean red cross down, nothing open = call-sale entry", len(e) == 1 and e[
 e = v.signals(stock([leg("CE", 120)]), row(idle), set())["entries"]
 check("same with a short call open = add", e[0]["kind"] == "add")
 unclean = [bar("red", "below", "down", True, clean=False), bar("green", "below"), bar("green", "above")]
-check("an unclean candle gives no entry", not v.signals(stock(), row(unclean), set())["entries"])
+check("an unclean candle still gives an entry on a cross (clean rule removed 2026-12-13)", bool(v.signals(stock(), row(unclean), set())["entries"]))
 flip = [bar("red", "below", None, True), bar("red", "below"), bar("red", "below")]
 e = v.signals(stock(), row(flip), set())["entries"]
 check("a colour flip with no cross is NO entry (flip retired 2026-12-13)", not e)

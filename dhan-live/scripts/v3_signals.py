@@ -93,12 +93,12 @@ def signals(s_, r_, ban):
         return None
     entries = []
     for side, colr, pos, cx, open_ in (("CS", "red", "below", "down", bool(cs)), ("BPS", "green", "above", "up", bool(bps))):
-        b = pick(lambda b: b["clean"] and b["colour"] == colr and b["pos"] == pos and b["cross"] == cx)
+        b = pick(lambda b: b["pos"] == pos and b["cross"] == cx)   # user, 2026-12-13: no clean-candle rule for entries; the user judges the candle
         if b:
             # validity (user, 2026-12-07, LTM: 'big green candle above the 50 EMA, then why CS?'): an OLD setup (the signal bar is not the latest bar) is dead as soon as ANY later bar, today's forming bar included,
             # has its HA close back on the wrong side of the 50 EMA (the user's exit rule: HA crosses back through the EMA). One definition for every table; the page and the CLI list only valid setups.
             later = [x for x in seq if x["age"] < b["age"]]
-            bad = next((x for x in later if x["pos"] != pos), None) if b["age"] > 0 else None
+            bad = next((x for x in later if x["pos"] != pos), None)   # user, 2026-12-13: the signal needs the price to END on its side of the 50 EMA (today's forming bar included), age 0 too
             entries.append({"side": side, "kind": "add" if open_ else "entry", "age": b["age"], "prov": bool(b.get("prov")), "how": "crossed", "date": b["date"], "blocks": blocks,
                             "ha_hi": b.get("hh"), "ha_lo": b.get("ll"), "sig_close": b.get("close"), "valid": bad is None,
                             "invalid": "" if bad is None else ("HA close is back %s its 50 EMA (%s)" % ("above" if pos == "below" else "below", "today so far" if bad.get("prov") else bad["date"]))})
