@@ -140,5 +140,18 @@ check("F stale-GTT findings are passed through", has(r, "F", "HIGH"))
 # stale inputs are called out
 check("an order list from another day is reported as stale", any("cc_orders" in s for s in run(spread, ok_gtt, stale_orders=True)["stale_inputs"]))
 
+# user, 2026-12-14: a spread whose hedge is within 2 listed strikes needs no GTT; a wider hedge still does
+import importlib.util as _iu
+def _mod(n):
+    sp = _iu.spec_from_file_location(n, Path(__file__).parent / (n + ".py")); m = _iu.module_from_spec(sp); sp.loader.exec_module(m); return m
+_so = _mod("scan_options")
+_M = {"NH": {"strikes": {"2026-12-29": {"PE": [80.0, 85.0, 90.0, 95.0, 100.0, 105.0], "CE": []}}}}
+def _L(k, side, q=100):
+    return {"symbol": "NH", "expiry": "2026-12-29", "type": "PE", "strike": k, "side": side, "qty": q, "avg": 5, "ltp": 4, "tradingsymbol": f"NH{k:g}PE"}
+check("near hedge (2 strikes) = no GTT", _so.hedge_is_near(_L(100, "SHORT"), [_L(100, "SHORT"), _L(90, "LONG")], _M))
+check("hedge 3 strikes away = GTT still needed", not _so.hedge_is_near(_L(100, "SHORT"), [_L(100, "SHORT"), _L(85, "LONG")], _M))
+check("no strike list = GTT still needed", not _so.hedge_is_near(_L(100, "SHORT"), [_L(100, "SHORT"), _L(90, "LONG")], {}))
+check("naked short = GTT needed", not _so.hedge_is_near(_L(100, "SHORT"), [_L(100, "SHORT")], _M))
+
 print("\nALL SCAN_OPTIONS TESTS PASSED" if not fails else f"\n{len(fails)} FAILED: {fails}")
 sys.exit(1 if fails else 0)

@@ -35,6 +35,23 @@ def is_spread_short(l, legs):
     return bool(shorts) and sum(x["qty"] for x in longs) >= sum(x["qty"] for x in shorts)
 
 
+HEDGE_NEAR_STRIKES = 2   # user, 2026-12-14: a spread whose hedge sits within 2 listed strikes of the short needs no GTT
+
+
+def hedge_is_near(l, legs, master, n=HEDGE_NEAR_STRIKES):
+    """True when `l` is a spread short whose covering long legs (same stock, expiry, type, a different strike) lie within `n` LISTED strikes of it
+    (counted in the exchange strike list of data/nfo_options.json, so gaps in the list count as one step). Such a spread takes no GTT (user, 2026-12-14);
+    a wider hedge keeps the stop-only 3x GTT. No strike list = not near (the GTT stays required)."""
+    grp = [x for x in legs if x["symbol"] == l["symbol"] and x["expiry"] == l["expiry"] and x["type"] == l["type"]]
+    shorts = [x for x in grp if x["side"] == "SHORT"]
+    ks = ((((master or {}).get(l["symbol"]) or {}).get("strikes") or {}).get(l["expiry"]) or {}).get(l["type"]) or []
+    if l["strike"] not in ks:
+        return False
+    i = ks.index(l["strike"])
+    near = [x for x in grp if x["side"] == "LONG" and x["strike"] != l["strike"] and x["strike"] in ks and abs(ks.index(x["strike"]) - i) <= n]
+    return bool(shorts) and sum(x["qty"] for x in near) >= sum(x["qty"] for x in shorts)
+
+
 def tick(x, up=False):
     n = x / TICK
     return round((math.ceil(n - 1e-9) if up else math.floor(n + 0.5)) * TICK, 2)
@@ -96,6 +113,7 @@ def main():
     stop_buf = cfg.get("gtt_stop_limit_buffer_pct", 1)
     spread_mult = cfg.get("spread_stop_multiple", 3)
     decay = cfg.get("profit_exit_decay_pct", 60)
+    master = load("nfo_options.json").get("symbols", {})
     active = gtt.get("active", {})
     need, skipped = [], []
     for l in sorted(pos["legs"], key=lambda x: (x["symbol"], x["expiry"], x["strike"])):
@@ -103,6 +121,8 @@ def main():
             continue
         # user, 2026-12-09: a SPREAD short takes a stop-only GTT at spread_stop_multiple (3x, user changed 2x to 3x the same day) the sold price and NO profit target (the user closes the whole spread
         # at 75% of max profit); a naked short keeps the 3x stop plus the 70% decay target.
+        if hedge_is_near(l, pos["legs"], master):
+            continue   # user, 2026-12-14: hedge within 2 listed strikes = no GTT required
         spread = is_spread_short(l, pos["legs"])
         trig = tick((spread_mult if spread else mult) * l["avg"])
         if l["ltp"] >= trig:

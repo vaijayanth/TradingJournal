@@ -630,6 +630,23 @@ def _mark_spreads(my):
     return out
 
 
+def _mark_near_hedge(my, master, n=2):
+    """user, 2026-12-14: a spread short whose covering long legs sit within `n` listed strikes (data/nfo_options.json) needs no GTT: sets l['hedge_near']."""
+    ks_all = ((master.get(my[0]["symbol"]) or {}).get("strikes") or {}) if my and my[0].get("symbol") else {}
+    for l in my:
+        l["hedge_near"] = False
+        if l["side"] != "SHORT" or not l.get("spread"):
+            continue
+        ks = (ks_all.get(l["expiry"]) or {}).get(l["type"]) or []
+        if l["strike"] not in ks:
+            continue
+        i = ks.index(l["strike"])
+        grp = [x for x in my if x["expiry"] == l["expiry"] and x["type"] == l["type"]]
+        sq = sum(x["qty"] for x in grp if x["side"] == "SHORT")
+        nq = sum(x["qty"] for x in grp if x["side"] == "LONG" and x["strike"] != l["strike"] and x["strike"] in ks and abs(ks.index(x["strike"]) - i) <= n)
+        l["hedge_near"] = bool(sq) and nq >= sq
+
+
 def spread_alerts(sym, groups):
     """V2 spread alerts (user, 2026-12-03). Judged on the SHORT leg the user actually trades: PROFIT when its premium has fallen to 40% of the sold price or less
     (60% earned), EXIT when it has risen to 2x the sold price (spec: loss alert at 2x credit). The hedge leg's own cost is NOT used: a hedge is often left over from an
@@ -709,7 +726,7 @@ def structure_alerts(sym, my_legs, shares_held, gtt_active):
                         "text": f"{sym} {exp}: short {strikes}{typ} {short_q} qty, hedge {long_q} qty - {long_q - short_q} qty over-hedged"})
     if gtt_active is not None:
         for l in my_legs:
-            if l["side"] == "SHORT" and l.get("tradingsymbol") and l["tradingsymbol"] not in gtt_active:
+            if l["side"] == "SHORT" and l.get("tradingsymbol") and l["tradingsymbol"] not in gtt_active and not l.get("hedge_near"):   # user, 2026-12-14: hedge within 2 listed strikes = no GTT
                 out.append({"level": "WARN", "type": "No GTT placed", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "qty": l["qty"],
                             "concern": "No buy-back GTT on this short", "action": (f"Place stop-only GTT at {l['stop_at']:g} (3x, spread)" if l.get("spread") else f"Place GTT at {l['stop_at']:g} (3x premium)"),
                             "text": f"{sym} {l['expiry']} short {l['strike']:g}{l['type']}: no active buy-back GTT (3x premium stop = {l['stop_at']})"})
@@ -881,6 +898,9 @@ def main():
         my = [dict(l) for l in legs_by.get(sym, [])]
         spot_now = live_px.get(sym, spot)   # live price when it was pulled today, else the last close
         _spr = _mark_spreads(my)
+        for _l in my:
+            _l.setdefault("symbol", sym)
+        _mark_near_hedge(my, master)
         for l in my:
             l["lot"] = lots.get(l["expiry"])
             l["lots"] = round(l["qty"] / l["lot"], 2) if l["lot"] else None

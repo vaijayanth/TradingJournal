@@ -29,6 +29,23 @@ TITLES = {"A": "ORPHANED LONG (bought leg that hedges nothing)", "B": "UNHEDGED 
           "E": "TRIGGER ALREADY PASSED, GTT STILL ACTIVE", "F": "GTT HYGIENE (stale / wrong / off-rule)", "G": "STOP GTT BUT NO PROFIT TARGET"}
 
 
+HEDGE_NEAR_STRIKES = 2   # user, 2026-12-14: a spread whose hedge sits within 2 listed strikes of the short needs no GTT
+
+
+def hedge_is_near(l, legs, master, n=HEDGE_NEAR_STRIKES):
+    """True when `l` is a spread short whose covering long legs (same stock, expiry, type, a different strike) lie within `n` LISTED strikes of it
+    (counted in the exchange strike list of data/nfo_options.json, so gaps in the list count as one step). Such a spread takes no GTT (user, 2026-12-14);
+    a wider hedge keeps the stop-only 3x GTT. No strike list = not near (the GTT stays required)."""
+    grp = [x for x in legs if x["symbol"] == l["symbol"] and x["expiry"] == l["expiry"] and x["type"] == l["type"]]
+    shorts = [x for x in grp if x["side"] == "SHORT"]
+    ks = ((((master or {}).get(l["symbol"]) or {}).get("strikes") or {}).get(l["expiry"]) or {}).get(l["type"]) or []
+    if l["strike"] not in ks:
+        return False
+    i = ks.index(l["strike"])
+    near = [x for x in grp if x["side"] == "LONG" and x["strike"] != l["strike"] and x["strike"] in ks and abs(ks.index(x["strike"]) - i) <= n]
+    return bool(shorts) and sum(x["qty"] for x in near) >= sum(x["qty"] for x in shorts)
+
+
 def is_spread_short(l, legs):
     """Spread test, the SAME definition as the engine's `_mark_spreads` (user, 2026-12-09: GODREJCP 840PE with a long 850PE above it was called naked here but is a spread):
     a short is part of a spread when long legs of the same stock, expiry and type at a different strike (put: above or below, call: above or below, i.e. the v3 debit hedge
@@ -99,6 +116,8 @@ def main():
     active = gtt_d.get("active", {})
     for l in legs:
         if l["side"] == "SHORT" and l["tradingsymbol"] not in active:
+            if hedge_is_near(l, legs, load("nfo_options.json", {}).get("symbols", {})):
+                continue   # user, 2026-12-14: hedge within 2 listed strikes = no GTT required
             sp = is_spread_short(l, legs)   # user, 2026-12-09: spread shorts take a stop-only GTT at 3x
             hit = l["ltp"] >= (cfg["rules"].get("spread_stop_multiple", 3) if sp else mult) * l["avg"]
             add("C", "HIGH" if hit else "WARN", l["symbol"], l["tradingsymbol"], f"No active buy-back GTT (premium {l['ltp']:g}, sold {l['avg']:g}" + (f", already {l['ltp'] / l['avg']:.1f}x: a GTT would fire at once)" if hit else ")"),
