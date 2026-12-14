@@ -203,6 +203,10 @@ def main():
     uni = set(load_json(a.universe)["symbols"])
     excluded = set(load_json(a.excluded)["symbols"]) if Path(a.excluded).exists() else set()
     uni -= excluded                                   # investment-portfolio stocks: out of the F&O dashboard entirely
+    try:                                              # VJ WHEEL stocks (data/wheel.json, user 2026-12-14) are not part of the swing universe: no entry / exit / add signals, not counted as swing positions
+        uni -= set((load_json(DATA / "wheel.json").get("wheels") or {}).keys())
+    except Exception:  # noqa: BLE001
+        pass
     base = load_json(a.baseline)
     trades = load_json(a.trades) if Path(a.trades).exists() else {"closed": [], "last_buy": {}, "entry_dates": {}}
     hist = load_json(a.history) if Path(a.history).exists() else []
