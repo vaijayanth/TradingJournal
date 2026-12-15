@@ -1,39 +1,35 @@
 {
- "as_of": "11 Dec close (official signals), refreshed after the market",
- "written_at": "2026-12-11T23:13:59+05:30",
+ "as_of": "15 Dec close (official signals), refreshed after the market",
+ "written_at": "2026-12-15T19:24:17+05:30",
  "confidence": "low",
- "maturity": "10 closed trades, 49 open positions.",
- "headline": "Shares look early but fine; the option stops are the leak, giving back about as much as the profit targets earn.",
+ "maturity": "10 closed trades, 44 open positions.",
+ "headline": "Early, cannot conclude: the 10 closed trades sit at the bottom of the matched backtest range (6.4 percentile), but 33 of 44 open positions are in profit.",
  "points": [
   {
    "label": "Stops against targets",
-   "text": "The 25 stops that fired cost Rs2.02 lakh, almost exactly what 54 profit targets earned, Rs2.05 lakh. Your 56 early exits by hand earned Rs1.38 lakh, so your own judgement has paid. Worth asking whether a 3x stop is the right layer.",
+   "text": "Four 3x stops fired today and cost Rs39,066, the biggest leak right now. Across 29 stops, the net against 54 profit targets is still Rs35,647 negative, and one stop wipes out about 2.2 target wins.",
    "facts": [
-    "options_today.exit_reasons.cumulative"
+    "options_today.exit_reasons.today",
+    "behaviour.exit_types.stop_vs_target",
+    "behaviour.exit_types.one_stop_erases_n_target_wins"
    ]
   },
   {
-   "label": "Exits outside the rules",
-   "text": "Eight closes made outside the rules, for an event or by hand, lost Rs29,479. That is a smaller leak than the stops, but it is the one fully in your control.",
+   "label": "Closed trades mislead",
+   "text": "The closed shares are only what the stop has cut, one win in 10. The open book is the better read: 75% in profit and about Rs44,273 up. Judge the shares on that until the winners exit.",
    "facts": [
-    "options_today.exit_reasons.cumulative"
+    "swing.open_book",
+    "swing.month_trades"
    ]
   },
   {
    "label": "Entries",
-   "text": "Four of 14 entry signals never became fills (ENRIN, ICICIGI, MFSL, PAYTM), and the filled ones took a median two days. The cost of the misses cannot be priced yet.",
+   "text": "Four of 14 entry signals never became fills (ENRIN, ICICIGI, MFSL, PAYTM), an early hint, not a verdict. Today GAIL (exit) and SWIGGY (entry) are signalled and not yet ordered.",
    "facts": [
-    "adherence_leakage.by_kind.entry"
-   ]
-  },
-  {
-   "label": "Concentration",
-   "text": "Financial Services is 43% of deployed capital against a 40% limit. Live shares are within normal range of comparable backtest trades, so this is a choice, not a problem.",
-   "facts": [
-    "risk_daily.swing_risk",
-    "bootstrap"
+    "adherence_leakage.by_kind.entry",
+    "swing.today"
    ]
   }
  ],
- "action": "Decide whether to trim Financial Services, and say if you want a tighter spread stop tested."
+ "action": "Decide on the GAIL exit and the SWIGGY entry before the next open."
 }
