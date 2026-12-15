@@ -1,41 +1,32 @@
 {
- "as_of": "11 Dec close (official backtester signals)",
- "written_at": "2026-12-11T19:09:26+05:30",
+ "as_of": "14 Dec close (official backtester signals)",
+ "written_at": "2026-12-15T08:34:02+05:30",
  "confidence": "low",
- "maturity": "34 closed swing trades (the closed book is only what the stop has cut); the open book of 178 positions is the better guide.",
- "headline": "Today's four orders all filled and the book is quiet: no new exits or entries, but the short put on SOLARINDS has no hedge or stop, and HCLTECH 1600CE is still open with no stop.",
+ "maturity": "34 closed swing trades (a fair sample, but only what the stop has cut); the open book of 178 positions is the better guide.",
+ "headline": "Early but fine: the 34 closed trades sit inside the matched backtest range (17.1 percentile), and 67.4 percent of the 178 open positions are in profit.",
  "points": [
   {
-   "label": "Swing",
-   "text": "The two exits and two entries ordered last night all filled at the open. Today's official signals show nothing new to sell or buy. Closed trades still look bad only because the stop has cut the losers so far; the open book is the better guide, and it is mostly green with the older positions doing best. Two entries from yesterday, CRAFTSMAN and FINEORG, stay held back as above the position size.",
+   "label": "Stops against targets",
+   "text": "The two 3x stops cost Rs24,782 and the five profit targets earned Rs18,348. One stop wipes out about 3.4 target wins. That is the options leak to fix, ahead of anything in the shares.",
    "facts": [
-    "swing.today",
-    "strategy_layers.book_shape"
+    "behaviour.exit_types"
    ]
   },
   {
-   "label": "Options",
-   "text": "You rolled CUMMINSIND and CGPOWER and closed the BPCL call and the DIXON put today. The four contracts closed netted about Rs534. A new short put on SOLARINDS 18500 has no hedge below it and no stop. HCLTECH 1600CE, BSE 4300CE and INFY 1320CE still have no stop either. The Heikin-Ashi rule flags CGPOWER, HCLTECH and INFY as shorts that need their hedge.",
-   "facts": [
-    "options_today.today",
-    "risk_daily.discipline_checks"
-   ]
-  },
-  {
-   "label": "Events",
-   "text": "Nothing you hold or have an option on has results or an ex-dividend date inside the next 7 days. Results season starts in mid-January.",
-   "facts": [
-    "events.in_window"
-   ]
-  },
-  {
-   "label": "Risk management",
-   "text": "Four of five discipline checks pass. The one that fails is shorts without a stop, which are BPCL, BSE, HCLTECH and INFY. The new SOLARINDS put adds to that list. If every open position hit its Supertrend line the book would be down about Rs41,392.",
+   "label": "Shorts left unprotected",
+   "text": "BSE 4300CE, HCLTECH 1600CE, INFY 1320CE and the unhedged SOLARINDS 18500PE have no stop. A 20 percent gap up in HCLTECH would cost about Rs86,077. SUNTV and TFCILTD flipped red and have no sell order yet.",
    "facts": [
     "risk_daily.discipline_checks",
-    "risk_daily.swing_risk"
+    "risk_daily.stress"
+   ]
+  },
+  {
+   "label": "Fresh entries",
+   "text": "Positions under 8 days old are only 38 percent green, against 82 percent for those over 30 days. That is the normal shape for a young book, not a fault.",
+   "facts": [
+    "strategy_layers.book_shape.open_age_cohorts"
    ]
   }
  ],
- "action": "Hedge or close the SOLARINDS short put, decide stops for BSE, HCLTECH and INFY, and run /refresh-dhan after the next open."
+ "action": "Hedge or close the SOLARINDS put and place the SUNTV and TFCILTD exits before the 09:15 open."
 }
