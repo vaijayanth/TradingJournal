@@ -402,7 +402,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
         c0 = json.loads(cache.read_text(encoding="utf-8"))
         rows = c0.get("rows", {})
         age = (now - datetime.fromisoformat(c0["fetched_at"])).total_seconds() / 60
-        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 14 and "rsi" in rows[s] for s in symbols):
+        if age <= ttl_minutes and all(s in rows and rows[s].get("pv") == 15 and "rsi" in rows[s] for s in symbols):
             return rows
     except Exception:  # noqa: BLE001
         pass
@@ -431,7 +431,7 @@ def _ha_state(symbols, data_dir, ttl_minutes=30):
                 days += 1
             chart[s] = _ha_chart(op, hi, lo, cl, hc, ho, x.index)
             out[s] = {"colour": col[-1], "days": days, "next_open": round(cl[-1], 2), "high5": round(max(hi[-5:]), 2), "low5": round(min(lo[-5:]), 2),
-                      "price": round(cl[-1], 2), "rsi": _rsi14(cl), "bar": str(x.index[-1].date()), "pv": 14, "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), "v3raw": __import__("v3_signals").v3raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _lvl21(hi, lo, x.index))), **_retest(_lvl21(hi, lo, x.index), hi, lo, cl, x.index)}
+                      "price": round(cl[-1], 2), "rsi": _rsi14(cl), "bar": str(x.index[-1].date()), "pv": 15, "open": round(op[-1], 2), "prev": round(cl[-2], 2), "sig": _ha_setups(hi, lo, cl, hc, ho, col, x.index), "v2raw": _v2_raw(hi, lo, cl, hc, ho, col, x.index), "v3raw": __import__("v3_signals").v3raw(hi, lo, cl, hc, ho, col, x.index), **dict(zip(("res", "res_date", "sup", "sup_date"), _lvl21(hi, lo, x.index))), **_retest(_lvl21(hi, lo, x.index), hi, lo, cl, x.index)}
         except Exception:  # noqa: BLE001
             continue
     if out:
@@ -508,6 +508,42 @@ def _lvl_states(ha):
             elif lo3 and lo3 <= r["sup"] * 1.003:
                 r["sup_state"] = "held"
         out[s] = r
+    return out
+
+
+def _gap_alerts(stocks, ha, rules):
+    """Gap alert (user, 2026-12-15): today's open against the previous close is at least gap_alert_pct (default 1.5%) in the direction of an open SHORT leg (gap up with a short call,
+    gap down with a short put). Today's open is the live bar when the broker feed was pulled today (same IST day), otherwise the last completed bar's own open. Information only."""
+    thr = float(rules.get("gap_alert_pct", 1.5))
+    today = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
+    out = []
+    for s in stocks:
+        sym, r = s.get("symbol"), (ha or {}).get(s.get("symbol"))
+        if not r or not s.get("spot"):
+            continue
+        shorts = [l for l in (s.get("legs") or []) if l.get("side") == "SHORT"]
+        if not shorts:
+            continue
+        if r.get("live_open") is not None and r.get("price"):
+            op, pv, day = r["live_open"], r["price"], today
+        elif r.get("open") and r.get("prev"):
+            op, pv, day = r["open"], r["prev"], r.get("bar")
+        else:
+            continue
+        gap = (op / pv - 1) * 100
+        if abs(gap) < thr:
+            continue
+        typ = "CE" if gap > 0 else "PE"
+        cand = [l for l in shorts if (l.get("type") or l.get("opt_type")) == typ]
+        if not cand:
+            continue
+        l = min(cand, key=lambda x: abs(x["strike"] / s["spot"] - 1))
+        d = abs(l["strike"] / s["spot"] - 1) * 100
+        way = "up" if gap > 0 else "down"
+        out.append({"level": "WARN", "type": "Gap", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": typ, "gap_pct": round(gap, 2), "gap_day": day,
+                    "concern": f"Gap {way} {abs(gap):.1f}% on {day} (open {op:g} vs close {pv:g}); short {l['strike']:g}{typ} is {d:.1f}% from the price",
+                    "action": f"Review the short {l['strike']:g}{typ}: gap {way} {abs(gap):.1f}%, {d:.1f}% from the strike",
+                    "text": f"{sym}: gap {way} {abs(gap):.1f}% against the short {l['strike']:g}{typ} ({d:.1f}% from the price)"})
     return out
 
 
@@ -1034,6 +1070,7 @@ def main():
         r_ = _ha.get(s_.get("symbol"))
         if r_:
             s_["ha_res_state"], s_["ha_sup_state"] = r_.get("res_state"), r_.get("sup_state")
+    alerts.extend(_gap_alerts(stocks, _ha, rules))
     alerts.extend(_ha_alerts(stocks, _ha))
     # Options Strategy V2 signals (phase 1, read-only): the ranked entry list of the Options page and the -v2-signal skills. Information only.
     _bans = _ban_symbols(DATA)[0]
