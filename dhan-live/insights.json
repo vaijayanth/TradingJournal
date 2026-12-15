@@ -1,32 +1,34 @@
 {
- "as_of": "14 Dec close (official backtester signals)",
- "written_at": "2026-12-15T08:34:02+05:30",
+ "as_of": "15 Dec close (official signals), refreshed after the market",
+ "written_at": "2026-12-15T19:49:45+05:30",
  "confidence": "low",
- "maturity": "34 closed swing trades (a fair sample, but only what the stop has cut); the open book of 178 positions is the better guide.",
- "headline": "Early but fine: the 34 closed trades sit inside the matched backtest range (17.1 percentile), and 67.4 percent of the 178 open positions are in profit.",
+ "maturity": "36 closed trades, 176 open positions.",
+ "headline": "Early but fine: the 36 closed trades sit inside the matched backtest range (16.5 percentile), and 66.5 percent of the 176 open positions are in profit.",
  "points": [
   {
-   "label": "Stops against targets",
-   "text": "The two 3x stops cost Rs24,782 and the five profit targets earned Rs18,348. One stop wipes out about 3.4 target wins. That is the options leak to fix, ahead of anything in the shares.",
-   "facts": [
-    "behaviour.exit_types"
-   ]
-  },
-  {
    "label": "Shorts left unprotected",
-   "text": "BSE 4300CE, HCLTECH 1600CE, INFY 1320CE and the unhedged SOLARINDS 18500PE have no stop. A 20 percent gap up in HCLTECH would cost about Rs86,077. SUNTV and TFCILTD flipped red and have no sell order yet.",
+   "text": "The SOLARINDS 18500PE short put has been unhedged for 4 days, and the BSE, HCLTECH, INFY and SOLARINDS shorts still have no stop. A 20 percent jump in HCLTECH would be the biggest single hit, about Rs89,649.",
    "facts": [
-    "risk_daily.discipline_checks",
-    "risk_daily.stress"
+    "behaviour.naked",
+    "risk_daily.option_risk",
+    "risk_daily.discipline_checks"
    ]
   },
   {
-   "label": "Fresh entries",
-   "text": "Positions under 8 days old are only 38 percent green, against 82 percent for those over 30 days. That is the normal shape for a young book, not a fault.",
+   "label": "Stops against targets",
+   "text": "Two 3x stops cost Rs24,782 against Rs18,348 earned by five profit targets, so one stop wipes out about 3.4 target wins. Seven contracts is an early hint, not a pattern.",
    "facts": [
-    "strategy_layers.book_shape.open_age_cohorts"
+    "behaviour.exit_types.stop_vs_target",
+    "behaviour.exit_types.one_stop_erases_n_target_wins"
+   ]
+  },
+  {
+   "label": "Missed entries",
+   "text": "30 of 111 entry signals never became fills, a fill rate of 72.7 percent on a fair sample. The misses have risen about 9.31 percent on average since their signal.",
+   "facts": [
+    "adherence_leakage.by_kind.entry"
    ]
   }
  ],
- "action": "Hedge or close the SOLARINDS put and place the SUNTV and TFCILTD exits before the 09:15 open."
+ "action": "Place the GAIL and RAYMOND exits, then protect or close the four shorts with no stop."
 }
