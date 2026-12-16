@@ -1,6 +1,6 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-16T18:52:01+05:30",
+ "generated_at": "2026-12-16T18:54:43+05:30",
  "as_of": "2026-12-16",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
@@ -946,12 +946,12 @@
   "robustness": {
    "regime": {
     "nifty_close": 25667.0,
-    "nifty_vs_50dma_pct": 5.6,
+    "nifty_vs_50dma_pct": 5.3,
     "nifty_vs_200dma_pct": 6.9,
-    "nifty_20d_return_pct": 1.5,
+    "nifty_20d_return_pct": 1.1,
     "trend_label": "uptrend (above both the 50 and 200 day averages)",
     "vix": 14.58,
-    "vix_chg_pct": -2.6,
+    "vix_chg_pct": 2.3,
     "vix_1y_percentile_pct": 56.0,
     "vix_1y_low": 9.15,
     "vix_1y_high": 27.89
@@ -1027,7 +1027,7 @@
   },
   "vix": {
    "vix": 14.58,
-   "vix_chg_pct": -2.6,
+   "vix_chg_pct": 2.3,
    "vix_1y_percentile_pct": 56.0,
    "vix_1y_low": 9.15,
    "vix_1y_high": 27.89
@@ -1554,7 +1554,7 @@
    {
     "check": "no guardrail BLOCK",
     "pass": true,
-    "detail": "0 blocks, 2 warnings"
+    "detail": "0 blocks, 1 warnings"
    },
    {
     "check": "every exit signal has an order",
@@ -1563,8 +1563,8 @@
    },
    {
     "check": "every short option has a stop",
-    "pass": false,
-    "detail": "IDFCFIRSTB, MAHABANK, SHRIRAMFIN, WIPRO"
+    "pass": true,
+    "detail": "all stopped"
    },
    {
     "check": "no add-on deviation",
@@ -1577,12 +1577,11 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 4,
+  "checks_passed": 5,
   "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
-   "signals for 2026-12-16 are PROVISIONAL (Yahoo bars for 306 stocks; the backtester's last publish is 2026-12-15). Re-run the refresh after it publishes.",
-   "3 invalid GTT orders (2 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
+   "signals for 2026-12-16 are PROVISIONAL (Yahoo bars for 306 stocks; the backtester's last publish is 2026-12-15). Re-run the refresh after it publishes."
   ],
   "swing_risk": {
    "deep_losers_n": 1,
