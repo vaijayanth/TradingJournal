@@ -49,6 +49,14 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 
 # ---------------- helpers ----------------
+# Zerodha AMO orders carry AMO REQ RECEIVED / OPEN / TRIGGER PENDING, not Dhan's PENDING (user, 2026-12-16: the page showed 'Not ordered' for placed exits)
+_PENDING_ST = {"PENDING", "TRANSIT", "AMO REQ RECEIVED", "OPEN", "TRIGGER PENDING"}
+
+
+def _is_pending(st):
+    return str(st or "").upper() in _PENDING_ST
+
+
 def f(level, gid, msg, symbol=None):
     return {"id": gid, "level": level, "symbol": symbol, "msg": msg}
 
@@ -280,7 +288,7 @@ def evaluate(ctx, now):
     deployed = sum(p["qty"] * p["avg_cost"] for p in positions if p.get("qty") and p.get("avg_cost"))
     if base and deployed > base * cfg["deployed_warn_pct_of_base"] / 100:
         out.append(f("WARN", "C1", f"deployed capital Rs{deployed:,.0f} exceeds {cfg['deployed_warn_pct_of_base']}% of the Rs{base:,.0f} base"))
-    pending_buy = sum((o.get("price") or 0) * o["qty"] for o in orders if o.get("side") == "BUY" and o.get("status") == "PENDING")
+    pending_buy = sum((o.get("price") or 0) * o["qty"] for o in orders if o.get("side") == "BUY" and _is_pending(o.get("status")))
     planned = sum((r.get("qty_to_buy") or 0) * r.get("close", 0) for r in lists["entry"])
     if base and (pending_buy + planned + deployed) > base:
         out.append(f("WARN", "C3", f"deployed Rs{deployed:,.0f} + pending buys Rs{pending_buy:,.0f} + all entry signals Rs{planned:,.0f} would exceed the Rs{base:,.0f} base"))
@@ -301,7 +309,7 @@ def evaluate(ctx, now):
                 out.append(f("WARN", "C2", f"sector {sc} is {v / deployed * 100:.0f}% of deployed capital (limit {cfg['sector_warn_pct']}%)"))
 
     # O orders
-    pend = [o for o in orders if o.get("status") == "PENDING"]
+    pend = [o for o in orders if _is_pending(o.get("status"))]
     by = {}
     for o in pend:
         by.setdefault((o["symbol"], o["side"]), []).append(o)

@@ -9780,7 +9780,7 @@ function dhExtras(force) {
   const get = u => u ? fetch(u + '?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
   window._dhXs[WS.id] = Promise.all([get(DH_ORD_URL), get(DH_XC_URL), get(DH_GD_URL), get(DH_CH_URL), get(DH_UN_URL)]).then(([o, x, gd, ch, un]) => {
     const orders = (o && o.orders) || [], amo = {}, blocked = {};
-    orders.filter(r => r.status === 'PENDING' && r.amo !== false).forEach(r => { const k = r.symbol + '|' + r.side; amo[k] = (amo[k] || 0) + (r.qty || 0); });
+    orders.filter(r => dhIsPending(r.status) && r.amo !== false).forEach(r => { const k = r.symbol + '|' + r.side; amo[k] = (amo[k] || 0) + (r.qty || 0); });
     ((x && x.results) || []).filter(r => !r.ok).forEach(r => { blocked[r.symbol] = (r.reasons || []).join('; '); });
     return { orders, amo, blocked, fetchedAt: o && o.fetched_at, hasOrders: !!o, guard: gd, chartAsOf: ch && ch.as_of, hasChartMeta: !!DH_CH_URL, fnoUni: un };
   });
@@ -9791,6 +9791,9 @@ function dhOwnOrder(o, d) {
   if (!dhCopy().hideOtherOrders || !d) return true;
   return (d.signals.entry || []).some(e => e.symbol === o.symbol) || (d.positions || []).some(p => p.symbol === o.symbol);
 }
+// Order still live at the exchange. ND (Dhan) writes PENDING; AZ (Zerodha) writes AMO REQ RECEIVED / OPEN / TRIGGER PENDING (user, 2026-12-16: AZ exits showed 'Not ordered' while the orders were in).
+const DH_PENDING_ST = new Set(['PENDING', 'TRANSIT', 'AMO REQ RECEIVED', 'OPEN', 'TRIGGER PENDING']);
+const dhIsPending = st => DH_PENDING_ST.has(String(st || '').toUpperCase());
 // 'ok' = a pending after-market order covers the signal quantity, 'blk' = blocked by the cross-check, 'none' = nothing placed
 function dhOrderState(ex, sym, side, qty) {
   if (!ex) return { st: '', why: '' };
@@ -9908,7 +9911,7 @@ function dhStaleAlerts(d, ex) {
   // Orders that should have executed at a session open since they were placed, with no refresh after that open
   if (ex && ex.hasOrders) {
     const byDay = {};
-    ex.orders.filter(o => o.status === 'PENDING' && o.amo !== false && o.placed && dhOwnOrder(o, dhLiveData())).forEach(o => { (byDay[o.placed] = byDay[o.placed] || []).push(o); });
+    ex.orders.filter(o => dhIsPending(o.status) && o.amo !== false && o.placed && dhOwnOrder(o, dhLiveData())).forEach(o => { const pd = String(o.placed).slice(0, 10); (byDay[pd] = byDay[pd] || []).push(o); }); // AZ stores placed as a full IST timestamp, ND as nothing: key by the date
     const snapAt = ex.fetchedAt ? String(ex.fetchedAt).slice(0, 10) : '';
     Object.keys(byDay).sort().forEach(p => {
       const n = dhNextWeekday(p), opened = now.iso > n || (now.iso === n && now.mins >= 9 * 60 + 30);

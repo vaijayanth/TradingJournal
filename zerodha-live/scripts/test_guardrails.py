@@ -130,6 +130,12 @@ check("C3 pending buys over 25% of base = WARN", has(run(c), "C3", "WARN"))
 # O
 c = base(); c["orders"] = [{"symbol": "AAA", "side": "SELL", "qty": 99, "price": 100, "status": "PENDING"}]
 check("O1 oversell order = BLOCK", has(run(c), "O1", "BLOCK", "AAA"))
+c = base(); c["orders"] = [{"symbol": "AAA", "side": "SELL", "qty": 99, "price": None, "status": "AMO REQ RECEIVED"}]
+check("O1 oversell on a Zerodha AMO REQ RECEIVED order = BLOCK (user, 2026-12-16)", has(run(c), "O1", "BLOCK", "AAA"))
+c = base(); c["orders"] = [{"symbol": "AAA", "side": "SELL", "qty": 99, "price": None, "status": "COMPLETE"}]
+check("a COMPLETE order is not pending (no O1)", not has(run(c), "O1", "BLOCK", "AAA"))
+c = base(); c["orders"] = [{"symbol": "ZZZ", "side": "BUY", "qty": 10000, "price": 100, "status": "AMO REQ RECEIVED"}]
+check("C3 pending buys on AMO REQ RECEIVED = WARN", has(run(c), "C3", "WARN"))
 c = base(); c["orders"] = [{"symbol": "AAA", "side": "SELL", "qty": 5, "price": 100, "status": "PENDING"}] * 2
 check("O2 duplicate pending orders = WARN", has(run(c), "O2", "WARN", "AAA"))
 c = base(); c["orders"] = [{"symbol": "QQQ", "side": "BUY", "qty": 1, "price": 100, "status": "PENDING"}]
