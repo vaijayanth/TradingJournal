@@ -1,11 +1,11 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-16T18:48:17+05:30",
+ "generated_at": "2026-12-16T18:52:01+05:30",
  "as_of": "2026-12-16",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
-  "signals_total": 22,
+  "signals_total": 26,
   "by_kind": {
    "entry": {
     "signals": 15,
@@ -26,10 +26,10 @@
     "missed_avg_move_since_signal_pct": null
    },
    "exit": {
-    "signals": 6,
+    "signals": 10,
     "filled": 6,
     "missed": 0,
-    "pending": 0,
+    "pending": 4,
     "fill_rate_pct": 100.0,
     "decided_n": 6,
     "tier": "anecdote",
@@ -55,57 +55,6 @@
    }
   },
   "ledger_tail": [
-   {
-    "date": "2026-11-13",
-    "kind": "entry",
-    "symbol": "POWERINDIA",
-    "side": "BUY",
-    "ref_price": 31595.0,
-    "signal_qty": 1,
-    "outcome": "filled",
-    "fill_date": "2026-11-16",
-    "fill_price": null,
-    "fill_qty": null,
-    "slip_pct": null,
-    "delay_days": 3
-   },
-   {
-    "date": "2026-11-23",
-    "kind": "addon",
-    "symbol": "ASHOKLEY",
-    "side": "BUY",
-    "ref_price": 158.7,
-    "signal_qty": 131,
-    "outcome": "missed"
-   },
-   {
-    "date": "2026-11-25",
-    "kind": "entry",
-    "symbol": "TORNTPHARM",
-    "side": "BUY",
-    "ref_price": 4895.5,
-    "signal_qty": 4,
-    "outcome": "filled",
-    "fill_date": "2026-11-27",
-    "fill_price": null,
-    "fill_qty": null,
-    "slip_pct": null,
-    "delay_days": 2
-   },
-   {
-    "date": "2026-11-26",
-    "kind": "entry",
-    "symbol": "SAGILITY",
-    "side": "BUY",
-    "ref_price": 46.6,
-    "signal_qty": 429,
-    "outcome": "filled",
-    "fill_date": "2026-11-27",
-    "fill_price": null,
-    "fill_qty": null,
-    "slip_pct": null,
-    "delay_days": 1
-   },
    {
     "date": "2026-11-26",
     "kind": "exit",
@@ -259,6 +208,42 @@
     "fill_qty": 113,
     "slip_pct": null,
     "delay_days": 1
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "exit",
+    "symbol": "GODFRYPHLP",
+    "side": "SELL",
+    "ref_price": 1660.0,
+    "signal_qty": 10,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "exit",
+    "symbol": "MAHABANK",
+    "side": "SELL",
+    "ref_price": 94.85,
+    "signal_qty": 243,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "exit",
+    "symbol": "SBIN",
+    "side": "SELL",
+    "ref_price": 1074.0,
+    "signal_qty": 19,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "exit",
+    "symbol": "UNIONBANK",
+    "side": "SELL",
+    "ref_price": 195.65,
+    "signal_qty": 111,
+    "outcome": "pending"
    }
   ],
   "overall_fill_rate_pct": 77.3,
@@ -1573,8 +1558,8 @@
    },
    {
     "check": "every exit signal has an order",
-    "pass": false,
-    "detail": "GODFRYPHLP, MAHABANK, SBIN, UNIONBANK"
+    "pass": true,
+    "detail": "all ordered"
    },
    {
     "check": "every short option has a stop",
@@ -1592,7 +1577,7 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 3,
+  "checks_passed": 4,
   "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
@@ -1695,104 +1680,104 @@
    }
   },
   "rolls": {
-   "snapshots": 19,
+   "snapshots": 20,
    "first_snapshot": "2026-11-20",
-   "last_snapshot": "2026-12-15",
-   "shorts_closed_early": 228,
-   "rolls_n": 77,
-   "rolled_at_a_loss_n": 7,
-   "rolled_at_a_profit_n": 54,
-   "closed_pnl_of_rolled_legs_rs": 149027.0,
+   "last_snapshot": "2026-12-16",
+   "shorts_closed_early": 238,
+   "rolls_n": 83,
+   "rolled_at_a_loss_n": 10,
+   "rolled_at_a_profit_n": 57,
+   "closed_pnl_of_rolled_legs_rs": 155791.0,
    "latest": [
     {
-     "date": "2026-12-15",
-     "symbol": "HINDZINC",
+     "date": "2026-12-16",
+     "symbol": "IDFCFIRSTB",
      "side": "PE",
      "from": [
-      490.0,
+      79.0,
       "2026-12-29"
      ],
      "to": [
-      500.0,
+      75.0,
       "2026-12-29"
      ],
-     "closed_pnl_rs": 2511.25
+     "closed_pnl_rs": -7976.5
     },
     {
-     "date": "2026-12-15",
-     "symbol": "INDUSINDBK",
+     "date": "2026-12-16",
+     "symbol": "IDFCFIRSTB",
      "side": "CE",
      "from": [
-      1030.0,
+      86.0,
       "2026-12-29"
      ],
      "to": [
-      1050.0,
+      85.0,
       "2026-12-29"
      ],
-     "closed_pnl_rs": null
+     "closed_pnl_rs": 9553.25
     },
     {
-     "date": "2026-12-15",
-     "symbol": "JUBLFOOD",
-     "side": "PE",
-     "from": [
-      380.0,
-      "2026-12-29"
-     ],
-     "to": [
-      400.0,
-      "2026-12-29"
-     ],
-     "closed_pnl_rs": 5250.0
-    },
-    {
-     "date": "2026-12-15",
-     "symbol": "LODHA",
-     "side": "CE",
-     "from": [
-      1240.0,
-      "2026-12-29"
-     ],
-     "to": [
-      1260.0,
-      "2026-12-29"
-     ],
-     "closed_pnl_rs": null
-    },
-    {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "symbol": "LTF",
      "side": "PE",
      "from": [
-      250.0,
-      "2026-12-29"
-     ],
-     "to": [
       255.0,
       "2026-12-29"
      ],
-     "closed_pnl_rs": null
+     "to": [
+      250.0,
+      "2026-12-29"
+     ],
+     "closed_pnl_rs": -7537.5
     },
     {
-     "date": "2026-12-15",
-     "symbol": "PNBHOUSING",
+     "date": "2026-12-16",
+     "symbol": "MAHABANK",
      "side": "PE",
      "from": [
-      1040.0,
+      85.0,
       "2026-12-29"
      ],
      "to": [
-      1060.0,
+      83.0,
       "2026-12-29"
      ],
-     "closed_pnl_rs": 3250.0
+     "closed_pnl_rs": -2795.0
+    },
+    {
+     "date": "2026-12-16",
+     "symbol": "SHRIRAMFIN",
+     "side": "CE",
+     "from": [
+      1020.0,
+      "2026-12-29"
+     ],
+     "to": [
+      1000.0,
+      "2026-12-29"
+     ],
+     "closed_pnl_rs": 7796.25
+    },
+    {
+     "date": "2026-12-16",
+     "symbol": "UPL",
+     "side": "CE",
+     "from": [
+      580.0,
+      "2026-12-29"
+     ],
+     "to": [
+      550.0,
+      "2026-12-29"
+     ],
+     "closed_pnl_rs": 7723.5
     }
    ],
    "note": "A roll = a short leg closed before expiry and a new short on the same stock and side first seen on the next snapshot. Snapshots exist only for days a refresh ran, so a roll made and undone between two refreshes is not seen, and legs closed and re-opened the same day are not seen at all."
   },
   "naked": {
-   "today_n": 17,
+   "today_n": 15,
    "unhedged_puts_n": 3,
    "unhedged_puts": [
     {
@@ -1800,99 +1785,94 @@
      "expiry": "2027-01-25",
      "qty": 1500,
      "naked_since": "2026-12-15",
-     "days_naked": 0
+     "days_naked": 1
     },
     {
      "contract": "BEL 380PE",
      "expiry": "2027-01-25",
      "qty": 1425,
      "naked_since": "2026-12-15",
-     "days_naked": 0
+     "days_naked": 1
     },
     {
      "contract": "LT 3300PE",
      "expiry": "2026-12-29",
      "qty": 175,
      "naked_since": "2026-12-15",
-     "days_naked": 0
+     "days_naked": 1
     }
    ],
-   "naked_calls_n": 14,
+   "naked_calls_n": 12,
    "naked_calls_longest": [
     {
      "contract": "ADANIPOWER 225CE",
      "expiry": "2026-12-29",
      "qty": 3550,
      "naked_since": "2026-12-03",
-     "days_naked": 12
+     "days_naked": 13
     },
     {
      "contract": "ALKEM 5650CE",
      "expiry": "2026-12-29",
      "qty": 125,
      "naked_since": "2026-12-03",
-     "days_naked": 12
+     "days_naked": 13
     },
     {
      "contract": "ASHOKLEY 170CE",
      "expiry": "2026-12-29",
      "qty": 5000,
      "naked_since": "2026-12-04",
-     "days_naked": 11
+     "days_naked": 12
     },
     {
      "contract": "ASTRAL 1360CE",
      "expiry": "2026-12-29",
      "qty": 425,
      "naked_since": "2026-12-04",
-     "days_naked": 11
+     "days_naked": 12
     }
    ],
-   "longest_current_days": 12,
-   "longest_put_days": 0,
+   "longest_current_days": 13,
+   "longest_put_days": 1,
    "share_of_snapshots_with_a_naked_short_pct": 100.0,
-   "avg_naked_per_snapshot": 36.7,
+   "avg_naked_per_snapshot": 35.6,
    "peak_naked": 61,
    "peak_date": "2026-12-04",
    "note": "Naked calls are the strategy's design (CS sold without a hedge, protected by the 3x stop; a v3 hedge signal asks for a hedge only on a clean green candle), so an unhedged PUT is the real exposure. Naked = a short with no long of the same stock, expiry and side covering its quantity (the engine's spread definition). Days are calendar days between the first snapshot it appears in and today."
   },
   "concentration": {
-   "snapshots": 20,
+   "snapshots": 21,
    "today": {
-    "date": "2026-12-15",
-    "invested_rs": 896444,
+    "date": "2026-12-16",
+    "invested_rs": 815803,
     "top_sector": "Financial Services",
-    "top_share_pct": 31.4,
-    "positions": 44
+    "top_share_pct": 27.0,
+    "positions": 40
    },
    "five_snapshots_ago": {
-    "date": "2026-12-08",
-    "invested_rs": 1361346,
+    "date": "2026-12-09",
+    "invested_rs": 1381116,
     "top_sector": "Financial Services",
-    "top_share_pct": 44.7,
-    "positions": 46
+    "top_share_pct": 44.1,
+    "positions": 47
    },
    "ten_snapshots_ago": {
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "invested_rs": 1359071,
     "top_sector": "Financial Services",
     "top_share_pct": 48.5,
     "positions": 45
    },
-   "top_share_change_5_pts": -13.3,
-   "top_share_change_10_pts": -17.1,
-   "deployed_change_10_pct": -34.0,
+   "top_share_change_5_pts": -17.1,
+   "top_share_change_10_pts": -21.5,
+   "deployed_change_10_pct": -40.0,
    "peak_top_share": {
     "date": "2026-11-25",
     "sector": "Financial Services",
     "share_pct": 53.3
    },
    "series_tail": [
-    {
-     "date": "2026-12-04",
-     "top_share_pct": 45.5,
-     "invested_rs": 1382065
-    },
     {
      "date": "2026-12-07",
      "top_share_pct": 44.7,
@@ -1927,6 +1907,11 @@
      "date": "2026-12-15",
      "top_share_pct": 31.4,
      "invested_rs": 896444
+    },
+    {
+     "date": "2026-12-16",
+     "top_share_pct": 27.0,
+     "invested_rs": 815803
     }
    ],
    "limit_pct": 40,
