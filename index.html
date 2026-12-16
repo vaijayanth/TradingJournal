@@ -11477,8 +11477,10 @@ function ccSpCalc(sym, type, expiry, legs, S, ivPct, full) {
   return Object.assign(out, { lo, hi, xs, ys, cur, be, pop, sd, T, sg });
 }
 const _ccSpCache = {};
-function ccSpModel(sym, type, full) { const ha = (window._ccHa || {})[sym] || {}, iv = (window._ccIv || {})[sym], g = ccGroupsOf(sym).filter(x => x.type === type)[0]; if (!g || !ha.px) return null; const k = sym + type + g.expiry + (full ? 'f' : ''); if (_ccSpCache[k] && _ccSpCache[k].at === window._ccSpAt) return _ccSpCache[k].m; const m = ccSpCalc(sym, type, g.expiry, g.legs, ha.px, iv, full); _ccSpCache[k] = { at: window._ccSpAt, m }; return m; }
-const ccOpCell = (sym, type, label) => { const ts = type === 'both' ? ['PE', 'CE'] : [type], hot = ts.some(t => { const m = ccSpModel(sym, t, false); return m && m.hot && m.hedged; }); return `<b class="cc-op${hot ? ' hot' : ''}" data-s="${dhEsc(sym)}" data-t="${type}">${label}</b>`; };
+function ccSpModel(sym, type, full, idx) { const ha = (window._ccHa || {})[sym] || {}, iv = (window._ccIv || {})[sym], g = ccGroupsOf(sym).filter(x => x.type === type)[idx || 0]; if (!g || !ha.px) return null; const k = sym + type + g.expiry + (full ? 'f' : ''); if (_ccSpCache[k] && _ccSpCache[k].at === window._ccSpAt) return _ccSpCache[k].m; const m = ccSpCalc(sym, type, g.expiry, g.legs, ha.px, iv, full); _ccSpCache[k] = { at: window._ccSpAt, m }; return m; }
+// One payoff panel per expiry, nearest first, at most 3 (user, 2026-12-16: 'i have spreads open for different expiries').
+const ccSpModels = (sym, type, full) => { const ts = type === 'both' ? ['PE', 'CE'] : [type], out = []; ts.forEach(t => { const n = ccGroupsOf(sym).filter(x => x.type === t).length; for (let i = 0; i < n; i++) { const m = ccSpModel(sym, t, full, i); if (m) out.push(m); } }); return out.sort((a, b) => (a.expiry < b.expiry ? -1 : a.expiry > b.expiry ? 1 : 0)).slice(0, 3); };
+const ccOpCell = (sym, type, label) => { const ms = ccSpModels(sym, type, false), hot = ms.some(m => m.hot && m.hedged), ne = new Set(ms.map(m => m.type + m.expiry)).size; return `<b class="cc-op${hot ? ' hot' : ''}" data-s="${dhEsc(sym)}" data-t="${type}"${ne > 1 ? ` title="${ne} expiries: hover shows one payoff graph per expiry"` : ''}>${label}${ne > 1 ? ` <small style="font-weight:500">×${ne}</small>` : ''}</b>`; };
 function ccOpSvg(m) {
   const W = 760, H = 400, ml = 56, mr = 12, ha = (window._ccHa || {})[m.sym] || {}, call = m.type === 'CE', G = 'var(--green)', R = 'var(--red)', MU = 'var(--text-muted)', V = '#a78bfa', A = 'var(--amber)';
   // strike labels (user, 2026-12-09: 'BOUGHT 1000PE / SOLD 1000PE overlap and are not legible'): short 'Sold 1000' / 'Bought 980' pills in a band above the plot, packed into as many rows as needed so no two pills overlap
@@ -11532,7 +11534,7 @@ function ccOpPanel(m) {
     const key = t.dataset.s + t.dataset.t; if (shown === key) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
-      const ts = t.dataset.t === 'both' ? ['PE', 'CE'] : [t.dataset.t], ms = ts.map(x => ccSpModel(t.dataset.s, x, true)).filter(Boolean); if (!ms.length || !t.isConnected) return;
+      const ms = ccSpModels(t.dataset.s, t.dataset.t, true); if (!ms.length || !t.isConnected) return;
       const p = el(); p.style.setProperty('--n', ms.length); p.innerHTML = ms.map(ccOpPanel).join(''); p.style.display = 'flex'; shown = key;
       const r = t.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
       p.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.right + 12)) + 'px'; p.style.top = Math.max(8, Math.min(window.innerHeight - ph - 8, r.top - 20)) + 'px';
