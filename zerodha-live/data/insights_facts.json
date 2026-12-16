@@ -1,7 +1,7 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-15T19:43:42+05:30",
- "as_of": "2026-12-15",
+ "generated_at": "2026-12-16T18:48:17+05:30",
+ "as_of": "2026-12-16",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
@@ -9,11 +9,11 @@
   "by_kind": {
    "entry": {
     "signals": 15,
-    "filled": 10,
+    "filled": 11,
     "missed": 4,
-    "pending": 1,
-    "fill_rate_pct": 71.4,
-    "decided_n": 14,
+    "pending": 0,
+    "fill_rate_pct": 73.3,
+    "decided_n": 15,
     "tier": "weak",
     "avg_slippage_pct": null,
     "median_delay_days": 2.0,
@@ -27,14 +27,14 @@
    },
    "exit": {
     "signals": 6,
-    "filled": 5,
+    "filled": 6,
     "missed": 0,
-    "pending": 1,
+    "pending": 0,
     "fill_rate_pct": 100.0,
-    "decided_n": 5,
+    "decided_n": 6,
     "tier": "anecdote",
     "avg_slippage_pct": null,
-    "median_delay_days": 3.0,
+    "median_delay_days": 2.0,
     "missed_symbols": [],
     "missed_avg_move_since_signal_pct": null
    },
@@ -239,7 +239,12 @@
     "side": "BUY",
     "ref_price": 216.02,
     "signal_qty": 92,
-    "outcome": "pending"
+    "outcome": "filled",
+    "fill_date": "2026-12-16",
+    "fill_price": null,
+    "fill_qty": null,
+    "slip_pct": null,
+    "delay_days": 1
    },
    {
     "date": "2026-12-15",
@@ -248,186 +253,209 @@
     "side": "SELL",
     "ref_price": 186.65,
     "signal_qty": 113,
-    "outcome": "pending"
+    "outcome": "filled",
+    "fill_date": "2026-12-16",
+    "fill_price": null,
+    "fill_qty": 113,
+    "slip_pct": null,
+    "delay_days": 1
    }
   ],
-  "overall_fill_rate_pct": 75.0,
-  "overall_decided_n": 20,
+  "overall_fill_rate_pct": 77.3,
+  "overall_decided_n": 22,
   "note": "Signals come from the git history of the signals file; a fill is a same-side fill within 6 calendar days after the signal date; slippage is positive when the fill was worse than the signal close. AZ has no per-fill ledger, so entry and add-on slippage is not available (exit slippage uses the recorded exit price). A 'missed' signal can also be a fill the ledger never captured (a day the refresh did not run), so check the symbol before calling it an execution miss."
  },
  "bootstrap": {
-  "n_live_closed": 10,
+  "n_live_closed": 11,
   "tier": "weak",
   "pool_n_all": 1997,
-  "pool_n_matched": 879,
-  "window_days": 36,
-  "pool_note": "post-2022 AZ backtest trades (the walk-forward base case); matched pool = trades that closed within 36 days, like the live ones",
-  "live_mean_pct": -9.79,
-  "live_win_rate_pct": 10.0,
-  "matched_pool_mean_pct": -7.2,
-  "matched_pool_win_rate_pct": 5.2,
+  "pool_n_matched": 907,
+  "window_days": 37,
+  "pool_note": "post-2022 AZ backtest trades (the walk-forward base case); matched pool = trades that closed within 37 days, like the live ones",
+  "live_mean_pct": -8.46,
+  "live_win_rate_pct": 18.2,
+  "matched_pool_mean_pct": -7.14,
+  "matched_pool_win_rate_pct": 5.4,
   "full_pool_mean_pct": 3.28,
   "full_pool_win_rate_pct": 37.0,
-  "mean_percentile": 6.4,
-  "win_rate_percentile": 90.5,
+  "mean_percentile": 18.1,
+  "win_rate_percentile": 98.3,
   "draws": 10000,
   "flag": "within_normal_range",
   "open_book": {
-   "n": 44,
-   "in_profit_pct": 75.0,
-   "avg_gain_pct": 7.25,
-   "avg_loss_pct": -3.89
+   "n": 40,
+   "in_profit_pct": 67.5,
+   "avg_gain_pct": 7.14,
+   "avg_loss_pct": -2.85
   },
   "note": "Matched comparison removes the young-book bias but still ignores that live trades are early exits only; bootstrap measures sampling noise only."
  },
  "openrisk": {
-  "open_positions": 44,
-  "invested_rs": 896445.0,
+  "open_positions": 40,
+  "invested_rs": 815804.0,
   "below_minus6_count": 1,
-  "below_minus6_invested_rs": 19170.0,
-  "below_minus6_share_pct": 2.1,
+  "below_minus6_invested_rs": 20099.0,
+  "below_minus6_share_pct": 2.5,
   "below_minus6_symbols": [
-   "GODFRYPHLP"
+   "SAGILITY"
   ],
   "worst_positions": [
    {
-    "symbol": "GODFRYPHLP",
-    "pl_pct": -10.4
+    "symbol": "SAGILITY",
+    "pl_pct": -6.3
    },
    {
-    "symbol": "SAGILITY",
-    "pl_pct": -5.2
+    "symbol": "WIPRO",
+    "pl_pct": -5.5
    },
    {
     "symbol": "RADICO",
-    "pl_pct": -4.4
+    "pl_pct": -4.5
+   },
+   {
+    "symbol": "UNITDSPR",
+    "pl_pct": -4.2
    },
    {
     "symbol": "NHPC",
     "pl_pct": -4.1
-   },
-   {
-    "symbol": "UNITDSPR",
-    "pl_pct": -3.8
    }
   ],
-  "pnl_if_all_hit_line_rs": -35177,
-  "extra_loss_if_all_hit_line_rs": -57541,
+  "pnl_if_all_hit_line_rs": -34710,
+  "extra_loss_if_all_hit_line_rs": -48347,
   "top_sectors": [
    {
     "sector": "Financial Services",
-    "share_pct": 31.4
+    "share_pct": 27.0
    },
    {
     "sector": "Industrials",
-    "share_pct": 13.9
+    "share_pct": 15.3
    },
    {
     "sector": "Technology",
-    "share_pct": 12.3
+    "share_pct": 13.5
    }
   ],
   "note": "Stop-out figure = projection.json: loss if every open position exited on its own Supertrend line today."
  },
  "trend": {
   "universe": 216,
-  "green": 148,
-  "green_share_pct": 68.5,
-  "fresh_green_flips_today": 2,
-  "fresh_red_flips_today": 2,
-  "holds": 44,
+  "green": 137,
+  "green_share_pct": 63.4,
+  "fresh_green_flips_today": 0,
+  "fresh_red_flips_today": 8,
+  "holds": 40,
   "holds_green_share_pct": 100.0,
-  "entries_today": 1,
-  "exits_today": 1,
+  "entries_today": 0,
+  "exits_today": 4,
   "addons_today": 0,
-  "green_share_pct_own_percentile": 8.0,
-  "fresh_green_flips_today_own_percentile": 92.0,
-  "fresh_red_flips_today_own_percentile": 77.0,
-  "entries_today_own_percentile": 85.0,
-  "history_days": 13,
+  "green_share_pct_own_percentile": 7.0,
+  "fresh_green_flips_today_own_percentile": 50.0,
+  "fresh_red_flips_today_own_percentile": 100.0,
+  "entries_today_own_percentile": 43.0,
+  "history_days": 14,
   "note": "Breadth = share of the F&O universe with a green Supertrend (covered_call_signals.json); percentiles against own history appear after 10 days."
  },
  "options": {
-  "open_legs": 261,
-  "short_legs": 133,
-  "long_legs": 128,
+  "open_legs": 262,
+  "short_legs": 135,
+  "long_legs": 127,
   "realised_today": {
-   "contracts_closed": 12,
-   "pnl_rs": -12898.0,
+   "contracts_closed": 16,
+   "pnl_rs": 4360.0,
    "contracts": [
     {
-     "contract": "KPITTECH26DEC550PE",
-     "pnl_rs": -11896.0
+     "contract": "WIPRO26DEC190PE",
+     "pnl_rs": -8820.0
     },
     {
-     "contract": "JUBLFOOD26DEC430CE",
-     "pnl_rs": -11812.0
+     "contract": "IDFCFIRSTB26DEC79PE",
+     "pnl_rs": -7976.0
     },
     {
-     "contract": "SUNPHARMA26DEC2080CE",
-     "pnl_rs": -8382.0
+     "contract": "LTF26DEC255PE",
+     "pnl_rs": -7538.0
     },
     {
-     "contract": "RADICO26DEC4300PE",
-     "pnl_rs": -6975.0
+     "contract": "UPL26DEC590CE",
+     "pnl_rs": -5826.0
     },
     {
-     "contract": "RADICO26DEC4000PE",
-     "pnl_rs": -1702.0
+     "contract": "VMM26DEC97CE",
+     "pnl_rs": -3686.0
     },
     {
-     "contract": "HINDZINC26DEC490PE",
-     "pnl_rs": 2511.0
+     "contract": "MAHABANK26DEC85PE",
+     "pnl_rs": -2795.0
     },
     {
-     "contract": "COCHINSHIP26DEC1300CE",
-     "pnl_rs": 2880.0
+     "contract": "LUPIN26DEC1960PE",
+     "pnl_rs": -2189.0
     },
     {
-     "contract": "PNBHOUSING26DEC1040PE",
-     "pnl_rs": 3250.0
+     "contract": "NATIONALUM26DEC360CE",
+     "pnl_rs": -750.0
     },
     {
-     "contract": "BANDHANBNK26DEC185CE",
-     "pnl_rs": 3348.0
+     "contract": "HEROMOTOCO26DEC5950CE",
+     "pnl_rs": 1980.0
     },
     {
-     "contract": "JUBLFOOD26DEC380PE",
-     "pnl_rs": 5250.0
+     "contract": "LUPIN26DEC2000PE",
+     "pnl_rs": 3251.0
     },
     {
-     "contract": "JUBLFOOD26DEC450CE",
-     "pnl_rs": 5250.0
+     "contract": "WIPRO26DEC185PE",
+     "pnl_rs": 3690.0
     },
     {
-     "contract": "BHEL26DEC400PE",
-     "pnl_rs": 5381.0
+     "contract": "VMM26DEC95CE",
+     "pnl_rs": 4947.0
+    },
+    {
+     "contract": "KPITTECH26DEC540PE",
+     "pnl_rs": 4999.0
+    },
+    {
+     "contract": "UPL26DEC580CE",
+     "pnl_rs": 7724.0
+    },
+    {
+     "contract": "SHRIRAMFIN26DEC1020CE",
+     "pnl_rs": 7796.0
+    },
+    {
+     "contract": "IDFCFIRSTB26DEC86CE",
+     "pnl_rs": 9553.0
     }
    ],
    "by_stock": {
-    "KPITTECH": -11896.0,
-    "RADICO": -8678.0,
-    "SUNPHARMA": -8382.0,
-    "JUBLFOOD": -1312.0,
-    "HINDZINC": 2511.0,
-    "COCHINSHIP": 2880.0,
-    "PNBHOUSING": 3250.0,
-    "BANDHANBNK": 3348.0,
-    "BHEL": 5381.0
+    "LTF": -7538.0,
+    "WIPRO": -5130.0,
+    "MAHABANK": -2795.0,
+    "NATIONALUM": -750.0,
+    "LUPIN": 1062.0,
+    "VMM": 1261.0,
+    "IDFCFIRSTB": 1577.0,
+    "UPL": 1897.0,
+    "HEROMOTOCO": 1980.0,
+    "KPITTECH": 4999.0,
+    "SHRIRAMFIN": 7796.0
    },
    "note": "Stock options only (Nifty index options are outside the insights by decision), gross of charges."
   },
   "ledger": {
-   "closed_contracts": 241,
-   "total_pnl_rs": 56058.0,
+   "closed_contracts": 257,
+   "total_pnl_rs": 60418.0,
    "tier": "moderate",
    "puts": {
-    "n": 149,
-    "pnl_rs": 43255.0
+    "n": 157,
+    "pnl_rs": 25877.0
    },
    "calls": {
-    "n": 92,
-    "pnl_rs": 12804.0
+    "n": 100,
+    "pnl_rs": 34541.0
    },
    "first_date": "2026-11-26",
    "note": "Ledger of closed contracts accumulates from the first run of this script; no earlier history is stored by the brokers. Put-vs-call comparison needs about 30 closed contracts per side."
@@ -435,48 +463,48 @@
   "stress": {
    "capital_base_rs": 3000000,
    "grid_pct_of_capital": {
-    "market_-8pct": -8.51,
-    "market_-5pct": -2.42,
-    "market_-3pct": -0.04,
-    "market_+3pct": -4.42,
-    "market_+5pct": -9.49,
-    "market_+10pct": -26.24,
-    "market_-5pct_iv_x1.25": -4.94,
-    "market_-8pct_iv_x1.5": -9.85
+    "market_-8pct": -10.7,
+    "market_-5pct": -3.67,
+    "market_-3pct": -0.74,
+    "market_+3pct": -4.07,
+    "market_+5pct": -9.17,
+    "market_+10pct": -26.78,
+    "market_-5pct_iv_x1.25": -6.31,
+    "market_-8pct_iv_x1.5": -12.29
    },
    "grid_pnl_rs": {
-    "market_-8pct": -255371.0,
-    "market_-5pct": -72585.0,
-    "market_-3pct": -1338.0,
-    "market_+3pct": -132622.0,
-    "market_+5pct": -284637.0,
-    "market_+10pct": -787135.0,
-    "market_-5pct_iv_x1.25": -148227.0,
-    "market_-8pct_iv_x1.5": -295354.0
+    "market_-8pct": -320935.0,
+    "market_-5pct": -110152.0,
+    "market_-3pct": -22110.0,
+    "market_+3pct": -122062.0,
+    "market_+5pct": -275111.0,
+    "market_+10pct": -803338.0,
+    "market_-5pct_iv_x1.25": -189331.0,
+    "market_-8pct_iv_x1.5": -368676.0
    },
    "single_stock_gap_worst": [
     {
-     "symbol": "SHRIRAMFIN",
-     "move": "up 20%",
-     "pnl_rs": -93329.0
-    },
-    {
-     "symbol": "ASHOKLEY",
-     "move": "up 20%",
-     "pnl_rs": -85456.0
-    },
-    {
      "symbol": "JUBLFOOD",
      "move": "down 20%",
-     "pnl_rs": -81659.0
+     "pnl_rs": -83986.0
+    },
+    {
+     "symbol": "DIVISLAB",
+     "move": "down 20%",
+     "pnl_rs": -80452.0
+    },
+    {
+     "symbol": "HINDALCO",
+     "move": "up 20%",
+     "pnl_rs": -77589.0
     }
    ],
    "method": "Black-Scholes repricing of every open leg, implied vol solved from the live option price (fallback stock IV or 30%), all underlyings shocked together (beta 1), expiry unchanged, risk-free 0.065.",
    "limits": "Beta 1 is an assumption; a gap through a stop fills at the gap price, not at 3x."
   },
   "defined_risk": {
-   "put_side_max_loss_if_stocks_to_zero_rs": 2012890.0,
-   "naked_call_stocks": 12,
+   "put_side_max_loss_if_stocks_to_zero_rs": 1980934.0,
+   "naked_call_stocks": 10,
    "spreads_where_3x_stop_cannot_bind": [],
    "spreads_where_3x_stop_cannot_bind_count": 0,
    "note": "Put-side max loss = sum(short strikes x qty) - sum(long strikes x qty) - net credit, the loss if every stock went to zero (an upper bound, not a forecast). A spread's 3x stop cannot bind when 3 x credit >= width."
@@ -487,13 +515,13 @@
      "symbol": "ABCAPITAL",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 155.0
+     "pnl_rs": 1550.0
     },
     {
      "symbol": "ADANIPORTS",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 998.0
+     "pnl_rs": 1686.0
     },
     {
      "symbol": "ALKEM",
@@ -505,133 +533,133 @@
      "symbol": "APARINDS",
      "colour": "red",
      "structure": "short put against a red stock",
-     "pnl_rs": 508.0
+     "pnl_rs": -3432.0
     },
     {
      "symbol": "ASHOKLEY",
      "colour": "red",
      "structure": "short put against a red stock",
-     "pnl_rs": 600.0
+     "pnl_rs": -150.0
     },
     {
      "symbol": "ASIANPAINT",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -725.0
+     "pnl_rs": 575.0
     },
     {
      "symbol": "ASIANPAINT",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 800.0
+     "pnl_rs": -600.0
     },
     {
      "symbol": "AUBANK",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -100.0
+     "pnl_rs": 600.0
     },
     {
      "symbol": "BAJAJ-AUTO",
      "colour": "red",
      "structure": "short put against a red stock",
-     "pnl_rs": 1279.0
+     "pnl_rs": -11.0
     },
     {
      "symbol": "BAJFINANCE",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 488.0
+     "pnl_rs": 1762.0
     },
     {
      "symbol": "BHEL",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 0.0
+     "pnl_rs": -4200.0
     },
     {
      "symbol": "CANBK",
-     "colour": "green",
-     "structure": "short call against a green stock",
-     "pnl_rs": 810.0
+     "colour": "red",
+     "structure": "short put against a red stock",
+     "pnl_rs": -4590.0
     },
     {
      "symbol": "CDSL",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -1116.0
+     "pnl_rs": -119.0
     },
     {
      "symbol": "CGPOWER",
      "colour": "red",
      "structure": "short put against a red stock",
-     "pnl_rs": -382.0
+     "pnl_rs": 128.0
     },
     {
      "symbol": "COLPAL",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 2008.0
+     "pnl_rs": 1870.0
     },
     {
      "symbol": "DABUR",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 1125.0
+     "pnl_rs": 1000.0
     },
     {
      "symbol": "DIXON",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 270.0
+     "pnl_rs": 925.0
     },
     {
      "symbol": "FEDERALBNK",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -750.0
+     "pnl_rs": 1000.0
     },
     {
      "symbol": "GODREJCP",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 850.0
+     "pnl_rs": 450.0
     },
     {
      "symbol": "GODREJPROP",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -1901.0
+     "pnl_rs": -1251.0
     },
     {
      "symbol": "GRASIM",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -4712.0
+     "pnl_rs": -4538.0
     },
     {
      "symbol": "GVT&D",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 481.0
+     "pnl_rs": 88.0
     },
     {
      "symbol": "HINDALCO",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 805.0
+     "pnl_rs": 910.0
     },
     {
      "symbol": "HINDZINC",
      "colour": "red",
      "structure": "short put against a red stock",
-     "pnl_rs": -1470.0
+     "pnl_rs": -2082.0
     },
     {
      "symbol": "ICICIGI",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -569.0
+     "pnl_rs": 358.0
     },
     {
      "symbol": "ICICILIFE",
@@ -641,151 +669,157 @@
     },
     {
      "symbol": "IDFCFIRSTB",
-     "colour": "green",
-     "structure": "short call against a green stock",
-     "pnl_rs": 1948.0
+     "colour": "red",
+     "structure": "short put against a red stock",
+     "pnl_rs": -2875.0
     },
     {
      "symbol": "INDUSINDBK",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 1400.0
+     "pnl_rs": 1260.0
     },
     {
      "symbol": "JINDALSTEL",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 2625.0
+     "pnl_rs": 2031.0
     },
     {
      "symbol": "JSWENERGY",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 968.0
+     "pnl_rs": 1720.0
     },
     {
      "symbol": "JSWSTEEL",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 641.0
+     "pnl_rs": 844.0
     },
     {
      "symbol": "JUBLFOOD",
      "colour": "red",
      "structure": "short put against a red stock",
-     "pnl_rs": -2500.0
+     "pnl_rs": -3875.0
     },
     {
      "symbol": "LODHA",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 4688.0
+     "pnl_rs": 5219.0
     },
     {
      "symbol": "LTF",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -675.0
+     "pnl_rs": 1238.0
+    },
+    {
+     "symbol": "MAHABANK",
+     "colour": "red",
+     "structure": "short put against a red stock",
+     "pnl_rs": 650.0
     },
     {
      "symbol": "MFSL",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -1820.0
+     "pnl_rs": -3660.0
+    },
+    {
+     "symbol": "MOTILALOFS",
+     "colour": "green",
+     "structure": "short call against a green stock",
+     "pnl_rs": 465.0
     },
     {
      "symbol": "MPHASIS",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -3094.0
+     "pnl_rs": -344.0
     },
     {
      "symbol": "NESTLEIND",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 550.0
+     "pnl_rs": -150.0
     },
     {
      "symbol": "NHPC",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 1251.0
+     "pnl_rs": 1529.0
     },
     {
      "symbol": "NTPC",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 300.0
+     "pnl_rs": 900.0
     },
     {
      "symbol": "PGEL",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -1282.0
+     "pnl_rs": -285.0
     },
     {
      "symbol": "PNB",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -320.0
+     "pnl_rs": 320.0
     },
     {
      "symbol": "PNBHOUSING",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 2860.0
+     "pnl_rs": 3250.0
     },
     {
      "symbol": "POWERINDIA",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -210.0
-    },
-    {
-     "symbol": "RECLTD",
-     "colour": "green",
-     "structure": "short call against a green stock",
-     "pnl_rs": 1575.0
+     "pnl_rs": -611.0
     },
     {
      "symbol": "SBICARD",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 560.0
+     "pnl_rs": 1440.0
     },
     {
      "symbol": "TIINDIA",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 2000.0
+     "pnl_rs": 2590.0
     },
     {
      "symbol": "TITAN",
      "colour": "red",
      "structure": "short put against a red stock",
-     "pnl_rs": 604.0
+     "pnl_rs": -639.0
     },
     {
      "symbol": "UPL",
-     "colour": "green",
-     "structure": "short call against a green stock",
-     "pnl_rs": 1897.0
+     "colour": "red",
+     "structure": "short put against a red stock",
+     "pnl_rs": -4472.0
     },
     {
      "symbol": "VBL",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": 1594.0
+     "pnl_rs": 1849.0
     },
     {
-     "symbol": "WAAREEENER",
+     "symbol": "WIPRO",
      "colour": "green",
      "structure": "short call against a green stock",
-     "pnl_rs": -621.0
+     "pnl_rs": 0.0
     }
    ],
-   "count": 50,
-   "pnl_rs": 13381.0,
+   "count": 51,
+   "pnl_rs": -687.0,
    "rule": "put spread on green, short call on red"
   },
   "breakeven_win_rate_pct": 74.1,
@@ -820,17 +854,17 @@
  "swing": {
   "month": "2026-12",
   "month_trades": {
-   "n": 3,
+   "n": 4,
    "tier": "anecdote",
-   "wins": 0,
+   "wins": 1,
    "losses": 3,
-   "win_rate_pct": 0.0,
-   "pnl_rs": -7518.0,
-   "avg_win_pct": null,
+   "win_rate_pct": 25.0,
+   "pnl_rs": -6563.0,
+   "avg_win_pct": 4.79,
    "avg_loss_pct": -10.67,
-   "expectancy_pct": -10.67,
-   "profit_factor": 0.0,
-   "avg_hold_days": 81.7
+   "expectancy_pct": -6.81,
+   "profit_factor": 0.13,
+   "avg_hold_days": 96.5
   },
   "earlier_trades": {
    "n": 7,
@@ -860,143 +894,156 @@
     "avg_hold_days": 66.0
    },
    "2026-12": {
-    "n": 3,
+    "n": 4,
     "tier": "anecdote",
-    "wins": 0,
+    "wins": 1,
     "losses": 3,
-    "win_rate_pct": 0.0,
-    "pnl_rs": -7518.0,
-    "avg_win_pct": null,
+    "win_rate_pct": 25.0,
+    "pnl_rs": -6563.0,
+    "avg_win_pct": 4.79,
     "avg_loss_pct": -10.67,
-    "expectancy_pct": -10.67,
-    "profit_factor": 0.0,
-    "avg_hold_days": 81.7
+    "expectancy_pct": -6.81,
+    "profit_factor": 0.13,
+    "avg_hold_days": 96.5
    }
   },
   "improvement_vs_earlier": {
-   "win_rate_change_pts": -14.3,
-   "expectancy_change_pct_pts": -1.27,
+   "win_rate_change_pts": 10.7,
+   "expectancy_change_pct_pts": 2.59,
    "avg_loss_change_pct_pts": 1.26,
-   "hold_days_change": 15.7,
+   "hold_days_change": 30.5,
    "note": "Month vs all earlier closed trades; direction only until each side has 30 trades."
   },
   "process": {
-   "overall_fill_rate_pct": 75.0,
-   "decided_n": 20,
+   "overall_fill_rate_pct": 77.3,
+   "decided_n": 22,
    "entry_avg_slippage_pct": null
   },
   "today": {
-   "entries_signalled": 1,
-   "entry_names": [
+   "entries_signalled": 0,
+   "entry_names": [],
+   "exits_signalled": 4,
+   "exit_names": [
+    "GODFRYPHLP",
+    "MAHABANK",
+    "SBIN",
+    "UNIONBANK"
+   ],
+   "fills_date": "2026-12-16",
+   "buy_fills_today": 1,
+   "sell_fills_today": 1,
+   "buy_names": [
     "SWIGGY"
    ],
-   "exits_signalled": 1,
-   "exit_names": [
+   "sell_names": [
     "GAIL"
    ],
-   "fills_date": "2026-12-15",
-   "buy_fills_today": 0,
-   "sell_fills_today": 0,
-   "buy_names": [],
-   "sell_names": [],
    "realised_today": {
-    "n": 0,
-    "pnl_rs": 0.0,
-    "trades": []
+    "n": 1,
+    "pnl_rs": 955.0,
+    "trades": [
+     {
+      "symbol": "GAIL",
+      "pl_rs": 955.0,
+      "pl_pct": 4.79
+     }
+    ]
    },
-   "exit_signals_open_pnl_rs": 1147.0
+   "exit_signals_open_pnl_rs": 1130.0
   },
   "open_book": {
-   "positions": 44,
-   "in_profit": 33,
-   "in_profit_pct": 75.0,
-   "unrealised_pnl_rs": 44273.0,
-   "green_share_pct": 68.5
+   "positions": 40,
+   "in_profit": 27,
+   "in_profit_pct": 67.5,
+   "unrealised_pnl_rs": 34607.0,
+   "green_share_pct": 63.4
   },
   "robustness": {
    "regime": {
-    "nifty_close": 25901.0,
-    "nifty_vs_50dma_pct": 6.5,
-    "nifty_vs_200dma_pct": 7.9,
-    "nifty_20d_return_pct": 2.4,
+    "nifty_close": 25667.0,
+    "nifty_vs_50dma_pct": 5.6,
+    "nifty_vs_200dma_pct": 6.9,
+    "nifty_20d_return_pct": 1.5,
     "trend_label": "uptrend (above both the 50 and 200 day averages)",
-    "vix": 14.24,
-    "vix_chg_pct": -4.8,
-    "vix_1y_percentile_pct": 53.0,
+    "vix": 14.58,
+    "vix_chg_pct": -2.6,
+    "vix_1y_percentile_pct": 56.0,
     "vix_1y_low": 9.15,
     "vix_1y_high": 27.89
    },
-   "live_month_expectancy_pct": -10.67,
+   "live_month_expectancy_pct": -6.81,
    "backtest_expectancy_per_trade_pct": 8.26,
    "backtest_post_2022_cagr_pct": "about 20 to 23 (walk-forward 2026-11-24)",
-   "bootstrap_percentile_mean": 6.4,
+   "bootstrap_percentile_mean": 18.1,
    "note": "A trend-following book earns in trends: judge the month against the regime above, not in isolation. A low win rate (backtest 41%) is normal; the avg win / avg loss ratio is what carries it."
   }
  },
  "options_today": {
   "today": {
-   "contracts_closed": 12,
-   "pnl_rs": -12898.0,
-   "winners": 7,
-   "losers": 5,
+   "contracts_closed": 16,
+   "pnl_rs": 4360.0,
+   "winners": 8,
+   "losers": 8,
    "contracts": [
     {
-     "contract": "KPITTECH26DEC550PE",
-     "pnl_rs": -11896.0
+     "contract": "WIPRO26DEC190PE",
+     "pnl_rs": -8820.0
     },
     {
-     "contract": "JUBLFOOD26DEC430CE",
-     "pnl_rs": -11812.0
+     "contract": "IDFCFIRSTB26DEC79PE",
+     "pnl_rs": -7976.0
     },
     {
-     "contract": "SUNPHARMA26DEC2080CE",
-     "pnl_rs": -8382.0
+     "contract": "LTF26DEC255PE",
+     "pnl_rs": -7538.0
     },
     {
-     "contract": "RADICO26DEC4300PE",
-     "pnl_rs": -6975.0
+     "contract": "UPL26DEC590CE",
+     "pnl_rs": -5826.0
     },
     {
-     "contract": "RADICO26DEC4000PE",
-     "pnl_rs": -1702.0
+     "contract": "VMM26DEC97CE",
+     "pnl_rs": -3686.0
     },
     {
-     "contract": "HINDZINC26DEC490PE",
-     "pnl_rs": 2511.0
+     "contract": "MAHABANK26DEC85PE",
+     "pnl_rs": -2795.0
     },
     {
-     "contract": "COCHINSHIP26DEC1300CE",
-     "pnl_rs": 2880.0
+     "contract": "LUPIN26DEC1960PE",
+     "pnl_rs": -2189.0
     },
     {
-     "contract": "PNBHOUSING26DEC1040PE",
-     "pnl_rs": 3250.0
+     "contract": "NATIONALUM26DEC360CE",
+     "pnl_rs": -750.0
     },
     {
-     "contract": "BANDHANBNK26DEC185CE",
-     "pnl_rs": 3348.0
+     "contract": "HEROMOTOCO26DEC5950CE",
+     "pnl_rs": 1980.0
     },
     {
-     "contract": "JUBLFOOD26DEC380PE",
-     "pnl_rs": 5250.0
+     "contract": "LUPIN26DEC2000PE",
+     "pnl_rs": 3251.0
     }
    ],
    "ivp_of_closed_stocks": {
+    "LTF": 62,
+    "WIPRO": 65,
+    "MAHABANK": null,
+    "NATIONALUM": 44,
+    "LUPIN": 50,
+    "VMM": 84,
+    "IDFCFIRSTB": 60,
+    "UPL": 58,
+    "HEROMOTOCO": 62,
     "KPITTECH": 65,
-    "RADICO": 68,
-    "SUNPHARMA": 72,
-    "JUBLFOOD": 73,
-    "HINDZINC": 23,
-    "COCHINSHIP": 52,
-    "PNBHOUSING": 50,
-    "BANDHANBNK": 59,
-    "BHEL": 50
+    "SHRIRAMFIN": 77
    }
   },
   "vix": {
-   "vix": 14.24,
-   "vix_chg_pct": -4.8,
-   "vix_1y_percentile_pct": 53.0,
+   "vix": 14.58,
+   "vix_chg_pct": -2.6,
+   "vix_1y_percentile_pct": 56.0,
    "vix_1y_low": 9.15,
    "vix_1y_high": 27.89
   },
@@ -1006,9 +1053,9 @@
    "stocks_with_ivp": 171
   },
   "ledger": {
-   "closed_contracts": 241,
+   "closed_contracts": 257,
    "tier": "moderate",
-   "total_pnl_rs": 56058.0,
+   "total_pnl_rs": 60418.0,
    "favourites": [
     {
      "symbol": "ANGELONE",
@@ -1037,71 +1084,67 @@
      "win_rate_pct": 67.0
     },
     {
-     "symbol": "KPITTECH",
-     "closed": 1,
-     "pnl_rs": -11896.0,
-     "win_rate_pct": 0.0
-    },
-    {
      "symbol": "HAL",
      "closed": 4,
      "pnl_rs": -11250.0,
      "win_rate_pct": 25.0
+    },
+    {
+     "symbol": "CONCOR",
+     "closed": 4,
+     "pnl_rs": -8688.0,
+     "win_rate_pct": 50.0
     }
    ],
    "ivp_ge_50": {
-    "n": 114,
-    "pnl_rs": 43017.0
+    "n": 128,
+    "pnl_rs": 50922.0
    },
    "ivp_lt_50": {
-    "n": 99,
-    "pnl_rs": 6232.0
+    "n": 100,
+    "pnl_rs": 5482.0
    },
    "note": "Ledger starts 2026-11-26 (brokers keep no history); IVP at close is stored from that day, so the IVP and VIX split needs about 30 closed contracts per bucket. Favourites need at least 5 closed per stock."
   },
   "exit_reasons": {
    "today": {
-    "early profit exit": {
+    "hedge closed": {
+     "n": 6,
+     "pnl_rs": -3762.0
+    },
+    "profit target": {
      "n": 4,
-     "pnl_rs": 14859.0
+     "pnl_rs": 22447.0
     },
     "3x stop (gap backstop)": {
      "n": 4,
-     "pnl_rs": -39066.0
+     "pnl_rs": -27129.0
     },
-    "hedge closed": {
+    "early profit exit": {
      "n": 2,
-     "pnl_rs": 3548.0
-    },
-    "trend flip": {
-     "n": 1,
-     "pnl_rs": 2511.0
-    },
-    "unclear": {
-     "n": 1,
-     "pnl_rs": 5250.0
+     "pnl_rs": 12804.0
     }
    },
    "cumulative": {
     "early profit exit": {
-     "n": 60,
-     "pnl_rs": 153351.0
+     "n": 62,
+     "pnl_rs": 166155.0
     },
     "profit target": {
-     "n": 54,
-     "pnl_rs": 205173.0
+     "n": 58,
+     "pnl_rs": 227620.0
     },
     "hedge closed": {
-     "n": 45,
-     "pnl_rs": -12772.0
+     "n": 51,
+     "pnl_rs": -16535.0
+    },
+    "3x stop (gap backstop)": {
+     "n": 33,
+     "pnl_rs": -267949.0
     },
     "trend flip": {
      "n": 32,
      "pnl_rs": -11585.0
-    },
-    "3x stop (gap backstop)": {
-     "n": 29,
-     "pnl_rs": -240820.0
     },
     "unclear": {
      "n": 13,
@@ -1112,8 +1155,8 @@
      "pnl_rs": -29479.0
     }
    },
-   "short_legs_closed_total": 183,
-   "stop_fired_total": 29,
+   "short_legs_closed_total": 193,
+   "stop_fired_total": 33,
    "stop_fired_today": 4,
    "note": "Reasons are inferred by code from prices and the Supertrend colour (no manual input): profit target = bought back at 44% of the sold price or less, 3x stop = at 2.7x or more, trend flip = colour turned against the structure, else early profit exit or a loss exit outside the rules. The ledger holds reasons from 2026-11-26 only."
   },
@@ -1157,26 +1200,26 @@
     "symbol": "INFY",
     "ivp": 87,
     "iv": 36.0,
-    "colour": "green",
-    "wants": "PUT_SPREAD"
+    "colour": "red",
+    "wants": "CALL"
    }
   ],
   "strategy_profitable": {
    "breakeven_win_rate_pct": 74.1,
-   "open_short_legs": 133,
+   "open_short_legs": 135,
    "structure_vs_colour": {
     "mismatches": [
      {
       "symbol": "ABCAPITAL",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 155.0
+      "pnl_rs": 1550.0
      },
      {
       "symbol": "ADANIPORTS",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 998.0
+      "pnl_rs": 1686.0
      },
      {
       "symbol": "ALKEM",
@@ -1188,133 +1231,133 @@
       "symbol": "APARINDS",
       "colour": "red",
       "structure": "short put against a red stock",
-      "pnl_rs": 508.0
+      "pnl_rs": -3432.0
      },
      {
       "symbol": "ASHOKLEY",
       "colour": "red",
       "structure": "short put against a red stock",
-      "pnl_rs": 600.0
+      "pnl_rs": -150.0
      },
      {
       "symbol": "ASIANPAINT",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -725.0
+      "pnl_rs": 575.0
      },
      {
       "symbol": "ASIANPAINT",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 800.0
+      "pnl_rs": -600.0
      },
      {
       "symbol": "AUBANK",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -100.0
+      "pnl_rs": 600.0
      },
      {
       "symbol": "BAJAJ-AUTO",
       "colour": "red",
       "structure": "short put against a red stock",
-      "pnl_rs": 1279.0
+      "pnl_rs": -11.0
      },
      {
       "symbol": "BAJFINANCE",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 488.0
+      "pnl_rs": 1762.0
      },
      {
       "symbol": "BHEL",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 0.0
+      "pnl_rs": -4200.0
      },
      {
       "symbol": "CANBK",
-      "colour": "green",
-      "structure": "short call against a green stock",
-      "pnl_rs": 810.0
+      "colour": "red",
+      "structure": "short put against a red stock",
+      "pnl_rs": -4590.0
      },
      {
       "symbol": "CDSL",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -1116.0
+      "pnl_rs": -119.0
      },
      {
       "symbol": "CGPOWER",
       "colour": "red",
       "structure": "short put against a red stock",
-      "pnl_rs": -382.0
+      "pnl_rs": 128.0
      },
      {
       "symbol": "COLPAL",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 2008.0
+      "pnl_rs": 1870.0
      },
      {
       "symbol": "DABUR",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 1125.0
+      "pnl_rs": 1000.0
      },
      {
       "symbol": "DIXON",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 270.0
+      "pnl_rs": 925.0
      },
      {
       "symbol": "FEDERALBNK",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -750.0
+      "pnl_rs": 1000.0
      },
      {
       "symbol": "GODREJCP",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 850.0
+      "pnl_rs": 450.0
      },
      {
       "symbol": "GODREJPROP",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -1901.0
+      "pnl_rs": -1251.0
      },
      {
       "symbol": "GRASIM",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -4712.0
+      "pnl_rs": -4538.0
      },
      {
       "symbol": "GVT&D",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 481.0
+      "pnl_rs": 88.0
      },
      {
       "symbol": "HINDALCO",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 805.0
+      "pnl_rs": 910.0
      },
      {
       "symbol": "HINDZINC",
       "colour": "red",
       "structure": "short put against a red stock",
-      "pnl_rs": -1470.0
+      "pnl_rs": -2082.0
      },
      {
       "symbol": "ICICIGI",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -569.0
+      "pnl_rs": 358.0
      },
      {
       "symbol": "ICICILIFE",
@@ -1324,157 +1367,163 @@
      },
      {
       "symbol": "IDFCFIRSTB",
-      "colour": "green",
-      "structure": "short call against a green stock",
-      "pnl_rs": 1948.0
+      "colour": "red",
+      "structure": "short put against a red stock",
+      "pnl_rs": -2875.0
      },
      {
       "symbol": "INDUSINDBK",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 1400.0
+      "pnl_rs": 1260.0
      },
      {
       "symbol": "JINDALSTEL",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 2625.0
+      "pnl_rs": 2031.0
      },
      {
       "symbol": "JSWENERGY",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 968.0
+      "pnl_rs": 1720.0
      },
      {
       "symbol": "JSWSTEEL",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 641.0
+      "pnl_rs": 844.0
      },
      {
       "symbol": "JUBLFOOD",
       "colour": "red",
       "structure": "short put against a red stock",
-      "pnl_rs": -2500.0
+      "pnl_rs": -3875.0
      },
      {
       "symbol": "LODHA",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 4688.0
+      "pnl_rs": 5219.0
      },
      {
       "symbol": "LTF",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -675.0
+      "pnl_rs": 1238.0
+     },
+     {
+      "symbol": "MAHABANK",
+      "colour": "red",
+      "structure": "short put against a red stock",
+      "pnl_rs": 650.0
      },
      {
       "symbol": "MFSL",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -1820.0
+      "pnl_rs": -3660.0
+     },
+     {
+      "symbol": "MOTILALOFS",
+      "colour": "green",
+      "structure": "short call against a green stock",
+      "pnl_rs": 465.0
      },
      {
       "symbol": "MPHASIS",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -3094.0
+      "pnl_rs": -344.0
      },
      {
       "symbol": "NESTLEIND",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 550.0
+      "pnl_rs": -150.0
      },
      {
       "symbol": "NHPC",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 1251.0
+      "pnl_rs": 1529.0
      },
      {
       "symbol": "NTPC",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 300.0
+      "pnl_rs": 900.0
      },
      {
       "symbol": "PGEL",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -1282.0
+      "pnl_rs": -285.0
      },
      {
       "symbol": "PNB",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -320.0
+      "pnl_rs": 320.0
      },
      {
       "symbol": "PNBHOUSING",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 2860.0
+      "pnl_rs": 3250.0
      },
      {
       "symbol": "POWERINDIA",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -210.0
-     },
-     {
-      "symbol": "RECLTD",
-      "colour": "green",
-      "structure": "short call against a green stock",
-      "pnl_rs": 1575.0
+      "pnl_rs": -611.0
      },
      {
       "symbol": "SBICARD",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 560.0
+      "pnl_rs": 1440.0
      },
      {
       "symbol": "TIINDIA",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 2000.0
+      "pnl_rs": 2590.0
      },
      {
       "symbol": "TITAN",
       "colour": "red",
       "structure": "short put against a red stock",
-      "pnl_rs": 604.0
+      "pnl_rs": -639.0
      },
      {
       "symbol": "UPL",
-      "colour": "green",
-      "structure": "short call against a green stock",
-      "pnl_rs": 1897.0
+      "colour": "red",
+      "structure": "short put against a red stock",
+      "pnl_rs": -4472.0
      },
      {
       "symbol": "VBL",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": 1594.0
+      "pnl_rs": 1849.0
      },
      {
-      "symbol": "WAAREEENER",
+      "symbol": "WIPRO",
       "colour": "green",
       "structure": "short call against a green stock",
-      "pnl_rs": -621.0
+      "pnl_rs": 0.0
      }
     ],
-    "count": 50,
-    "pnl_rs": 13381.0,
+    "count": 51,
+    "pnl_rs": -687.0,
     "rule": "put spread on green, short call on red"
    }
   }
  },
  "events": {
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-16",
   "this_month_season": "quiet; year-end positioning",
   "next_month_season": "Q3 results season (mid-Jan to mid-Feb)",
   "exposed_open_positions": [],
@@ -1486,7 +1535,7 @@
     "symbol": "IOC",
     "kind": "ex-dividend",
     "date": "2026-12-18",
-    "days": 3,
+    "days": 2,
     "estimated": true,
     "open_option_legs": 0,
     "short_legs": 0,
@@ -1520,17 +1569,17 @@
    {
     "check": "no guardrail BLOCK",
     "pass": true,
-    "detail": "0 blocks, 3 warnings"
+    "detail": "0 blocks, 2 warnings"
    },
    {
     "check": "every exit signal has an order",
-    "pass": true,
-    "detail": "all ordered"
+    "pass": false,
+    "detail": "GODFRYPHLP, MAHABANK, SBIN, UNIONBANK"
    },
    {
     "check": "every short option has a stop",
-    "pass": true,
-    "detail": "all stopped"
+    "pass": false,
+    "detail": "IDFCFIRSTB, MAHABANK, SHRIRAMFIN, WIPRO"
    },
    {
     "check": "no add-on deviation",
@@ -1543,41 +1592,40 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 5,
+  "checks_passed": 3,
   "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
-   "signal audit: 8 Supertrend rows corrected for special sessions 2026-11-08: CARBORUNIV, GRASIM, JSWENERGY, JUBLFOOD, TECHM, UPL, WAAREEENER, WIPRO; 3 differ from an independent recompute and were left as published: MRPL, ONGC, PFC (data/signal_audit.json)",
-   "1 open option exit / strike-breach alerts on 1 stocks (MPHASIS) - see the Options alerts",
-   "1 invalid GTT orders (0 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
+   "signals for 2026-12-16 are PROVISIONAL (Yahoo bars for 306 stocks; the backtester's last publish is 2026-12-15). Re-run the refresh after it publishes.",
+   "3 invalid GTT orders (2 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
   ],
   "swing_risk": {
    "deep_losers_n": 1,
-   "deep_losers_share_pct": 2.1,
-   "pnl_if_all_hit_line_rs": -35177,
-   "extra_loss_if_all_hit_line_rs": -57541,
+   "deep_losers_share_pct": 2.5,
+   "pnl_if_all_hit_line_rs": -34710,
+   "extra_loss_if_all_hit_line_rs": -48347,
    "top_sector": {
     "sector": "Financial Services",
-    "share_pct": 31.4
+    "share_pct": 27.0
    }
   },
   "option_risk": {
    "stress_pct_of_capital": {
-    "market_-8pct": -8.51,
-    "market_-5pct": -2.42,
-    "market_-3pct": -0.04,
-    "market_+3pct": -4.42,
-    "market_+5pct": -9.49,
-    "market_+10pct": -26.24,
-    "market_-5pct_iv_x1.25": -4.94,
-    "market_-8pct_iv_x1.5": -9.85
+    "market_-8pct": -10.7,
+    "market_-5pct": -3.67,
+    "market_-3pct": -0.74,
+    "market_+3pct": -4.07,
+    "market_+5pct": -9.17,
+    "market_+10pct": -26.78,
+    "market_-5pct_iv_x1.25": -6.31,
+    "market_-8pct_iv_x1.5": -12.29
    },
    "worst_single_stock_gap": {
-    "symbol": "SHRIRAMFIN",
-    "move": "up 20%",
-    "pnl_rs": -93329.0
+    "symbol": "JUBLFOOD",
+    "move": "down 20%",
+    "pnl_rs": -83986.0
    },
-   "naked_call_stocks": 12
+   "naked_call_stocks": 10
   },
   "note": "Discipline score (user, 2026-12-05: the Supertrend-colour check is retired because v3 / Heikin-Ashi is the active option layer) is counted by code from the five checks above; the narrator lists the failed ones first and does not add checks of its own."
  },
@@ -1585,25 +1633,32 @@
   "exit_types": {
    "by_reason": {
     "early profit exit": {
-     "n": 60,
-     "pnl_rs": 153351.0,
-     "avg_rs": 2556.0,
-     "avg_win_rs": 2556.0,
+     "n": 62,
+     "pnl_rs": 166155.0,
+     "avg_rs": 2680.0,
+     "avg_win_rs": 2680.0,
      "avg_loss_rs": null
     },
     "profit target": {
-     "n": 54,
-     "pnl_rs": 205173.0,
-     "avg_rs": 3800.0,
-     "avg_win_rs": 3800.0,
+     "n": 58,
+     "pnl_rs": 227620.0,
+     "avg_rs": 3924.0,
+     "avg_win_rs": 3924.0,
      "avg_loss_rs": null
     },
     "hedge closed": {
-     "n": 45,
-     "pnl_rs": -12772.0,
-     "avg_rs": -284.0,
-     "avg_win_rs": 3249.0,
-     "avg_loss_rs": -2050.0
+     "n": 51,
+     "pnl_rs": -16535.0,
+     "avg_rs": -324.0,
+     "avg_win_rs": 3377.0,
+     "avg_loss_rs": -2175.0
+    },
+    "3x stop (gap backstop)": {
+     "n": 33,
+     "pnl_rs": -267949.0,
+     "avg_rs": -8120.0,
+     "avg_win_rs": null,
+     "avg_loss_rs": -8120.0
     },
     "trend flip": {
      "n": 32,
@@ -1611,13 +1666,6 @@
      "avg_rs": -362.0,
      "avg_win_rs": 1303.0,
      "avg_loss_rs": -2027.0
-    },
-    "3x stop (gap backstop)": {
-     "n": 29,
-     "pnl_rs": -240820.0,
-     "avg_rs": -8304.0,
-     "avg_win_rs": null,
-     "avg_loss_rs": -8304.0
     },
     "loss exit outside the rules (event or manual)": {
      "n": 8,
@@ -1627,18 +1675,18 @@
      "avg_loss_rs": -3685.0
     }
    },
-   "one_stop_erases_n_target_wins": 2.2,
+   "one_stop_erases_n_target_wins": 2.1,
    "stop_vs_target": {
-    "stops_n": 29,
-    "stops_pnl_rs": -240820.0,
-    "targets_n": 54,
-    "targets_pnl_rs": 205173.0,
-    "net_rs": -35647.0
+    "stops_n": 33,
+    "stops_pnl_rs": -267949.0,
+    "targets_n": 58,
+    "targets_pnl_rs": 227620.0,
+    "net_rs": -40329.0
    },
    "ivp_split": {
     "ivp_50_plus": {
-     "n": 88,
-     "pnl_rs": 37025.0
+     "n": 97,
+     "pnl_rs": 47942.0
     },
     "ivp_under_50": {
      "n": 73,
@@ -1893,9 +1941,9 @@
      "symbol": "ENRIN",
      "signal_date": "2026-11-12",
      "ref_price": 3037.7,
-     "price_now": 3410.0,
-     "move_pct": 12.3,
-     "rs_at_signal_qty": 2234.0,
+     "price_now": 3405.0,
+     "move_pct": 12.1,
+     "rs_at_signal_qty": 2204.0,
      "held_now": false,
      "reading": "real miss"
     },
@@ -1903,9 +1951,9 @@
      "symbol": "ICICIGI",
      "signal_date": "2026-11-12",
      "ref_price": 1700.6,
-     "price_now": 1659.5,
+     "price_now": 1660.0,
      "move_pct": -2.4,
-     "rs_at_signal_qty": -452.0,
+     "rs_at_signal_qty": -447.0,
      "held_now": false,
      "reading": "real miss"
     },
@@ -1913,9 +1961,9 @@
      "symbol": "MFSL",
      "signal_date": "2026-11-12",
      "ref_price": 1375.0,
-     "price_now": 1412.4,
-     "move_pct": 2.7,
-     "rs_at_signal_qty": 524.0,
+     "price_now": 1447.7,
+     "move_pct": 5.3,
+     "rs_at_signal_qty": 1018.0,
      "held_now": false,
      "reading": "real miss"
     },
@@ -1923,76 +1971,76 @@
      "symbol": "PAYTM",
      "signal_date": "2026-11-12",
      "ref_price": 1925.0,
-     "price_now": 1649.0,
+     "price_now": 1650.4,
      "move_pct": -14.3,
-     "rs_at_signal_qty": -2760.0,
+     "rs_at_signal_qty": -2746.0,
      "held_now": false,
      "reading": "real miss"
     }
    ],
-   "avg_move_real_misses_pct": -0.4,
-   "rs_at_signal_qty_real_misses": -454.0,
-   "entries_filled_n": 10,
+   "avg_move_real_misses_pct": 0.2,
+   "rs_at_signal_qty_real_misses": 29.0,
+   "entries_filled_n": 11,
    "entries_filled_late_n": 3,
    "median_delay_days": 2.0,
    "note": "Move = price now vs the signal close for entries with no recorded fill; a stock held now is a recording gap, not a miss. The rupee figure uses the signal quantity (the tier size), not a forecast."
   }
  },
  "strategy_layers": {
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-16",
   "source_note": "Fundamentals: Yahoo trailing figures, current, cached up to 7 days; the stock trade data are this broker's own files.",
   "book_shape": {
    "closed": {
-    "n": 10,
+    "n": 11,
     "tier": "weak",
-    "wins": 1,
-    "win_rate_pct": 10,
+    "wins": 2,
+    "win_rate_pct": 18,
     "avg_loss_pct": -11.5,
     "backtest_avg_loss_pct": -9.0
    },
    "open": {
-    "n": 44,
+    "n": 40,
     "tier": "moderate",
-    "green_n": 33,
-    "green_pct": 75,
-    "median_pl_pct": 3.2
+    "green_n": 27,
+    "green_pct": 68,
+    "median_pl_pct": 3.0
    },
    "open_age_cohorts": [
     {
      "age": "0-7 days",
-     "n": 3,
-     "green_pct": 67,
-     "median_pl_pct": 0.4
+     "n": 2,
+     "green_pct": 0,
+     "median_pl_pct": -1.3
     },
     {
      "age": "8-14 days",
-     "n": 6,
-     "green_pct": 17,
-     "median_pl_pct": -2.0
+     "n": 4,
+     "green_pct": 25,
+     "median_pl_pct": -2.7
     },
     {
      "age": "15-30 days",
-     "n": 4,
-     "green_pct": 75,
-     "median_pl_pct": 3.2
+     "n": 6,
+     "green_pct": 83,
+     "median_pl_pct": 3.7
     },
     {
      "age": "31-60 days",
      "n": 2,
      "green_pct": 100,
-     "median_pl_pct": 6.8
+     "median_pl_pct": 5.6
     },
     {
      "age": "over 60 days",
-     "n": 29,
-     "green_pct": 86,
-     "median_pl_pct": 5.3
+     "n": 26,
+     "green_pct": 73,
+     "median_pl_pct": 5.9
     }
    ],
    "open_over_30_days": {
-    "n": 31,
-    "green_pct": 87,
-    "median_pl_pct": 5.3
+    "n": 28,
+    "green_pct": 75,
+    "median_pl_pct": 5.9
    },
    "tail_losses": [
     {
@@ -2002,13 +2050,13 @@
     }
    ],
    "money": {
-    "deployed_rs": 896445,
+    "deployed_rs": 815804,
     "capital_base_rs": 3000000,
-    "deployed_pct_of_base": 29.9,
-    "realised_pl_rs": -23055.86,
-    "unrealised_pl_rs": 45420.0,
-    "combined_pl_rs": 22364.14,
-    "combined_pl_pct_of_deployed": 2.5
+    "deployed_pct_of_base": 27.2,
+    "realised_pl_rs": -22101.01,
+    "unrealised_pl_rs": 35737.61,
+    "combined_pl_rs": 13636.6,
+    "combined_pl_pct_of_deployed": 1.7
    },
    "calmar": {
     "backtest": {
@@ -2018,104 +2066,121 @@
     },
     "walk_forward_note": "AZ has no separate walk-forward; the 10-year run is the reference",
     "live": {
-     "sessions": 24,
+     "sessions": 25,
      "available": false,
      "max_drawdown_pct": -1.1,
-     "return_pct": 0.3,
+     "return_pct": -0.0,
      "from": "2026-11-08",
-     "to": "2026-12-15",
-     "note": "Too early: 24 sessions of curve, a live Calmar needs about 250. The drawdown so far is shown for information."
+     "to": "2026-12-16",
+     "note": "Too early: 25 sessions of curve, a live Calmar needs about 250. The drawdown so far is shown for information."
     },
     "reading": "Calmar = CAGR / max drawdown. Backtest is the benchmark; judge live against it only after about a year. Below 1.0 on a live year means the book earns less than one point per point of drawdown suffered."
    },
    "note_closed_bias": "The closed trades are only what the Supertrend stop has already ejected, so their win rate understates the system (winners are still open); part of the rising green share with age is survivorship, because failed trades leave the cohort. Judge the open book and wait for the winners to exit.",
    "scale_up_gate": {
     "closed_trades_needed": 100,
-    "closed_trades_now": 10,
+    "closed_trades_now": 11,
     "note": "The gate counts closed trades, whose profit factor reads poorly until winners exit; the open book shows the mark-to-market state."
    }
   },
   "quality": {
    "available": true,
-   "coverage_n": 44,
+   "coverage_n": 40,
    "tier": "moderate",
    "open_book": {
-    "n": 44,
-    "median_eps_growth_pct": 20.4,
-    "median_sales_growth_pct": 17.1,
-    "median_roe_pct": 17.1,
+    "n": 40,
+    "median_eps_growth_pct": 15.9,
+    "median_sales_growth_pct": 17.4,
+    "median_roe_pct": 17.0,
     "median_debt_to_equity_pct": 22.4,
-    "median_pe": 38.9,
-    "eps_growth_25_pct_share": 43,
-    "sales_growth_15_pct_share": 61,
-    "roe_15_pct_share": 61,
-    "low_debt_share_pct": 74,
+    "median_pe": 43.9,
+    "eps_growth_25_pct_share": 42,
+    "sales_growth_15_pct_share": 62,
+    "roe_15_pct_share": 59,
+    "low_debt_share_pct": 73,
     "loss_making_share_pct": 23,
     "micro_cap_share_pct": 0
    },
    "top_quartile": {
-    "n": 11,
-    "median_eps_growth_pct": 30.1,
-    "median_sales_growth_pct": 18.3,
-    "median_roe_pct": 19.6,
-    "median_debt_to_equity_pct": 7.9,
-    "median_pe": 43.9,
-    "eps_growth_25_pct_share": 70,
-    "sales_growth_15_pct_share": 70,
-    "roe_15_pct_share": 70,
+    "n": 10,
+    "median_eps_growth_pct": 35.0,
+    "median_sales_growth_pct": 17.9,
+    "median_roe_pct": 16.6,
+    "median_debt_to_equity_pct": 5.3,
+    "median_pe": 53.5,
+    "eps_growth_25_pct_share": 62,
+    "sales_growth_15_pct_share": 62,
+    "roe_15_pct_share": 50,
     "low_debt_share_pct": 71,
-    "loss_making_share_pct": 10,
+    "loss_making_share_pct": 12,
     "micro_cap_share_pct": 0
    },
    "bottom_quartile": {
-    "n": 11,
+    "n": 10,
     "median_eps_growth_pct": 10.4,
-    "median_sales_growth_pct": 13.9,
-    "median_roe_pct": 17.6,
-    "median_debt_to_equity_pct": 22.4,
-    "median_pe": 21.4,
-    "eps_growth_25_pct_share": 30,
-    "sales_growth_15_pct_share": 50,
-    "roe_15_pct_share": 60,
-    "low_debt_share_pct": 90,
-    "loss_making_share_pct": 30,
+    "median_sales_growth_pct": 18.8,
+    "median_roe_pct": 14.1,
+    "median_debt_to_equity_pct": 25.1,
+    "median_pe": 31.5,
+    "eps_growth_25_pct_share": 25,
+    "sales_growth_15_pct_share": 62,
+    "roe_15_pct_share": 50,
+    "low_debt_share_pct": 75,
+    "loss_making_share_pct": 25,
     "micro_cap_share_pct": 0
    },
-   "top_minus_bottom_quality_gap_pts": 23,
-   "fundamentals_separate_winners": true,
+   "top_minus_bottom_quality_gap_pts": 12,
+   "fundamentals_separate_winners": false,
    "price_ahead_of_earnings": [],
    "note": "Yahoo trailing figures as of today, not as of entry; the gap is the average top-minus-bottom difference in the share passing EPS growth 25%, sales growth 15% and ROE 15%."
   },
   "entries": {
-   "n_entries": 1,
-   "scored_n": 1,
+   "n_entries": 0,
+   "scored_n": 0,
    "passes_all_three": [],
-   "weak_on_quality": [
-    "SWIGGY"
-   ],
+   "weak_on_quality": [],
    "tiny_base_flags": [],
-   "entries": [
-    {
-     "symbol": "SWIGGY",
-     "passes": 1,
-     "mcap_cr": 56659,
-     "eps_growth_pct": null,
-     "sales_growth_pct": 36.1,
-     "roe_pct": -26.7,
-     "debt_to_equity_pct": 14.8,
-     "pe": null
-    }
-   ],
+   "entries": [],
    "exits": [
     {
-     "symbol": "GAIL",
-     "passes": 2,
-     "mcap_cr": 122724,
-     "eps_growth_pct": 139.3,
-     "sales_growth_pct": 32.6,
-     "roe_pct": 13.6,
-     "debt_to_equity_pct": 24.9,
-     "pe": 9.5
+     "symbol": "GODFRYPHLP",
+     "passes": 1,
+     "mcap_cr": 26781,
+     "eps_growth_pct": -37.7,
+     "sales_growth_pct": 4.1,
+     "roe_pct": 21.0,
+     "debt_to_equity_pct": 3.6,
+     "pe": 21.4
+    },
+    {
+     "symbol": "MAHABANK",
+     "passes": 3,
+     "mcap_cr": 80361,
+     "eps_growth_pct": 28.1,
+     "sales_growth_pct": 32.7,
+     "roe_pct": 23.3,
+     "debt_to_equity_pct": null,
+     "pe": 10.0
+    },
+    {
+     "symbol": "SBIN",
+     "passes": 0,
+     "mcap_cr": 1033275,
+     "eps_growth_pct": 20.4,
+     "sales_growth_pct": 7.8,
+     "roe_pct": 14.7,
+     "debt_to_equity_pct": null,
+     "pe": 11.5
+    },
+    {
+     "symbol": "UNIONBANK",
+     "passes": 3,
+     "mcap_cr": 156947,
+     "eps_growth_pct": 29.3,
+     "sales_growth_pct": 15.6,
+     "roe_pct": 16.3,
+     "debt_to_equity_pct": null,
+     "pe": 7.0
     }
    ],
    "test": "three tests: EPS growth >= 25%, sales growth >= 15%, ROE >= 15% (Yahoo trailing)"
@@ -2128,16 +2193,16 @@
     "green_pct": null
    },
    "quiet_days": {
-    "cohorts": 25,
-    "names": 51,
-    "green_pct": 63
+    "cohorts": 24,
+    "names": 48,
+    "green_pct": 60
    },
    "tier": "anecdote",
-   "today_batch_size": 1,
+   "today_batch_size": 0,
    "weakest_mature_days": [
     {
      "entry_date": "2026-11-10",
-     "age_days": 35,
+     "age_days": 36,
      "n": 5,
      "green_pct": 20,
      "closed_n": 4,
@@ -2147,51 +2212,51 @@
    "recent": [
     {
      "entry_date": "2026-11-27",
-     "age_days": 18,
+     "age_days": 19,
      "n": 2,
      "green_pct": 50,
      "closed_n": 0,
-     "median_pl_pct": -1.7
+     "median_pl_pct": -1.5
     },
     {
      "entry_date": "2026-12-01",
+     "age_days": 15,
+     "n": 2,
+     "green_pct": 100,
+     "closed_n": 0,
+     "median_pl_pct": 2.7
+    },
+    {
+     "entry_date": "2026-12-02",
      "age_days": 14,
      "n": 3,
      "green_pct": 33,
      "closed_n": 0,
-     "median_pl_pct": -1.2
-    },
-    {
-     "entry_date": "2026-12-02",
-     "age_days": 13,
-     "n": 3,
-     "green_pct": 0,
-     "closed_n": 0,
-     "median_pl_pct": -2.8
+     "median_pl_pct": -1.4
     },
     {
      "entry_date": "2026-12-08",
+     "age_days": 8,
+     "n": 1,
+     "green_pct": 0,
+     "closed_n": 0,
+     "median_pl_pct": -5.5
+    },
+    {
+     "entry_date": "2026-12-09",
      "age_days": 7,
      "n": 1,
      "green_pct": 0,
      "closed_n": 0,
-     "median_pl_pct": -2.8
-    },
-    {
-     "entry_date": "2026-12-09",
-     "age_days": 6,
-     "n": 1,
-     "green_pct": 100,
-     "closed_n": 0,
-     "median_pl_pct": 0.4
+     "median_pl_pct": -1.8
     },
     {
      "entry_date": "2026-12-11",
-     "age_days": 4,
+     "age_days": 5,
      "n": 1,
-     "green_pct": 100,
+     "green_pct": 0,
      "closed_n": 0,
-     "median_pl_pct": 2.0
+     "median_pl_pct": -0.9
     }
    ],
    "note": "Cohorts aged 10+ days only; a handful of big entry days is a pattern to watch, not a rule."
@@ -2200,64 +2265,59 @@
    "market_cap": {
     "micro_below_cr": 2000,
     "open": {
-     "n": 44,
+     "n": 40,
      "micro_pct": 0,
      "median_mcap_cr": 109452
     },
     "open_top_quartile": {
-     "n": 11,
-     "micro_pct": 0,
-     "median_mcap_cr": 107976
-    },
-    "open_bottom_quartile": {
-     "n": 11,
-     "micro_pct": 0,
-     "median_mcap_cr": 96444
-    },
-    "closed": {
      "n": 10,
      "micro_pct": 0,
-     "median_mcap_cr": 41293
+     "median_mcap_cr": 90451
+    },
+    "open_bottom_quartile": {
+     "n": 10,
+     "micro_pct": 0,
+     "median_mcap_cr": 84622
+    },
+    "closed": {
+     "n": 11,
+     "micro_pct": 0,
+     "median_mcap_cr": 44252
     }
    },
    "sector_concentration": {
     "top_two": [
      {
       "sector": "Financial Services",
-      "n": 13
+      "n": 10
      },
      {
       "sector": "Industrials",
       "n": 7
      }
     ],
-    "top_two_share_pct": 45
+    "top_two_share_pct": 42
    },
    "sector_medians": [
     {
-     "sector": "Financial Services",
-     "n": 13,
-     "median_pl_pct": 8.4
-    },
-    {
      "sector": "Industrials",
      "n": 7,
-     "median_pl_pct": 4.7
+     "median_pl_pct": 4.9
+    },
+    {
+     "sector": "Financial Services",
+     "n": 10,
+     "median_pl_pct": 3.7
     },
     {
      "sector": "Healthcare",
      "n": 5,
-     "median_pl_pct": 1.7
+     "median_pl_pct": 3.3
     },
     {
      "sector": "Technology",
      "n": 5,
-     "median_pl_pct": 1.0
-    },
-    {
-     "sector": "Consumer Defensive",
-     "n": 4,
-     "median_pl_pct": -4.1
+     "median_pl_pct": 0.6
     }
    ],
    "hot_sectors": {

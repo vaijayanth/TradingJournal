@@ -1,35 +1,34 @@
 {
- "as_of": "15 Dec close (official signals), refreshed after the market",
- "written_at": "2026-12-15T19:43:44+05:30",
+ "as_of": "16 Dec close (provisional signals), refreshed after the market",
+ "written_at": "2026-12-16T18:48:25+05:30",
  "confidence": "low",
- "maturity": "10 closed trades, 44 open positions.",
- "headline": "Early, cannot conclude: the 10 closed trades sit at the bottom of the matched backtest range (6.4 percentile), but 33 of 44 open positions are in profit.",
+ "maturity": "11 closed trades, 40 open positions.",
+ "headline": "Early, cannot conclude: the closed trades are still too few to read, but 27 of 40 open positions are in profit and about Rs34,607 up.",
  "points": [
   {
-   "label": "Stops against targets",
-   "text": "Four 3x stops fired today and cost Rs39,066, the biggest leak right now. Across 29 stops, the net against 54 profit targets is still Rs35,647 negative, and one stop wipes out about 2.2 target wins.",
+   "label": "Exits without orders",
+   "text": "Four exit signals (GODFRYPHLP, MAHABANK, SBIN, UNIONBANK) have no order yet. That is the process gap to close tonight, not a market view.",
    "facts": [
-    "options_today.exit_reasons.today",
-    "behaviour.exit_types.stop_vs_target",
-    "behaviour.exit_types.one_stop_erases_n_target_wins"
-   ]
-  },
-  {
-   "label": "Closed trades mislead",
-   "text": "The closed shares are only what the stop has cut, one win in 10. The open book is the better read: 75% in profit and about Rs44,273 up. Judge the shares on that until the winners exit.",
-   "facts": [
-    "swing.open_book",
-    "swing.month_trades"
-   ]
-  },
-  {
-   "label": "Entries",
-   "text": "Four of 14 entry signals never became fills (ENRIN, ICICIGI, MFSL, PAYTM), an early hint, not a verdict. Today's GAIL exit and SWIGGY entry are both ordered for the next open.",
-   "facts": [
-    "adherence_leakage.by_kind.entry",
+    "risk_daily.discipline_checks",
     "swing.today"
+   ]
+  },
+  {
+   "label": "Options day",
+   "text": "16 option contracts closed today for about Rs4,360 net, eight winners and eight losers. Four new short legs have no stop yet (IDFCFIRSTB, MAHABANK, SHRIRAMFIN, WIPRO).",
+   "facts": [
+    "options_today.today",
+    "risk_daily.discipline_checks"
+   ]
+  },
+  {
+   "label": "Biggest tail",
+   "text": "A 20% gap down in JUBLFOOD is the worst single-stock case, about Rs83,986. Holding the swing book to its Supertrend lines would cost about Rs34,710.",
+   "facts": [
+    "risk_daily.option_risk.worst_single_stock_gap",
+    "risk_daily.swing_risk"
    ]
   }
  ],
- "action": "Run a refresh after the next open so the GAIL and SWIGGY fills are recorded."
+ "action": "Place the four exit orders tonight and add stops on the four new shorts before the open."
 }
