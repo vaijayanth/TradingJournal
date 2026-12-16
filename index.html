@@ -10980,7 +10980,7 @@ function ccSetV3Globals(d) {
   window._ccV3 = Object.fromEntries((d.stocks || []).filter(x => x.v3).map(x => [x.symbol, x.v3]));
   window._ccLegs = Object.fromEntries((d.stocks || []).filter(x => (x.legs || []).length).map(x => [x.symbol, x.legs]));
   // strike lines and signal markers for the hover chart: short legs, their longs, and the clean-candle signal bars
-  window._ccStrikes = Object.fromEntries((d.stocks || []).filter(x => (x.legs || []).length).map(x => [x.symbol, x.legs.map(l => ({ k: l.strike, t: l.type || l.opt_type, s: l.side }))]));
+  window._ccStrikes = Object.fromEntries((d.stocks || []).filter(x => (x.legs || []).length).map(x => [x.symbol, x.legs.map(l => ({ k: l.strike, t: l.type || l.opt_type, s: l.side, e: l.expiry }))]));
   window._ccSigBars = Object.fromEntries((d.stocks || []).filter(x => x.v3).map(x => [x.symbol, [].concat((x.v3.entries || []).filter(e => !(e.blocks || []).length).map(e => ({ d: e.date, m: e.side, prov: e.prov })), x.v3.hedge ? [{ d: x.v3.hedge.date, m: 'H', prov: x.v3.hedge.prov }] : [], x.v3.release ? [{ d: x.v3.release.date, m: 'R', prov: x.v3.release.prov }] : [])]));
   const tot = {}; (d.stocks || []).forEach(x => { tot[x.symbol] = (x.legs || []).reduce((a, l) => a + (l.pnl_rs || 0), 0); }); window._ccStockPnl = tot;
 }
@@ -11300,7 +11300,7 @@ function ccChartLoad(id) {
   return window._ccChartData[id];
 }
 function ccChartSvg(sym, b) {
-  const W = Math.max(420, Math.min(1100, Math.round(window.innerWidth * 0.6))), H = Math.max(300, Math.min(640, Math.round(window.innerHeight * 0.62), Math.round(W * 0.56))),   /* smaller popover (user, 2026-12-13: too large on a small screen) */ ml = 8, mr = 110, mt = 8, mb = 22, n = b.t.length, h = (window._ccHa || {})[sym] || {};
+  const W = Math.max(420, Math.min(1100, Math.round(window.innerWidth * 0.6))), H = Math.max(300, Math.min(640, Math.round(window.innerHeight * 0.62), Math.round(W * 0.56))),   /* smaller popover (user, 2026-12-13: too large on a small screen) */ ml = 8, mr = (((window._ccStrikes || {})[sym] || []).length ? 156 : 110), mt = 8, mb = 22, n = b.t.length, h = (window._ccHa || {})[sym] || {};
   const ema = []; b.c.forEach((c, i) => ema.push(i ? c * (2 / 52) + ema[i - 1] * (50 / 52) : c));   // 50-day EMA of the close (user, 2026-12-03)
   const lastC = b.c[n - 1], stk = ((window._ccStrikes || {})[sym] || []).filter(q => q.k != null), near10 = q => Math.abs(q.k / lastC - 1) <= 0.15;
   const lv = [h.res, h.sup].filter(v => v != null), vals = b.h.concat(b.l, lv, ema.slice(1), stk.filter(near10).map(q => q.k)), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.04;
@@ -11317,9 +11317,18 @@ function ccChartSvg(sym, b) {
   g += `<polyline points="${ema.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`;
   [[h.res, 'R', R], [h.sup, 'S', G]].forEach(([v, t, c]) => { if (v == null) return; g += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1" stroke-dasharray="5 4"/><text x="${W - mr + 4}" y="${y(v) + 3}" font-size="12" font-weight="700" fill="${c}">${t}</text>`; });
   // open positions (user, 2026-12-05): the short strikes as solid amber lines, the long (hedge) strikes dashed; a strike more than 15% from the price is pinned to the edge of the chart
-  const seen = new Set();
-  stk.forEach((q, qi) => { const key = q.s + q.t + q.k; if (seen.has(key)) return; seen.add(key); const short = q.s === 'SHORT', inr = near10(q), yy = inr ? y(q.k) : (q.k > lastC ? mt + 6 + qi * 11 : H - mb - 6 - qi * 11), col = short ? 'var(--amber)' : 'var(--text-muted)';
-    g += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="${short ? 2.6 : 1}" ${short ? '' : 'stroke-dasharray="2 3"'}/>${short ? `<rect x="${W - mr + 2}" y="${yy - 8}" width="${mr - 4}" height="16" rx="3" fill="var(--amber)"/>` : ''}<text x="${W - mr + 5}" y="${yy + 4}" font-size="12" font-weight="${short ? 700 : 400}" fill="${short ? '#111' : col}">${short ? 'Sold' : 'Long'} ${q.k}${q.t}${inr ? '' : (q.k > lastC ? ' ▲' : ' ▼')}</text>`; });
+  // open positions (user, 2026-12-16: 'the chart just shows the lines'): one line per leg and EXPIRY (label carries the expiry, later expiries are lighter), a tinted band between each sold strike and its hedge so a spread reads as one shape (red CS, green BPS), and a tag per spread with its result (% of max profit, or the P&L when there is no max profit to measure against)
+  const seen = new Set(), exps = [...new Set(stk.map(q => q.e).filter(Boolean))].sort(), fx = e => e ? dhFmtDate(e).replace(/-\d{2}$/, '') : '', yc = k => y(Math.max(lo - pad, Math.min(hi + pad, k)));
+  const mods = (() => { try { return ccSpModels(sym, 'both', false); } catch (e) { return []; } })();
+  mods.forEach(m => { const sh = m.L.filter(l => l.side === 'SHORT'), lg = m.L.filter(l => l.side === 'LONG'); if (!sh.length || !lg.length) return;
+    const s0 = m.type === 'PE' ? Math.max(...sh.map(l => l.k)) : Math.min(...sh.map(l => l.k)), cand = lg.map(l => l.k).filter(k => m.type === 'PE' ? k < s0 : k > s0); if (!cand.length) return;
+    const l0 = m.type === 'PE' ? Math.max(...cand) : Math.min(...cand), y1 = yc(s0), y2 = yc(l0), call = m.type === 'CE';
+    g += `<rect x="${ml}" y="${Math.min(y1, y2)}" width="${W - mr - ml}" height="${Math.max(1, Math.abs(y2 - y1))}" fill="${call ? R : G}" opacity="${exps.indexOf(m.expiry) > 0 ? 0.07 : 0.12}"/>`; });
+  const lblY = []; const place = yy => { let v = yy; for (let t = 0; t < 12 && lblY.some(u => Math.abs(u - v) < 15); t++) v += 15; lblY.push(v); return v; };   // labels keep their line's height but are pushed down until they no longer overlap
+  stk.slice().sort((p, q) => q.k - p.k).forEach((q, qi) => { const key = q.s + q.t + q.k + q.e; if (seen.has(key)) return; seen.add(key); const short = q.s === 'SHORT', later = exps.indexOf(q.e) > 0, inr = near10(q), yy = inr ? y(q.k) : (q.k > lastC ? mt + 6 + qi * 11 : H - mb - 6 - qi * 11), col = short ? 'var(--amber)' : 'var(--text-muted)', ex = exps.length > 1 ? ' · ' + fx(q.e) : '';
+    g += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="${short ? 2.6 : 1}" ${short ? '' : 'stroke-dasharray="2 3"'}${short && later ? ' opacity="0.6"' : ''}/>${(() => { const ly = place(yy); return (short ? `<rect x="${W - mr + 2}" y="${ly - 8}" width="${mr - 4}" height="16" rx="3" fill="var(--amber)"${later ? ' opacity="0.7"' : ''}/>` : '') + `<text x="${W - mr + 5}" y="${ly + 4}" font-size="12" font-weight="${short ? 700 : 400}" fill="${short ? '#111' : col}">${short ? 'Sold' : 'Long'} ${q.k}${q.t}${ex}${inr ? '' : (q.k > lastC ? ' ▲' : ' ▼')}</text>`; })()}`; });
+  mods.slice(0, 3).forEach((m, i) => { const nm = m.hedged ? (m.type === 'PE' ? 'BPS' : 'CS') : (m.type === 'PE' ? 'Short put' : 'CS'), res = m.pct != null ? (m.pct >= 0 ? '+' : '−') + Math.abs(m.pct) + (m.hedged ? '% of max' : '% of premium') : 'open ' + (m.pnl >= 0 ? '+' : '−') + '₹' + Math.abs(Math.round(m.pnl)).toLocaleString('en-IN'), tx = `${nm} ${fx(m.expiry)} · ${res}`, w = Math.round(tx.length * 6.6 + 14), c = m.pnl >= 0 ? G : R, yy = mt + 4 + i * 22;
+    g += `<rect x="${ml + 6}" y="${yy}" width="${w}" height="18" rx="4" fill="var(--surface)" stroke="${c}" stroke-width="1.2" opacity="0.95"/><text x="${ml + 13}" y="${yy + 13}" font-size="12" font-weight="700" fill="${c}">${tx}</text>`; });
   // clean-candle signal bars: CS (red ▼ above the bar), BPS (green ▲ below it), H = hedge signal, R = release signal
   ((window._ccSigBars || {})[sym] || []).forEach(m => { const i = b.t.indexOf(+String(m.d).replace(/-/g, '')); if (i < 0) return;
     if (m.m === 'CS') g += `<text x="${x(i)}" y="${y(b.h[i]) - 4}" font-size="12" text-anchor="middle" fill="${R}">▼</text>`;
