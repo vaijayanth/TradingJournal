@@ -81,9 +81,9 @@ def main():
                 prices = [o["price"] or 0 for o in g["orders"]]
                 if max(prices) < up:
                     add("G5", "WARN", t, g, f"Stop limit {max(prices):g} is below its trigger {up:g}: it may not fill", "Raise the limit above the trigger")
-                ratio = up / leg["avg"]
-                if len(trig) == 1 and up < leg["avg"]:
-                    add("G6", "WARN", t, g, f"Profit target only ({up:g} vs {leg['avg']:g} sold): no stop", f"Add a {mult}x stop GTT")
+                ratio = up / (leg.get("open_avg") or leg["avg"])
+                if len(trig) == 1 and up < (leg.get("open_avg") or leg["avg"]):
+                    add("G6", "WARN", t, g, f"Profit target only ({up:g} vs {(leg.get('open_avg') or leg['avg']):g} sold): no stop", f"Add a {mult}x stop GTT")
                 elif not (mult - 1.0) <= ratio <= (mult + 1.0):
                     add("G6", "WARN", t, g, f"Stop is {ratio:.1f}x the sold price (rule {mult}x)", f"Re-set to {mult * leg['avg']:.2f}")
             if g["expires_at"] and g["expires_at"][:10] < exp:

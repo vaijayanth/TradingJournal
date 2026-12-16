@@ -124,14 +124,14 @@ def main():
         if hedge_is_near(l, pos["legs"], master):
             continue   # user, 2026-12-14: hedge within 2 listed strikes = no GTT required
         spread = is_spread_short(l, pos["legs"])
-        trig = tick((spread_mult if spread else mult) * l["avg"])
+        trig = tick((spread_mult if spread else mult) * (l.get("open_avg") or l["avg"]))
         if l["ltp"] >= trig:
             skipped.append((l, trig))
             continue
         lim = tick(trig * (1 + stop_buf / 100))
         t = {"tradingsymbol": l["tradingsymbol"], "symbol": l["symbol"], "exchange": "NFO", "product": "NRML", "transaction_type": "BUY",
-             "quantity": l["qty"], "sold_avg": l["avg"], "last_price": l["ltp"], "est_value": round(lim * l["qty"])}
-        prof = tick(l["avg"] * (1 - decay / 100))
+             "quantity": l["qty"], "sold_avg": (l.get("open_avg") or l["avg"]), "last_price": l["ltp"], "est_value": round(lim * l["qty"])}
+        prof = tick((l.get("open_avg") or l["avg"]) * (1 - decay / 100))
         if spread:
             t.update({"trigger_type": "single", "trigger_value": trig, "limit_price": lim, "note": f"spread short: stop-only at {spread_mult:g}x sold, no profit target"})
         elif a.single or prof <= 0 or l["ltp"] <= prof:

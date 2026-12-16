@@ -942,12 +942,12 @@ def main():
             l["lots"] = round(l["qty"] / l["lot"], 2) if l["lot"] else None
             l["dist_pct"] = round((l["strike"] / spot_now - 1) * 100, 2)
             if l["side"] == "SHORT":
-                l["stop_at"] = round(mult * l["avg"], 2)
+                l["stop_at"] = round(mult * (l.get("open_avg") or l["avg"]), 2)
                 l["stop_hit"] = l["ltp"] >= l["stop_at"] and not l.get("spread")
                 if l["stop_hit"]:
-                    alerts.append({"level": "EXIT", "type": "3× premium", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "text": f"{sym} {l['expiry']} {l['strike']:g}{l['type']}: premium {l['ltp']} >= {mult}x sold {l['avg']} - close it",
-                                   "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "concern": f"Premium {l['ltp']:g} is {l['ltp'] / l['avg']:.1f}x the {l['avg']:g} sold", "action": "Close now (3x stop hit)"})
-                elif not l.get("spread") and l["ltp"] <= l["avg"] * (1 - rules.get("profit_exit_decay_pct", 60) / 100):
+                    alerts.append({"level": "EXIT", "type": "3× premium", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "text": f"{sym} {l['expiry']} {l['strike']:g}{l['type']}: premium {l['ltp']} >= {mult}x sold {(l.get('open_avg') or l['avg'])} - close it",
+                                   "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "concern": f"Premium {l['ltp']:g} is {l['ltp'] / (l.get('open_avg') or l['avg']):.1f}x the {(l.get('open_avg') or l['avg']):g} sold", "action": "Close now (3x stop hit)"})
+                elif not l.get("spread") and l["ltp"] <= (l.get("open_avg") or l["avg"]) * (1 - rules.get("profit_exit_decay_pct", 60) / 100):
                     alerts.append({"level": "PROFIT", "type": "Profit Exit", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"],
                                    "concern": f"Premium decayed {(1 - l['ltp'] / l['avg']) * 100:.0f}% (sold {l['avg']:g}, now {l['ltp']:g})", "action": "Book profit: buy back",
                                    "text": f"{sym} {l['expiry']} {l['strike']:g}{l['type']}: premium decayed {(1 - l['ltp'] / l['avg']) * 100:.0f}% (sold {l['avg']:g}, now {l['ltp']:g}) - book the profit"})

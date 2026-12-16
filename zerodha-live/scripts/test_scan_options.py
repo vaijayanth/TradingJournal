@@ -153,5 +153,19 @@ check("hedge 3 strikes away = GTT still needed", not _so.hedge_is_near(_L(100, "
 check("no strike list = GTT still needed", not _so.hedge_is_near(_L(100, "SHORT"), [_L(100, "SHORT"), _L(90, "LONG")], {}))
 check("naked short = GTT needed", not _so.hedge_is_near(_L(100, "SHORT"), [_L(100, "SHORT")], _M))
 
+# 2026-12-16: a ROLLED naked short (bought back and re-sold the same day) is stopped at 3x the OPEN lot's price, not at 3x Kite's blended average
+_rolled = leg("RRR", 100, "CE", "SHORT", 100, 8.175, 17); _rolled["open_avg"] = 5.45   # 3x blended = 24.5 (not hit), 3x of the true 5.45 = 16.35 (hit)
+check("C (rolled short) past 3x of the OPEN lot price = HIGH", has(run([_rolled]), "C", "HIGH"))
+_plain = leg("RRR", 100, "CE", "SHORT", 100, 8.175, 17)
+check("C (no open_avg) the blended average is used as before: 17 is under 3 x 8.175", not has(run([_plain]), "C", "HIGH"))
+import io, contextlib, json as _json
+_fake = {"trading_halt.json": {"halt": False}, "cc_positions.json": {"fetched_at": TS, "legs": [dict(_rolled, ltp=4)]}, "cc_gtts.json": {"fetched_at": TS, "active": {}},
+         "cc_config.json": _json.loads((HERE.parent / "data" / "cc_config.json").read_text()), "nfo_options.json": {"symbols": {}}}
+_bg.load = lambda n: _fake[n]; sys.argv = ["x"]; _buf = io.StringIO()
+with contextlib.redirect_stdout(_buf):
+    try: _bg.main()
+    except SystemExit: pass
+check("GTT ticket (rolled short): stop 3 x the open lot's 5.45 = 16.35 (not 3 x the blended 8.175 = 24.5), sold shown as 5.45", "stop    16.35" in _buf.getvalue() and "sold     5.45" in _buf.getvalue())
+
 print("\nALL SCAN_OPTIONS TESTS PASSED" if not fails else f"\n{len(fails)} FAILED: {fails}")
 sys.exit(1 if fails else 0)
