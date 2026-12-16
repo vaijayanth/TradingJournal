@@ -1,34 +1,33 @@
 {
- "as_of": "15 Dec close (official signals), refreshed after the market",
- "written_at": "2026-12-15T20:54:45.958247+05:30",
+ "as_of": "16 Dec close (provisional signals, Yahoo bars), refreshed after the market",
+ "written_at": "2026-12-16T18:33:18.488124+05:30",
  "confidence": "low",
- "maturity": "36 closed trades, 176 open positions.",
- "headline": "Early but fine: the 36 closed trades sit inside the matched backtest range (16.5 percentile), and 66.5 percent of the 176 open positions are in profit.",
+ "maturity": "37 closed trades, 178 open positions.",
+ "headline": "Early but fine: 37 closed trades sit near the 17th percentile of the matched backtest, a fair sample, and 62 percent of the 178 open positions are green, about the same as yesterday.",
  "points": [
   {
+   "label": "Exit orders not in place",
+   "text": "Six exit signals are live today, and none has an order. The RAYMOND sell from last night was cancelled and the cause is not shown, so a red position is still held.",
+   "facts": [
+    "risk_daily.discipline_checks",
+    "trend.exits_today"
+   ]
+  },
+  {
    "label": "Shorts left unprotected",
-   "text": "The SOLARINDS 18500PE short put has been unhedged for 4 days, and the BSE, HCLTECH, INFY and SOLARINDS shorts still have no stop. A 20 percent jump in HCLTECH would be the biggest single hit, about Rs89,649.",
+   "text": "The HCLTECH call has been naked 14 days and the SOLARINDS put 4 days, and four shorts still have no stop. A 20 percent drop in BANKINDIA would cost about Rs64,768.",
    "facts": [
     "behaviour.naked",
-    "risk_daily.option_risk",
-    "risk_daily.discipline_checks"
+    "risk_daily.option_risk"
    ]
   },
   {
-   "label": "Stops against targets",
-   "text": "Two 3x stops cost Rs24,782 against Rs18,348 earned by five profit targets, so one stop wipes out about 3.4 target wins. Seven contracts is an early hint, not a pattern.",
+   "label": "Hedges closed early",
+   "text": "Nine hedge closures cost Rs24,997 against Rs25,180 earned by seven early profit exits. Closing the hedge first is where the options leak sits.",
    "facts": [
-    "behaviour.exit_types.stop_vs_target",
-    "behaviour.exit_types.one_stop_erases_n_target_wins"
-   ]
-  },
-  {
-   "label": "Missed entries",
-   "text": "30 of 111 entry signals never became fills, a fill rate of 72.7 percent on a fair sample. The misses have risen about 9.31 percent on average since their signal.",
-   "facts": [
-    "adherence_leakage.by_kind.entry"
+    "behaviour.exit_types.by_reason"
    ]
   }
  ],
- "action": "Orders are in: protect or close the four shorts with no stop (BSE, HCLTECH, INFY, SOLARINDS), then refresh after the open to record fills."
+ "action": "Place the six exit orders at the next evening run, and put stops on the four unprotected shorts in the Dhan app."
 }
