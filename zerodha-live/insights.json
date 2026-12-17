@@ -1,32 +1,33 @@
 {
- "as_of": "16 Dec close (provisional signals), refreshed after the market",
- "written_at": "2026-12-16T18:54:44+05:30",
+ "as_of": "17 Dec close, refreshed after the market",
+ "written_at": "2026-12-17T20:29:25.990211+05:30",
  "confidence": "low",
- "maturity": "11 closed trades, 40 open positions.",
- "headline": "Early, cannot conclude: the closed trades are still too few to read, but 27 of 40 open positions are in profit and about Rs34,607 up.",
+ "maturity": "15 closed trades, 40 open positions.",
+ "headline": "Early, cannot conclude: 15 closed trades sit near the 82nd percentile of the matched backtest, only an early hint, while 26 of 40 open positions are in profit.",
  "points": [
   {
-   "label": "Exit orders in place",
-   "text": "The four exit signals (GODFRYPHLP, MAHABANK, SBIN, UNIONBANK) are ordered for the next open and verified pending. Nothing has filled yet.",
+   "label": "Stops against targets",
+   "text": "The 33 stops that fired cost Rs267,949 against Rs263,140 from 64 profit targets. One stop wipes out about 2 target wins, so the options edge is being handed back through the stops.",
    "facts": [
-    "swing.today"
+    "behaviour.exit_types.stop_vs_target",
+    "behaviour.exit_types.one_stop_erases_n_target_wins"
    ]
   },
   {
-   "label": "Stops now in place",
-   "text": "The four new shorts (IDFCFIRSTB, MAHABANK, SHRIRAMFIN, WIPRO) have their stop GTTs, two stale GTTs are deleted and the BAJFINANCE GTT now covers its full quantity. The GTT scan shows no findings.",
+   "label": "Same-day re-sells",
+   "text": "18 option contracts closed today for about Rs14,646, nine winners and nine losers. GMRAIRPORT lost Rs7,603 and RELIANCE Rs7,300, the two largest losers.",
    "facts": [
-    "risk_daily.discipline_checks"
+    "options_today.today"
    ]
   },
   {
-   "label": "Biggest tail",
-   "text": "A 20% gap down in JUBLFOOD is the worst single-stock case, about Rs83,986. Holding the swing book to its Supertrend lines would cost about Rs34,710.",
+   "label": "Shorts without protection",
+   "text": "Four shorts have no stop (AMBER, AUBANK, BHEL, CAMS) and the AUBANK and BEL short puts have been unhedged since 15 Dec. The LICHSGFIN exit signal has no order yet.",
    "facts": [
-    "risk_daily.option_risk.worst_single_stock_gap",
-    "risk_daily.swing_risk"
+    "risk_daily.discipline_checks",
+    "behaviour.naked"
    ]
   }
  ],
- "action": "Run a refresh after the next open to record the four exit fills."
+ "action": "Place the LICHSGFIN exit and stops on the four unprotected shorts before the open, then delete the stale RELIANCE GTT."
 }
