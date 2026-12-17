@@ -1,33 +1,35 @@
 {
- "as_of": "16 Dec close (provisional signals, Yahoo bars), refreshed after the market",
- "written_at": "2026-12-16T18:41:25.131014+05:30",
+ "as_of": "17 Dec close (provisional signals, Yahoo bars), refreshed after the market",
+ "written_at": "2026-12-17T19:47:20.785362+05:30",
  "confidence": "low",
- "maturity": "37 closed trades, 178 open positions.",
- "headline": "Early but fine: 37 closed trades sit near the 17th percentile of the matched backtest, a fair sample, and 62 percent of the 178 open positions are green, about the same as yesterday.",
+ "maturity": "43 closed trades, 181 open positions.",
+ "headline": "Not working yet: 43 closed trades sit near the 10.5th percentile of the matched backtest, a fair sample, and lower than last night's 17th percentile, though every one of the 181 open positions is green.",
  "points": [
   {
-   "label": "Exit orders now in place",
-   "text": "Six exit orders went in tonight, including RAYMOND, whose sell was cancelled last night with the cause not shown. Whether RAYMOND fills at the open is the thing to check first.",
+   "label": "Exits at a loss",
+   "text": "Six exits filled today, all at a loss, about Rs1,905 together. RAYMOND closed 18.19 percent down, the worst. Three more exit signals (GESHIP, KROSS, LICHSGFIN) have no order yet.",
+   "facts": [
+    "swing.today.realised_today",
+    "swing.today.exit_names"
+   ]
+  },
+  {
+   "label": "Shorts without a stop",
+   "text": "Six shorts have no stop, so the discipline check passed 3 of 5. The HCLTECH call has been naked 15 days and the SOLARINDS put 5 days. If every position hit its Supertrend line the book would be near Rs-44,438.",
    "facts": [
     "risk_daily.discipline_checks",
-    "trend.exits_today"
-   ]
-  },
-  {
-   "label": "Shorts left unprotected",
-   "text": "The HCLTECH call has been naked 14 days and the SOLARINDS put 4 days, and four shorts still have no stop. A 20 percent drop in BANKINDIA would cost about Rs64,768.",
-   "facts": [
     "behaviour.naked",
-    "risk_daily.option_risk"
+    "risk_daily.swing_risk"
    ]
   },
   {
-   "label": "Hedges closed early",
-   "text": "Nine hedge closures cost Rs24,997 against Rs25,180 earned by seven early profit exits. Closing the hedge first is where the options leak sits.",
+   "label": "Stops against targets",
+   "text": "Two 3x stops cost Rs24,782 against Rs32,458 from seven profit targets. One stop wipes out about 2.7 target wins, so the options leak sits in the stops, not the targets.",
    "facts": [
-    "behaviour.exit_types.by_reason"
+    "behaviour.exit_types.stop_vs_target",
+    "behaviour.exit_types.one_stop_erases_n_target_wins"
    ]
   }
  ],
- "action": "Add stops on the four unprotected shorts in the Dhan app before the open, then refresh after it to record the fills and check RAYMOND."
+ "action": "Place the three exit orders and put stops on the six unprotected shorts before the open, then refresh after it to record the fills."
 }
