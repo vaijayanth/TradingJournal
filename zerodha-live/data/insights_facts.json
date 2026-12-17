@@ -1,11 +1,11 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-17T20:29:03+05:30",
+ "generated_at": "2026-12-17T22:22:35+05:30",
  "as_of": "2026-12-17",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
-  "signals_total": 26,
+  "signals_total": 27,
   "by_kind": {
    "entry": {
     "signals": 15,
@@ -26,10 +26,10 @@
     "missed_avg_move_since_signal_pct": null
    },
    "exit": {
-    "signals": 10,
+    "signals": 11,
     "filled": 10,
     "missed": 0,
-    "pending": 0,
+    "pending": 1,
     "fill_rate_pct": 100.0,
     "decided_n": 10,
     "tier": "weak",
@@ -55,20 +55,6 @@
    }
   },
   "ledger_tail": [
-   {
-    "date": "2026-11-26",
-    "kind": "exit",
-    "symbol": "ASHOKLEY",
-    "side": "SELL",
-    "ref_price": 156.15,
-    "signal_qty": 13,
-    "outcome": "filled",
-    "fill_date": "2026-11-27",
-    "fill_price": null,
-    "fill_qty": 131,
-    "slip_pct": null,
-    "delay_days": 1
-   },
    {
     "date": "2026-11-30",
     "kind": "entry",
@@ -264,6 +250,15 @@
     "fill_qty": 111,
     "slip_pct": null,
     "delay_days": 1
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "exit",
+    "symbol": "LICHSGFIN",
+    "side": "SELL",
+    "ref_price": 557.25,
+    "signal_qty": 36,
+    "outcome": "pending"
    }
   ],
   "overall_fill_rate_pct": 80.8,
@@ -1652,17 +1647,17 @@
    {
     "check": "no guardrail BLOCK",
     "pass": true,
-    "detail": "0 blocks, 3 warnings"
+    "detail": "0 blocks, 2 warnings"
    },
    {
     "check": "every exit signal has an order",
-    "pass": false,
-    "detail": "LICHSGFIN"
+    "pass": true,
+    "detail": "all ordered"
    },
    {
     "check": "every short option has a stop",
-    "pass": false,
-    "detail": "AMBER, AUBANK, BHEL, CAMS"
+    "pass": true,
+    "detail": "all stopped"
    },
    {
     "check": "no add-on deviation",
@@ -1675,13 +1670,12 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 3,
+  "checks_passed": 5,
   "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
    "signal audit: 8 Supertrend rows corrected for special sessions 2026-11-08: CARBORUNIV, GRASIM, JSWENERGY, LUMAXIND, NELCO, TECHM, UPL, WAAREEENER; 12 differ from an independent recompute and were left as published: ABSLAMC, ADANIPOWER, BHARATFORG, CENTUM, CHOLAFIN, JAYNECOIND, JIOFIN, MRPL, ONGC, PFC (data/signal_audit.json)",
-   "2 open option exit / strike-breach alerts on 2 stocks (BHEL, LTM) - see the Options alerts",
-   "1 invalid GTT orders (1 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
+   "2 open option exit / strike-breach alerts on 2 stocks (BHEL, LTM) - see the Options alerts"
   ],
   "swing_risk": {
    "deep_losers_n": 2,
@@ -1779,10 +1773,10 @@
    }
   },
   "rolls": {
-   "snapshots": 20,
+   "snapshots": 21,
    "first_snapshot": "2026-11-20",
-   "last_snapshot": "2026-12-16",
-   "shorts_closed_early": 238,
+   "last_snapshot": "2026-12-17",
+   "shorts_closed_early": 247,
    "rolls_n": 83,
    "rolled_at_a_loss_n": 10,
    "rolled_at_a_profit_n": 57,
@@ -1876,29 +1870,22 @@
    "note": "A roll = a short leg closed before expiry and a new short on the same stock and side first seen on the next snapshot. Snapshots exist only for days a refresh ran, so a roll made and undone between two refreshes is not seen, and legs closed and re-opened the same day are not seen at all."
   },
   "naked": {
-   "today_n": 15,
-   "unhedged_puts_n": 3,
+   "today_n": 14,
+   "unhedged_puts_n": 2,
    "unhedged_puts": [
     {
      "contract": "AUBANK 860PE",
      "expiry": "2027-01-25",
      "qty": 1500,
      "naked_since": "2026-12-15",
-     "days_naked": 1
+     "days_naked": 2
     },
     {
      "contract": "BEL 380PE",
      "expiry": "2027-01-25",
      "qty": 1425,
      "naked_since": "2026-12-15",
-     "days_naked": 1
-    },
-    {
-     "contract": "LT 3300PE",
-     "expiry": "2026-12-29",
-     "qty": 175,
-     "naked_since": "2026-12-15",
-     "days_naked": 1
+     "days_naked": 2
     }
    ],
    "naked_calls_n": 12,
@@ -1908,75 +1895,70 @@
      "expiry": "2026-12-29",
      "qty": 3550,
      "naked_since": "2026-12-03",
-     "days_naked": 13
+     "days_naked": 14
     },
     {
      "contract": "ALKEM 5650CE",
      "expiry": "2026-12-29",
      "qty": 125,
      "naked_since": "2026-12-03",
+     "days_naked": 14
+    },
+    {
+     "contract": "CROMPTON 225CE",
+     "expiry": "2026-12-29",
+     "qty": 2150,
+     "naked_since": "2026-12-04",
      "days_naked": 13
     },
     {
-     "contract": "ASHOKLEY 170CE",
+     "contract": "HINDALCO 1000CE",
      "expiry": "2026-12-29",
-     "qty": 5000,
+     "qty": 700,
      "naked_since": "2026-12-04",
-     "days_naked": 12
-    },
-    {
-     "contract": "ASTRAL 1360CE",
-     "expiry": "2026-12-29",
-     "qty": 425,
-     "naked_since": "2026-12-04",
-     "days_naked": 12
+     "days_naked": 13
     }
    ],
-   "longest_current_days": 13,
-   "longest_put_days": 1,
+   "longest_current_days": 14,
+   "longest_put_days": 2,
    "share_of_snapshots_with_a_naked_short_pct": 100.0,
-   "avg_naked_per_snapshot": 35.6,
+   "avg_naked_per_snapshot": 34.6,
    "peak_naked": 61,
    "peak_date": "2026-12-04",
    "note": "Naked calls are the strategy's design (CS sold without a hedge, protected by the 3x stop; a v3 hedge signal asks for a hedge only on a clean green candle), so an unhedged PUT is the real exposure. Naked = a short with no long of the same stock, expiry and side covering its quantity (the engine's spread definition). Days are calendar days between the first snapshot it appears in and today."
   },
   "concentration": {
-   "snapshots": 21,
+   "snapshots": 22,
    "today": {
-    "date": "2026-12-16",
-    "invested_rs": 815803,
+    "date": "2026-12-17",
+    "invested_rs": 815555,
     "top_sector": "Financial Services",
-    "top_share_pct": 27.0,
+    "top_share_pct": 24.6,
     "positions": 40
    },
    "five_snapshots_ago": {
-    "date": "2026-12-09",
-    "invested_rs": 1381116,
+    "date": "2026-12-10",
+    "invested_rs": 1400788,
     "top_sector": "Financial Services",
-    "top_share_pct": 44.1,
-    "positions": 47
+    "top_share_pct": 43.4,
+    "positions": 48
    },
    "ten_snapshots_ago": {
-    "date": "2026-12-02",
-    "invested_rs": 1359071,
+    "date": "2026-12-03",
+    "invested_rs": 1411975,
     "top_sector": "Financial Services",
-    "top_share_pct": 48.5,
-    "positions": 45
+    "top_share_pct": 46.7,
+    "positions": 48
    },
-   "top_share_change_5_pts": -17.1,
-   "top_share_change_10_pts": -21.5,
-   "deployed_change_10_pct": -40.0,
+   "top_share_change_5_pts": -18.8,
+   "top_share_change_10_pts": -22.1,
+   "deployed_change_10_pct": -42.0,
    "peak_top_share": {
     "date": "2026-11-25",
     "sector": "Financial Services",
     "share_pct": 53.3
    },
    "series_tail": [
-    {
-     "date": "2026-12-07",
-     "top_share_pct": 44.7,
-     "invested_rs": 1361346
-    },
     {
      "date": "2026-12-08",
      "top_share_pct": 44.7,
@@ -2011,6 +1993,11 @@
      "date": "2026-12-16",
      "top_share_pct": 27.0,
      "invested_rs": 815803
+    },
+    {
+     "date": "2026-12-17",
+     "top_share_pct": 24.6,
+     "invested_rs": 815555
     }
    ],
    "limit_pct": 40,
