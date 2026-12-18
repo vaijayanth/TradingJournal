@@ -11694,7 +11694,7 @@ function ccEventDays(s) {   // days to the nearest upcoming results / ex-dividen
 const ccEventCell14 = s => {
   const n = ccEventDays(s), ev = (s.events || []).slice().sort((a, b) => a.date.localeCompare(b.date)).find(e => new Date(e.date + 'T00:00:00') >= new Date(new Date().setHours(0, 0, 0, 0)));
   if (n == null || n > CC_EVENT_DAYS || !ev) return `<span style="color:var(--text-muted)" title="${ev ? dhEsc(ev.label + ' ' + dhFmtDate(ev.date)) : 'No upcoming date'}">—</span>`;
-  return `<span style="color:${n <= 7 ? 'var(--red)' : 'var(--amber)'};font-weight:inherit" title="${dhEsc(ev.label + ' ' + dhFmtDate(ev.date) + (ev.estimated ? ' (est.)' : ''))}">${dhEsc(ev.label)} in ${n}d${ev.estimated ? ' (est.)' : ''}</span>`;
+  return `<span style="color:${n <= 7 ? 'var(--red)' : 'var(--amber)'};font-weight:inherit" title="${dhEsc(ev.label + ' ' + dhFmtDate(ev.date) + (ev.estimated ? ' (est.' + (ev.src ? ': ' + (/last year/.test(ev.src) ? 'last year + 364 days, not announced yet' : /earnings dates/.test(ev.src) ? 'Yahoo schedule, not confirmed' : ev.src) : '') + ')' : ' (announced)'))}">${dhEsc(ev.label)} in ${n}d${ev.estimated ? ' (est.)' : ''}</span>`;
 };
 function ccSigDetail(s, d) {
   const exps = (d.show_expiries || []).map(dhFmtDate).join(', ') || (s.expiries || []).map(x => dhFmtDate(x.expiry)).join(', ') || '—';

@@ -1215,7 +1215,7 @@ def main():
             "shares": shares, "lot": lot, "covered": (shares >= lot) if lot else None,
             "desired": desired, "status": status, "note": note, "hedge_call": hedge,
             "tagged": bool(tag), "suggestions": suggestions, "legs": my_legs,
-            "events": [{"label": a, "date": b.isoformat(), "estimated": c} for a, b, c in upcoming_events(sym, events, today)],
+            "events": [{"label": a, "date": b.isoformat(), "estimated": c, "src": ((events.get("stocks") or {}).get(sym) or {}).get("earnings_source") if a == "Results" else None} for a, b, c in upcoming_events(sym, events, today)],
             "event_block": next((x["event_block"] for x in suggestions if x.get("event_block")), None) if suggestions else None,
         })
 

@@ -4,7 +4,7 @@ Rule (user, 2026-11-09): every open option on a stock is closed 15 days before i
 overlaps that window. compute_covered_call.py reads this file (rules.event_close_days).
 Source: Yahoo (yfinance). Results: the calendar's earnings date, else the next future row of get_earnings_dates. Ex-dividend: the calendar's declared date when it is
 still ahead, otherwise an ESTIMATE (the last 400 days' ex-dividend dates + 1 year, earliest that is still ahead), flagged estimated. Companies confirm results dates only
-1-2 weeks ahead, so a future date can be an estimate too (`source`). A stock with no date at all is listed in `missing` and gets no event alert (say so; never guessed).
+1-2 weeks ahead, so a future date can be an estimate too (`source`). Results with no published date are ESTIMATED from last year's results dates (same quarter + 364 days; source 'estimated: last year + 364 days'; user 2026-12-18) and count for the event rule like any date, flagged estimated; the next fetch replaces them as soon as Yahoo has a date. A stock with no date at all is listed in `missing` and gets no event alert (say so; never guessed).
 Usage: python zerodha-live/scripts/fetch_option_events.py [--force]   (skipped when the file is under 2 days old unless --force)
 """
 import argparse
@@ -19,6 +19,7 @@ import yfinance as yf
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = DATA / "option_events.json"
+ESTIMATE_SRC = "estimated: last year + 364 days"
 YAHOO_ALIAS = {}   # NSE symbol -> Yahoo symbol when they differ
 
 
@@ -54,10 +55,16 @@ def one(sym, today):
     else:
         try:
             df = t.get_earnings_dates(limit=12)
-            fut = sorted({to_date(i) for i in df.index} if df is not None and len(df) else [])
-            fut = [d for d in fut if d and d >= today]
+            allr = sorted({to_date(i) for i in df.index} if df is not None and len(df) else [])
+            allr = [d for d in allr if d]
+            fut = [d for d in allr if d >= today]
             if fut:
                 res["earnings"], res["earnings_source"] = fut[0].isoformat(), "yahoo earnings dates"
+            else:
+                # user 2026-12-18: no date published yet -> estimate from last year's results dates (same quarter + 364 days = same weekday); counts for the event rule, flagged estimated
+                est = sorted(d + timedelta(days=364) for d in allr if d < today and d >= today - timedelta(days=400) and d + timedelta(days=364) >= today)
+                if est:
+                    res["earnings"], res["earnings_source"] = est[0].isoformat(), ESTIMATE_SRC
         except Exception:
             pass
     xd = to_date(cal.get("Ex-Dividend Date"))
@@ -92,6 +99,12 @@ def main():
     syms = universe()
     with ThreadPoolExecutor(max_workers=8) as ex:
         got = dict(ex.map(lambda s: one(s, today), syms))
+    if OUT.exists():   # a Yahoo failure (rate limit) must not wipe a date we already had: keep the previous results date while it is still ahead
+        prev = (json.loads(OUT.read_text(encoding="utf-8")).get("stocks") or {})
+        for s, v in got.items():
+            p = prev.get(s) or {}
+            if not v["earnings"] and p.get("earnings") and p["earnings"] >= today.isoformat():
+                v["earnings"], v["earnings_source"] = p["earnings"], p.get("earnings_source")
     missing = sorted(s for s, v in got.items() if not v["earnings"] and not v["ex_div"])
     OUT.write_text(json.dumps({"generated_at": datetime.now(timezone.utc).isoformat(), "as_of": today.isoformat(), "source": "yfinance (Yahoo)", "stocks": got,
                                "missing": missing}, indent=1), encoding="utf-8")

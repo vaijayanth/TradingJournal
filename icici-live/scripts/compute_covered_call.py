@@ -940,7 +940,7 @@ def main():
             "flip_date": e.get("flip_date"), "flip_trading_days": flip_days,
             "expiries": [{"expiry": ex, "lot": lots.get(ex)}] if lots else [], "rsi_override": basis.startswith("RSI"),
             "status": status, "note": note, "hedge_call": hedge, "legs": my,
-            "events": [{"label": a, "date": b.isoformat(), "estimated": c} for a, b, c in upcoming_events(sym, events, date.fromisoformat(ist_today))],
+            "events": [{"label": a, "date": b.isoformat(), "estimated": c, "src": ((events.get("stocks") or {}).get(sym) or {}).get("earnings_source") if a == "Results" else None} for a, b, c in upcoming_events(sym, events, date.fromisoformat(ist_today))],
             "event_block": event_block(sym, ex, events, date.fromisoformat(ist_today), ev_days) if status in ("ENTER", "FLIP") else None,
         })
     if new_tags:
