@@ -1,6 +1,6 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-20T20:30:54+05:30",
+ "generated_at": "2026-12-20T20:32:25+05:30",
  "as_of": "2026-12-18",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
@@ -1503,7 +1503,7 @@
    {
     "check": "no guardrail BLOCK",
     "pass": true,
-    "detail": "0 blocks, 2 warnings"
+    "detail": "0 blocks, 1 warnings"
    },
    {
     "check": "every exit signal has an order",
@@ -1512,8 +1512,8 @@
    },
    {
     "check": "every short option has a stop",
-    "pass": false,
-    "detail": "DABUR, TECHM, TITAN, TVSMOTOR, UNOMINDA"
+    "pass": true,
+    "detail": "all stopped"
    },
    {
     "check": "no add-on deviation",
@@ -1526,12 +1526,11 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 4,
+  "checks_passed": 5,
   "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
-   "signal audit: 8 Supertrend rows corrected for special sessions 2026-11-08: CARBORUNIV, GRASIM, JSWENERGY, LUMAXIND, NELCO, TECHM, UPL, WAAREEENER; 11 differ from an independent recompute and were left as published: ABSLAMC, ADANIENT, ADANIPOWER, BHARATFORG, CENTUM, JAYNECOIND, JIOFIN, MRPL, NAUKRI, ONGC (data/signal_audit.json)",
-   "6 invalid GTT orders (6 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
+   "signal audit: 8 Supertrend rows corrected for special sessions 2026-11-08: CARBORUNIV, GRASIM, JSWENERGY, LUMAXIND, NELCO, TECHM, UPL, WAAREEENER; 11 differ from an independent recompute and were left as published: ABSLAMC, ADANIENT, ADANIPOWER, BHARATFORG, CENTUM, JAYNECOIND, JIOFIN, MRPL, NAUKRI, ONGC (data/signal_audit.json)"
   ],
   "swing_risk": {
    "deep_losers_n": 2,
