@@ -1,35 +1,33 @@
 {
- "as_of": "17 Dec close (provisional signals, Yahoo bars), refreshed after the market",
- "written_at": "2026-12-17T20:23:16.344493+05:30",
- "confidence": "low",
- "maturity": "43 closed trades, 181 open positions.",
- "headline": "Not working yet: 43 closed trades sit near the 10.5th percentile of the matched backtest, a fair sample, and lower than last night's 17th percentile, though every one of the 181 open positions is green.",
+ "as_of": "18 Dec close, refreshed Sunday 20 Dec",
+ "written_at": "2026-12-20T20:38:18.074086+05:30",
+ "confidence": "medium",
+ "maturity": "46 closed trades, 190 open positions.",
+ "headline": "Needs attention, not yet conclusive: 46 closed trades sit near the 7th percentile of the matched backtest, but closed trades only hold what the stop has cut, and 129 of 190 open positions are in profit.",
  "points": [
   {
-   "label": "Exits at a loss",
-   "text": "Six exits filled today, all at a loss, about Rs1,905 together. RAYMOND closed 18.19 percent down, the worst. Orders are now in for the three new exits (GESHIP, KROSS, LICHSGFIN) and seven entries, placed tonight for the open.",
+   "label": "Closed trades are the losers",
+   "text": "Only 4 of 46 closed trades won, and the average loss was 9.3%, in line with the backtest's 9.0%. That is the stop doing its job; the winners are still open, so the open book is the better guide today.",
    "facts": [
-    "swing.today.realised_today",
-    "swing.today.exit_names"
+    "strategy_layers.book_shape.closed",
+    "strategy_layers.book_shape.open"
    ]
   },
   {
-   "label": "Shorts without a stop",
-   "text": "Six shorts have no stop, so the discipline check passed 3 of 5. The HCLTECH call has been naked 15 days and the SOLARINDS put 5 days. If every position hit its Supertrend line the book would be near Rs-44,438.",
+   "label": "Shorts without stops",
+   "text": "Six shorts have no stop order (BANKINDIA, BSE, CGPOWER, HCLTECH, INFY, MCX), and the SOLARINDS 18500 put has been unhedged for 6 days. The BSE and INFY spreads are through their hedges at maximum loss.",
    "facts": [
     "risk_daily.discipline_checks",
-    "behaviour.naked",
-    "risk_daily.swing_risk"
+    "behaviour.naked.unhedged_puts"
    ]
   },
   {
-   "label": "Stops against targets",
-   "text": "Two 3x stops cost Rs24,782 against Rs32,458 from seven profit targets. One stop wipes out about 2.7 target wins, so the options leak sits in the stops, not the targets.",
+   "label": "Exits not ordered",
+   "text": "RADICO and RPEL flipped red on 18 Dec and have no sell order yet. Both are one share each.",
    "facts": [
-    "behaviour.exit_types.stop_vs_target",
-    "behaviour.exit_types.one_stop_erases_n_target_wins"
+    "swing.today"
    ]
   }
  ],
- "action": "Put stops on the six unprotected shorts before the open, then refresh after it to record the fills."
+ "action": "Place the RADICO and RPEL exits, then decide on the BSE and INFY spreads and the SOLARINDS put before the open."
 }
