@@ -1,33 +1,33 @@
 {
- "as_of": "18 Dec close, refreshed Sunday 20 Dec",
- "written_at": "2026-12-20T20:42:22.226293+05:30",
+ "as_of": "21 Dec close, refreshed Monday evening",
+ "written_at": "2026-12-21T19:36:44.004576+05:30",
  "confidence": "medium",
- "maturity": "46 closed trades, 190 open positions.",
- "headline": "Needs attention, not yet conclusive: 46 closed trades sit near the 7th percentile of the matched backtest, but closed trades only hold what the stop has cut, and 129 of 190 open positions are in profit.",
+ "maturity": "49 closed trades, 181 open positions.",
+ "headline": "Needs attention, not yet conclusive: 49 closed trades sit near the 6th percentile of the matched backtest, but closed trades only hold what the stop has cut, and 123 of 181 open positions are green.",
  "points": [
   {
-   "label": "Closed trades are the losers",
-   "text": "Only 4 of 46 closed trades won, and the average loss was 9.3%, in line with the backtest's 9.0%. That is the stop doing its job; the winners are still open, so the open book is the better guide today.",
+   "label": "Exits not yet ordered",
+   "text": "Eight swing exit signals flipped red today and none has an order. They are small positions, but the open-book losers are only cut if the order goes in tonight.",
    "facts": [
-    "strategy_layers.book_shape.closed",
-    "strategy_layers.book_shape.open"
+    "swing.today",
+    "risk_daily.discipline_checks"
    ]
   },
   {
    "label": "Shorts without stops",
-   "text": "Six shorts have no stop order (BANKINDIA, BSE, CGPOWER, HCLTECH, INFY, MCX), and the SOLARINDS 18500 put has been unhedged for 6 days. The BSE and INFY spreads are through their hedges at maximum loss.",
+   "text": "Nine shorts have no stop order, and the SOLARINDS 18500 put has been unhedged for 9 days. The BANKINDIA shares were sold this morning without an exit signal, so its two short calls are no longer covered by shares.",
    "facts": [
-    "risk_daily.discipline_checks",
-    "behaviour.naked.unhedged_puts"
+    "behaviour.naked",
+    "risk_daily.discipline_checks"
    ]
   },
   {
-   "label": "Orders for the open",
-   "text": "The RADICO and RPEL exits and four entries (BLISSGVS, CHALET, GRAPHITE, UNIMECH) are placed for the Monday open. Five signals were held back as above the Rs5,000 tier.",
+   "label": "Young entries",
+   "text": "The newest entries (under 14 days old) are about half green with a median near zero; the 31 to 60 day cohort is 82% green. That is the normal shape of a young book.",
    "facts": [
-    "swing.today"
+    "strategy_layers.book_shape.open_age_cohorts"
    ]
   }
  ],
- "action": "Decide on the BSE and INFY spreads and the SOLARINDS put, and place stops on the six unprotected shorts, before the open."
+ "action": "Place the eight exit orders, then decide the SOLARINDS put, the BANKINDIA calls and stops on the unprotected shorts before the open."
 }
