@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-21T14:06:03.245467+00:00",
+  "generated_at": "2026-12-21T14:16:08.588364+00:00",
   "market_data_date": "2026-12-21",
   "live_prices_at": "2026-12-21T19:34:22+05:30",
-  "super_scan_at": null,
+  "super_scan_at": "2026-12-21T19:36:08+05:30",
   "as_of": "2026-12-21",
   "rules": {
     "short_call_delta": 0.1,
@@ -2944,6 +2944,170 @@
           "put_hedged": false
         }
       }
+    },
+    {
+      "symbol": "BOSCHLTD",
+      "spot": 56600.0,
+      "colour": "green",
+      "flip_date": "2026-10-28",
+      "flip_trading_days": 36,
+      "rsi": 62.2,
+      "basis": "Supertrend green",
+      "near_call": {
+        "strike": 65000.0,
+        "expiry": "2027-01-25",
+        "dist_pct": 14.84
+      },
+      "near_put": {
+        "strike": 52500.0,
+        "expiry": "2027-01-25",
+        "dist_pct": -7.24
+      },
+      "shares": 0,
+      "lot": 25,
+      "covered": false,
+      "desired": "PUT_SPREAD",
+      "status": "HOLD",
+      "note": "Hedge call: Supertrend GREEN, Heikin-Ashi RED 1d - hold; close it when HA turns green.",
+      "hedge_call": true,
+      "tagged": false,
+      "suggestions": [],
+      "legs": [
+        {
+          "symbol": "BOSCHLTD",
+          "expiry": "2027-01-25",
+          "strike": 65000.0,
+          "type": "CE",
+          "side": "SHORT",
+          "qty": 15,
+          "buy_avg": 0.0,
+          "sell_avg": 315.55,
+          "pnl_rs": 1516.5,
+          "realized_rs": 0.0,
+          "blended": false,
+          "spread": false,
+          "ltp": 214.45,
+          "stop_at": 946.65,
+          "stop_hit": false,
+          "beyond_pct": -12.92,
+          "intrinsic_rs": 0,
+          "touched": false,
+          "near": false,
+          "touched_h": false,
+          "dist_pct": 14.84,
+          "lot": 15,
+          "lots": 1.0,
+          "v2_level": 59100.0,
+          "v2_level_src": "ha_res",
+          "v2_first_seen": "2026-12-21"
+        },
+        {
+          "symbol": "BOSCHLTD",
+          "expiry": "2027-01-25",
+          "strike": 52500.0,
+          "type": "PE",
+          "side": "SHORT",
+          "qty": 15,
+          "buy_avg": 0.0,
+          "sell_avg": 359.9,
+          "pnl_rs": -4010.25,
+          "realized_rs": 0.0,
+          "blended": false,
+          "spread": false,
+          "ltp": 627.25,
+          "stop_at": 1079.7,
+          "stop_hit": false,
+          "beyond_pct": -7.81,
+          "intrinsic_rs": 0,
+          "touched": false,
+          "near": false,
+          "touched_h": false,
+          "dist_pct": -7.24,
+          "lot": 15,
+          "lots": 1.0,
+          "v2_level": 48445.0,
+          "v2_level_src": "ha_sup",
+          "v2_first_seen": "2026-12-21"
+        }
+      ],
+      "events": [],
+      "event_block": null,
+      "ivp": 40,
+      "iv": 25.7,
+      "ivr": 40,
+      "iv_tier": "D",
+      "iv_tier_rank": 137,
+      "st_colour": "green",
+      "st_line": 54344.7,
+      "st_price": 56600.0,
+      "st_dist_pct": 3.98,
+      "st_bar": "2026-12-21",
+      "st_flip_move_3d": 8.0,
+      "ha_colour": "red",
+      "ha_days": 1,
+      "ha_next_open": 56600.0,
+      "ha_high5": 59350.0,
+      "ha_res": 59100.0,
+      "ha_sup": 48445.0,
+      "ha_bar": "2026-12-21",
+      "ha_res_state": "rejected",
+      "ha_sup_state": null,
+      "v2": {
+        "side": "CS",
+        "score": 48,
+        "parts": {
+          "flip": 30,
+          "loc": 8,
+          "stru": 0
+        },
+        "stru": null,
+        "size": "none",
+        "level": 59100.0,
+        "dist_atr": 1.76,
+        "dist_pct": 4.4,
+        "structure": "bear call spread",
+        "strike": 62148,
+        "expiry": "2027-01-25",
+        "dte": 35,
+        "below_sma50": false,
+        "flip_age": 0,
+        "blocks": [
+          "same side already open"
+        ],
+        "cautions": [],
+        "ema_x": null,
+        "ha_rule": {
+          "side": "CS",
+          "size": "half",
+          "age": 0,
+          "flip_pos": "above",
+          "ema": 51735.96,
+          "blocks": [],
+          "open_same": true
+        }
+      },
+      "pat": {
+        "dt": null,
+        "db": null
+      },
+      "v3": {
+        "entries": [],
+        "hedge": null,
+        "release": null,
+        "vs": 9.4,
+        "xc": {
+          "side": "above",
+          "age": 37,
+          "colour": "green",
+          "date": "2026-10-27"
+        },
+        "open": {
+          "cs": true,
+          "bps": true,
+          "call_hedged": false,
+          "put_hedged": false
+        }
+      }
     }
   ],
   "ivp_as_of": "2026-12-21",
@@ -2981,6 +3145,94 @@
       "text": "INFY 2026-12-29: price 1115 is 2.2% below the short 1140PE (in the money, intrinsic Rs10,000 on 400 qty); it is also through the 1120PE hedge - the spread is at maximum loss, decide now"
     },
     {
+      "level": "WARN",
+      "type": "No stop placed",
+      "symbol": "BANKINDIA",
+      "expiry": "2027-01-25",
+      "strike": 200.0,
+      "opt_type": "CE",
+      "concern": "No Stop: No super order matches this short (5200 @ 0.92): no stop protects it",
+      "action": "Close and re-enter as a super order, or use a daily stop order",
+      "text": "BANKINDIA: No super order matches this short (5200 @ 0.92): no stop protects it"
+    },
+    {
+      "level": "WARN",
+      "type": "No stop placed",
+      "symbol": "BOSCHLTD",
+      "expiry": "2027-01-25",
+      "strike": 65000.0,
+      "opt_type": "CE",
+      "concern": "No Stop: No super order matches this short (15 @ 315.55): no stop protects it",
+      "action": "Close and re-enter as a super order, or use a daily stop order",
+      "text": "BOSCHLTD: No super order matches this short (15 @ 315.55): no stop protects it"
+    },
+    {
+      "level": "WARN",
+      "type": "No stop placed",
+      "symbol": "BOSCHLTD",
+      "expiry": "2027-01-25",
+      "strike": 52500.0,
+      "opt_type": "PE",
+      "concern": "No Stop: No super order matches this short (15 @ 359.9): no stop protects it",
+      "action": "Close and re-enter as a super order, or use a daily stop order",
+      "text": "BOSCHLTD: No super order matches this short (15 @ 359.9): no stop protects it"
+    },
+    {
+      "level": "WARN",
+      "type": "No stop placed",
+      "symbol": "CGPOWER",
+      "expiry": "2027-01-25",
+      "strike": 940.0,
+      "opt_type": "CE",
+      "concern": "No Stop: No super order matches this short (850 @ 4.9): no stop protects it",
+      "action": "Close and re-enter as a super order, or use a daily stop order",
+      "text": "CGPOWER: No super order matches this short (850 @ 4.9): no stop protects it"
+    },
+    {
+      "level": "WARN",
+      "type": "No stop placed",
+      "symbol": "HCLTECH",
+      "expiry": "2026-12-29",
+      "strike": 1600.0,
+      "opt_type": "CE",
+      "concern": "No Stop: No super order matches this short (400 @ 6.75): no stop protects it",
+      "action": "Close and re-enter as a super order, or use a daily stop order",
+      "text": "HCLTECH: No super order matches this short (400 @ 6.75): no stop protects it"
+    },
+    {
+      "level": "WARN",
+      "type": "No stop placed",
+      "symbol": "INFY",
+      "expiry": "2026-12-29",
+      "strike": 1214.0,
+      "opt_type": "CE",
+      "concern": "No Stop: No super order matches this short (400 @ 5.2): no stop protects it",
+      "action": "Close and re-enter as a super order, or use a daily stop order",
+      "text": "INFY: No super order matches this short (400 @ 5.2): no stop protects it"
+    },
+    {
+      "level": "WARN",
+      "type": "No stop placed",
+      "symbol": "MCX",
+      "expiry": "2027-01-25",
+      "strike": 4650.0,
+      "opt_type": "CE",
+      "concern": "No Stop: No super order matches this short (225 @ 50.7): no stop protects it",
+      "action": "Close and re-enter as a super order, or use a daily stop order",
+      "text": "MCX: No super order matches this short (225 @ 50.7): no stop protects it"
+    },
+    {
+      "level": "WARN",
+      "type": "No stop placed",
+      "symbol": "SOLARINDS",
+      "expiry": "2026-12-29",
+      "strike": 18500.0,
+      "opt_type": "PE",
+      "concern": "No Stop: No super order matches this short (25 @ 93.25): no stop protects it",
+      "action": "Close and re-enter as a super order, or use a daily stop order",
+      "text": "SOLARINDS: No super order matches this short (25 @ 93.25): no stop protects it"
+    },
+    {
       "expiry": "2026-12-29",
       "strike": 155.0,
       "opt_type": "PE",
@@ -3005,6 +3257,17 @@
       "concern": "25 of 25 qty uncovered (hedge 0)",
       "action": "Buy a hedge",
       "text": "SOLARINDS 2026-12-29: short 18500PE 25 qty, hedge 0 qty - 25 qty uncovered"
+    },
+    {
+      "level": "WARN",
+      "type": "No hedge",
+      "symbol": "BOSCHLTD",
+      "expiry": "2027-01-25",
+      "strike": 52500.0,
+      "opt_type": "PE",
+      "concern": "15 of 15 qty uncovered (hedge 0)",
+      "action": "Buy a hedge",
+      "text": "BOSCHLTD 2027-01-25: short 52500PE 15 qty, hedge 0 qty - 15 qty uncovered"
     },
     {
       "level": "PROFIT",
@@ -3267,8 +3530,6 @@
       "2026-12-29"
     ]
   },
-  "other_positions": [
-    "BOSCHLTD"
-  ],
+  "other_positions": [],
   "chains_needed": []
 }
