@@ -1,33 +1,33 @@
 {
- "as_of": "18 Dec close, GTTs placed Monday 21 Dec",
- "written_at": "2026-12-21T15:55:10.503246+05:30",
+ "as_of": "21 Dec close",
+ "written_at": "2026-12-21T19:18:46.914284+05:30",
  "confidence": "low",
- "maturity": "16 closed trades, 39 open positions.",
- "headline": "Early, cannot conclude: 16 closed trades sit near the 86th percentile of the matched backtest, only an early hint, while 26 of 39 open positions are in profit.",
+ "maturity": "17 closed trades, 39 open positions.",
+ "headline": "Early, cannot conclude: 17 closed trades sit near the 78th percentile of the matched backtest, an early hint only, while 26 of 39 open positions are in profit.",
  "points": [
   {
    "label": "Stops against targets",
-   "text": "The 33 stops that fired cost Rs267,949, less than the Rs312,788 from 73 profit targets. One stop still erases about 2 target wins, so a fair part of the options edge goes back through the stops.",
+   "text": "The 33 stops that fired cost Rs267,949, less than the Rs312,788 from 73 profit targets, so the options book is still ahead. One stop erases about 2 target wins, so the edge depends on the stops staying rare.",
    "facts": [
     "behaviour.exit_types.stop_vs_target",
     "behaviour.exit_types.one_stop_erases_n_target_wins"
    ]
   },
   {
-   "label": "Open protection",
-   "text": "Every short now has the protection its rules call for: ABCAPITAL, CANBK and VOLTAS got GTTs Monday evening, and the stale POLYCAB and RECLTD ones are gone. ALKEM 4700PE has a GTT larger than its open quantity. AUBANK and BEL short puts are still unhedged.",
+   "label": "Exit without an order",
+   "text": "INDIANB turned red today and has no sell order yet. This is the one discipline check that failed, and the exit costs about Rs274 at today's price, so the delay is cheap but it is the rule.",
    "facts": [
     "risk_daily.discipline_checks",
-    "behaviour.naked"
+    "swing.today.exit_signals_open_pnl_rs"
    ]
   },
   {
-   "label": "Orders for the open",
-   "text": "The RADICO exit and CROMPTON entry are placed for the open. The LICHSGFIN exit filled Friday at an estimated Rs558.10 pending the Console tradebook.",
+   "label": "Unhedged puts",
+   "text": "ABCAPITAL, AUBANK and BEL still carry short puts with no hedge, and UPL's put is 0.3% in the money. These four decide tomorrow's tail loss, not the swing book.",
    "facts": [
-    "risk_daily.discipline_checks"
+    "options"
    ]
   }
  ],
- "action": "Fix the ALKEM 4700PE GTT quantity, decide on the AUBANK and BEL puts, then refresh after the open to record the fills."
+ "action": "Place the INDIANB exit, then decide on the unhedged puts and the UPL put before the open."
 }

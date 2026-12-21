@@ -1,7 +1,7 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-21T15:55:05+05:30",
- "as_of": "2026-12-18",
+ "generated_at": "2026-12-21T19:18:28+05:30",
+ "as_of": "2026-12-21",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
@@ -9,11 +9,11 @@
   "by_kind": {
    "entry": {
     "signals": 16,
-    "filled": 11,
+    "filled": 12,
     "missed": 4,
-    "pending": 1,
-    "fill_rate_pct": 73.3,
-    "decided_n": 15,
+    "pending": 0,
+    "fill_rate_pct": 75.0,
+    "decided_n": 16,
     "tier": "weak",
     "avg_slippage_pct": null,
     "median_delay_days": 2.0,
@@ -27,11 +27,11 @@
    },
    "exit": {
     "signals": 12,
-    "filled": 11,
+    "filled": 12,
     "missed": 0,
-    "pending": 1,
+    "pending": 0,
     "fill_rate_pct": 100.0,
-    "decided_n": 11,
+    "decided_n": 12,
     "tier": "weak",
     "avg_slippage_pct": null,
     "median_delay_days": 1.0,
@@ -244,7 +244,12 @@
     "side": "BUY",
     "ref_price": 217.32,
     "signal_qty": 92,
-    "outcome": "pending"
+    "outcome": "filled",
+    "fill_date": "2026-12-21",
+    "fill_price": null,
+    "fill_qty": null,
+    "slip_pct": null,
+    "delay_days": 3
    },
    {
     "date": "2026-12-18",
@@ -253,76 +258,81 @@
     "side": "SELL",
     "ref_price": 4270.0,
     "signal_qty": 4,
-    "outcome": "pending"
+    "outcome": "filled",
+    "fill_date": "2026-12-21",
+    "fill_price": null,
+    "fill_qty": 4,
+    "slip_pct": null,
+    "delay_days": 3
    }
   ],
-  "overall_fill_rate_pct": 81.5,
-  "overall_decided_n": 27,
+  "overall_fill_rate_pct": 82.8,
+  "overall_decided_n": 29,
   "note": "Signals come from the git history of the signals file; a fill is a same-side fill within 6 calendar days after the signal date; slippage is positive when the fill was worse than the signal close. AZ has no per-fill ledger, so entry and add-on slippage is not available (exit slippage uses the recorded exit price). A 'missed' signal can also be a fill the ledger never captured (a day the refresh did not run), so check the symbol before calling it an execution miss."
  },
  "bootstrap": {
-  "n_live_closed": 16,
+  "n_live_closed": 17,
   "tier": "weak",
   "pool_n_all": 1997,
-  "pool_n_matched": 944,
-  "window_days": 39,
-  "pool_note": "post-2022 AZ backtest trades (the walk-forward base case); matched pool = trades that closed within 39 days, like the live ones",
-  "live_mean_pct": -5.43,
-  "live_win_rate_pct": 31.2,
-  "matched_pool_mean_pct": -6.9,
-  "matched_pool_win_rate_pct": 6.6,
+  "pool_n_matched": 1033,
+  "window_days": 42,
+  "pool_note": "post-2022 AZ backtest trades (the walk-forward base case); matched pool = trades that closed within 42 days, like the live ones",
+  "live_mean_pct": -5.51,
+  "live_win_rate_pct": 29.4,
+  "matched_pool_mean_pct": -6.57,
+  "matched_pool_win_rate_pct": 8.0,
   "full_pool_mean_pct": 3.28,
   "full_pool_win_rate_pct": 37.0,
-  "mean_percentile": 86.3,
-  "win_rate_percentile": 99.9,
+  "mean_percentile": 77.8,
+  "win_rate_percentile": 99.8,
   "draws": 10000,
   "flag": "within_normal_range",
   "open_book": {
    "n": 39,
    "in_profit_pct": 66.7,
-   "avg_gain_pct": 8.92,
-   "avg_loss_pct": -3.27
+   "avg_gain_pct": 7.96,
+   "avg_loss_pct": -3.57
   },
   "note": "Matched comparison removes the young-book bias but still ignores that live trades are early exits only; bootstrap measures sampling noise only."
  },
  "openrisk": {
   "open_positions": 39,
-  "invested_rs": 797145.0,
+  "invested_rs": 796827.0,
   "below_minus6_count": 2,
-  "below_minus6_invested_rs": 39869.0,
+  "below_minus6_invested_rs": 39924.0,
   "below_minus6_share_pct": 5.0,
   "below_minus6_symbols": [
-   "SAGILITY",
-   "WIPRO"
+   "PNBHOUSING",
+   "SAGILITY"
   ],
   "worst_positions": [
    {
     "symbol": "SAGILITY",
-    "pl_pct": -8.1
-   },
-   {
-    "symbol": "WIPRO",
-    "pl_pct": -6.5
+    "pl_pct": -7.7
    },
    {
     "symbol": "PNBHOUSING",
-    "pl_pct": -5.2
+    "pl_pct": -6.6
    },
    {
-    "symbol": "MPHASIS",
-    "pl_pct": -4.2
+    "symbol": "UNITDSPR",
+    "pl_pct": -5.3
+   },
+   {
+    "symbol": "WIPRO",
+    "pl_pct": -5.1
    },
    {
     "symbol": "NHPC",
-    "pl_pct": -4.2
+    "pl_pct": -4.9
    }
   ],
-  "pnl_if_all_hit_line_rs": -34306,
-  "extra_loss_if_all_hit_line_rs": -53645,
+  "pnl_if_all_hit_line_rs": -34606,
+  "extra_loss_if_all_hit_line_rs": -47236,
   "top_sectors": [
    {
     "sector": "Financial Services",
-    "share_pct": 25.1
+    "share_pct": 22.6
    },
    {
     "sector": "Industrials",
@@ -339,18 +349,18 @@
   "universe": 216,
   "green": 130,
   "green_share_pct": 60.2,
-  "fresh_green_flips_today": 2,
-  "fresh_red_flips_today": 1,
+  "fresh_green_flips_today": 0,
+  "fresh_red_flips_today": 7,
   "holds": 39,
   "holds_green_share_pct": 100.0,
-  "entries_today": 1,
+  "entries_today": 0,
   "exits_today": 1,
   "addons_today": 0,
-  "green_share_pct_own_percentile": 6.0,
-  "fresh_green_flips_today_own_percentile": 94.0,
-  "fresh_red_flips_today_own_percentile": 38.0,
-  "entries_today_own_percentile": 88.0,
-  "history_days": 16,
+  "green_share_pct_own_percentile": 12.0,
+  "fresh_green_flips_today_own_percentile": 53.0,
+  "fresh_red_flips_today_own_percentile": 94.0,
+  "entries_today_own_percentile": 47.0,
+  "history_days": 17,
   "note": "Breadth = share of the F&O universe with a green Supertrend (covered_call_signals.json); percentiles against own history appear after 10 days."
  },
  "options": {
@@ -471,40 +481,40 @@
   "stress": {
    "capital_base_rs": 3000000,
    "grid_pct_of_capital": {
-    "market_-8pct": -11.88,
-    "market_-5pct": -4.35,
-    "market_-3pct": -1.02,
-    "market_+3pct": -5.54,
-    "market_+5pct": -12.76,
-    "market_+10pct": -36.42,
-    "market_-5pct_iv_x1.25": -7.67,
-    "market_-8pct_iv_x1.5": -15.54
+    "market_-8pct": -13.96,
+    "market_-5pct": -5.52,
+    "market_-3pct": -1.69,
+    "market_+3pct": -3.99,
+    "market_+5pct": -9.74,
+    "market_+10pct": -30.76,
+    "market_-5pct_iv_x1.25": -8.59,
+    "market_-8pct_iv_x1.5": -16.76
    },
    "grid_pnl_rs": {
-    "market_-8pct": -356338.0,
-    "market_-5pct": -130508.0,
-    "market_-3pct": -30572.0,
-    "market_+3pct": -166310.0,
-    "market_+5pct": -382899.0,
-    "market_+10pct": -1092566.0,
-    "market_-5pct_iv_x1.25": -230059.0,
-    "market_-8pct_iv_x1.5": -466290.0
+    "market_-8pct": -418663.0,
+    "market_-5pct": -165539.0,
+    "market_-3pct": -50669.0,
+    "market_+3pct": -119831.0,
+    "market_+5pct": -292222.0,
+    "market_+10pct": -922881.0,
+    "market_-5pct_iv_x1.25": -257807.0,
+    "market_-8pct_iv_x1.5": -502934.0
    },
    "single_stock_gap_worst": [
     {
      "symbol": "AUBANK",
      "move": "down 20%",
-     "pnl_rs": -157704.0
+     "pnl_rs": -161368.0
     },
     {
      "symbol": "BHEL",
      "move": "down 20%",
-     "pnl_rs": -103078.0
+     "pnl_rs": -105869.0
     },
     {
      "symbol": "ABCAPITAL",
      "move": "up 20%",
-     "pnl_rs": -95598.0
+     "pnl_rs": -90446.0
     }
    ],
    "method": "Black-Scholes repricing of every open leg, implied vol solved from the live option price (fallback stock IV or 30%), all underlyings shocked together (beta 1), expiry unchanged, risk-free 0.065.",
@@ -904,17 +914,17 @@
  "swing": {
   "month": "2026-12",
   "month_trades": {
-   "n": 9,
-   "tier": "anecdote",
+   "n": 10,
+   "tier": "weak",
    "wins": 4,
-   "losses": 5,
-   "win_rate_pct": 44.4,
-   "pnl_rs": -5152.0,
+   "losses": 6,
+   "win_rate_pct": 40.0,
+   "pnl_rs": -6403.0,
    "avg_win_pct": 6.36,
-   "avg_loss_pct": -9.29,
-   "expectancy_pct": -2.33,
-   "profit_factor": 0.5,
-   "avg_hold_days": 90.4
+   "avg_loss_pct": -8.87,
+   "expectancy_pct": -2.78,
+   "profit_factor": 0.45,
+   "avg_hold_days": 94.4
   },
   "earlier_trades": {
    "n": 7,
@@ -944,76 +954,84 @@
     "avg_hold_days": 66.0
    },
    "2026-12": {
-    "n": 9,
-    "tier": "anecdote",
+    "n": 10,
+    "tier": "weak",
     "wins": 4,
-    "losses": 5,
-    "win_rate_pct": 44.4,
-    "pnl_rs": -5152.0,
+    "losses": 6,
+    "win_rate_pct": 40.0,
+    "pnl_rs": -6403.0,
     "avg_win_pct": 6.36,
-    "avg_loss_pct": -9.29,
-    "expectancy_pct": -2.33,
-    "profit_factor": 0.5,
-    "avg_hold_days": 90.4
+    "avg_loss_pct": -8.87,
+    "expectancy_pct": -2.78,
+    "profit_factor": 0.45,
+    "avg_hold_days": 94.4
    }
   },
   "improvement_vs_earlier": {
-   "win_rate_change_pts": 30.1,
-   "expectancy_change_pct_pts": 7.07,
-   "avg_loss_change_pct_pts": 2.64,
-   "hold_days_change": 24.4,
+   "win_rate_change_pts": 25.7,
+   "expectancy_change_pct_pts": 6.62,
+   "avg_loss_change_pct_pts": 3.06,
+   "hold_days_change": 28.4,
    "note": "Month vs all earlier closed trades; direction only until each side has 30 trades."
   },
   "process": {
-   "overall_fill_rate_pct": 81.5,
-   "decided_n": 27,
+   "overall_fill_rate_pct": 82.8,
+   "decided_n": 29,
    "entry_avg_slippage_pct": null
   },
   "today": {
-   "entries_signalled": 1,
-   "entry_names": [
-    "CROMPTON"
-   ],
+   "entries_signalled": 0,
+   "entry_names": [],
    "exits_signalled": 1,
    "exit_names": [
-    "RADICO"
+    "INDIANB"
    ],
    "fills_date": "2026-12-21",
-   "buy_fills_today": 0,
-   "sell_fills_today": 0,
-   "buy_names": [],
-   "sell_names": [],
+   "buy_fills_today": 1,
+   "sell_fills_today": 1,
+   "buy_names": [
+    "CROMPTON"
+   ],
+   "sell_names": [
+    "RADICO"
+   ],
    "realised_today": {
-    "n": 0,
-    "pnl_rs": 0.0,
-    "trades": []
+    "n": 1,
+    "pnl_rs": -1251.0,
+    "trades": [
+     {
+      "symbol": "RADICO",
+      "pl_rs": -1251.0,
+      "pl_pct": -6.79
+     }
+    ]
    },
-   "exit_signals_open_pnl_rs": -1331.0
+   "exit_signals_open_pnl_rs": -274.0
   },
   "open_book": {
    "positions": 39,
    "in_profit": 26,
    "in_profit_pct": 66.7,
-   "unrealised_pnl_rs": 41359.0,
+   "unrealised_pnl_rs": 34844.0,
    "green_share_pct": 60.2
   },
   "robustness": {
    "regime": {
-    "nifty_close": 25729.0,
-    "nifty_vs_50dma_pct": 5.0,
-    "nifty_vs_200dma_pct": 7.1,
-    "nifty_20d_return_pct": 0.8,
+    "nifty_close": 25563.0,
+    "nifty_vs_50dma_pct": 4.1,
+    "nifty_vs_200dma_pct": 6.5,
+    "nifty_20d_return_pct": -0.9,
     "trend_label": "uptrend (above both the 50 and 200 day averages)",
-    "vix": 13.39,
-    "vix_chg_pct": -5.4,
-    "vix_1y_percentile_pct": 41.0,
+    "vix": 13.61,
+    "vix_chg_pct": 1.7,
+    "vix_1y_percentile_pct": 45.0,
     "vix_1y_low": 9.15,
     "vix_1y_high": 27.89
    },
-   "live_month_expectancy_pct": -2.33,
+   "live_month_expectancy_pct": -2.78,
    "backtest_expectancy_per_trade_pct": 8.26,
    "backtest_post_2022_cagr_pct": "about 20 to 23 (walk-forward 2026-11-24)",
-   "bootstrap_percentile_mean": 86.3,
+   "bootstrap_percentile_mean": 77.8,
    "note": "A trend-following book earns in trends: judge the month against the regime above, not in isolation. A low win rate (backtest 41%) is normal; the avg win / avg loss ratio is what carries it."
   }
  },
@@ -1066,30 +1084,30 @@
     }
    ],
    "ivp_of_closed_stocks": {
-    "POLYCAB": 74,
-    "GRASIM": 40,
+    "POLYCAB": 64,
+    "GRASIM": 54,
     "DATAPATTNS": null,
-    "ALKEM": 34,
-    "WAAREEENER": 38,
-    "HINDALCO": 35,
-    "JIOFIN": 55,
-    "RECLTD": 31,
-    "COFORGE": 88,
-    "GODREJPROP": 51,
-    "SUPREMEIND": 81
+    "ALKEM": 41,
+    "WAAREEENER": 68,
+    "HINDALCO": 25,
+    "JIOFIN": 66,
+    "RECLTD": 39,
+    "COFORGE": 47,
+    "GODREJPROP": 56,
+    "SUPREMEIND": 84
    }
   },
   "vix": {
-   "vix": 13.39,
-   "vix_chg_pct": -5.4,
-   "vix_1y_percentile_pct": 41.0,
+   "vix": 13.61,
+   "vix_chg_pct": 1.7,
+   "vix_1y_percentile_pct": 45.0,
    "vix_1y_low": 9.15,
    "vix_1y_high": 27.89
   },
   "iv_regime": {
-   "universe_median_ivp": 55.0,
-   "stocks_ivp_70_plus": 44,
-   "stocks_with_ivp": 192
+   "universe_median_ivp": 56.0,
+   "stocks_ivp_70_plus": 54,
+   "stocks_with_ivp": 196
   },
   "ledger": {
    "closed_contracts": 294,
@@ -1201,46 +1219,46 @@
   },
   "premium_rich_no_position": [
    {
-    "symbol": "PIIND",
-    "ivp": 98,
-    "iv": 41.3,
-    "colour": "red",
-    "wants": "CALL"
-   },
-   {
-    "symbol": "SWIGGY",
-    "ivp": 98,
-    "iv": 52.9,
+    "symbol": "LAURUSLABS",
+    "ivp": 100,
+    "iv": 44.7,
     "colour": "green",
     "wants": "PUT_SPREAD"
    },
    {
-    "symbol": "TATAELXSI",
-    "ivp": 98,
-    "iv": 42.0,
+    "symbol": "SWIGGY",
+    "ivp": 100,
+    "iv": 59.1,
+    "colour": "green",
+    "wants": "PUT_SPREAD"
+   },
+   {
+    "symbol": "PIIND",
+    "ivp": 99,
+    "iv": 43.2,
+    "colour": "red",
+    "wants": "CALL"
+   },
+   {
+    "symbol": "LUPIN",
+    "ivp": 97,
+    "iv": 30.7,
     "colour": "green",
     "wants": "PUT_SPREAD"
    },
    {
     "symbol": "PATANJALI",
     "ivp": 97,
-    "iv": 43.6,
+    "iv": 47.3,
     "colour": "red",
     "wants": "CALL"
    },
    {
     "symbol": "HDFCLIFE",
-    "ivp": 96,
-    "iv": 29.7,
+    "ivp": 95,
+    "iv": 28.7,
     "colour": "green",
     "wants": "PUT_SPREAD"
-   },
-   {
-    "symbol": "VMM",
-    "ivp": 95,
-    "iv": 38.6,
-    "colour": "red",
-    "wants": "CALL"
    }
   ],
   "strategy_profitable": {
@@ -1604,7 +1622,7 @@
   }
  },
  "events": {
-  "as_of": "2026-12-18",
+  "as_of": "2026-12-21",
   "this_month_season": "quiet; year-end positioning",
   "next_month_season": "Q3 results season (mid-Jan to mid-Feb)",
   "exposed_open_positions": [],
@@ -1616,7 +1634,7 @@
     "symbol": "GAIL",
     "kind": "ex-dividend",
     "date": "2026-12-22",
-    "days": 4,
+    "days": 1,
     "estimated": false,
     "open_option_legs": 0,
     "short_legs": 0,
@@ -1654,8 +1672,8 @@
    },
    {
     "check": "every exit signal has an order",
-    "pass": true,
-    "detail": "all ordered"
+    "pass": false,
+    "detail": "INDIANB"
    },
    {
     "check": "every short option has a stop",
@@ -1673,39 +1691,39 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 5,
+  "checks_passed": 4,
   "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
-   "signal audit: 8 Supertrend rows corrected for special sessions 2026-11-08: CARBORUNIV, GRASIM, JSWENERGY, LUMAXIND, NELCO, TECHM, UPL, WAAREEENER; 11 differ from an independent recompute and were left as published: ABSLAMC, ADANIENT, ADANIPOWER, BHARATFORG, CENTUM, JAYNECOIND, JIOFIN, MRPL, NAUKRI, ONGC (data/signal_audit.json)",
-   "1 open option exit / strike-breach alerts on 1 stocks (UNITDSPR) - see the Options alerts",
+   "signal audit: 8 Supertrend rows corrected for special sessions 2026-11-08: CARBORUNIV, GRASIM, JSWENERGY, LUMAXIND, NELCO, TECHM, UPL, WAAREEENER; 3 differ from an independent recompute and were left as published: MRPL, ONGC, PFC (data/signal_audit.json)",
+   "2 open option exit / strike-breach alerts on 2 stocks (UNITDSPR, UPL) - see the Options alerts",
    "1 invalid GTT orders (1 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
   ],
   "swing_risk": {
    "deep_losers_n": 2,
    "deep_losers_share_pct": 5.0,
-   "pnl_if_all_hit_line_rs": -34306,
-   "extra_loss_if_all_hit_line_rs": -53645,
+   "pnl_if_all_hit_line_rs": -34606,
+   "extra_loss_if_all_hit_line_rs": -47236,
    "top_sector": {
     "sector": "Financial Services",
-    "share_pct": 25.1
+    "share_pct": 22.6
    }
   },
   "option_risk": {
    "stress_pct_of_capital": {
-    "market_-8pct": -11.88,
-    "market_-5pct": -4.35,
-    "market_-3pct": -1.02,
-    "market_+3pct": -5.54,
-    "market_+5pct": -12.76,
-    "market_+10pct": -36.42,
-    "market_-5pct_iv_x1.25": -7.67,
-    "market_-8pct_iv_x1.5": -15.54
+    "market_-8pct": -13.96,
+    "market_-5pct": -5.52,
+    "market_-3pct": -1.69,
+    "market_+3pct": -3.99,
+    "market_+5pct": -9.74,
+    "market_+10pct": -30.76,
+    "market_-5pct_iv_x1.25": -8.59,
+    "market_-8pct_iv_x1.5": -16.76
    },
    "worst_single_stock_gap": {
     "symbol": "AUBANK",
     "move": "down 20%",
-    "pnl_rs": -157704.0
+    "pnl_rs": -161368.0
    },
    "naked_call_stocks": 18
   },
@@ -1780,26 +1798,12 @@
    "snapshots": 23,
    "first_snapshot": "2026-11-20",
    "last_snapshot": "2026-12-21",
-   "shorts_closed_early": 261,
-   "rolls_n": 86,
+   "shorts_closed_early": 265,
+   "rolls_n": 87,
    "rolled_at_a_loss_n": 10,
-   "rolled_at_a_profit_n": 57,
-   "closed_pnl_of_rolled_legs_rs": 155791.0,
+   "rolled_at_a_profit_n": 58,
+   "closed_pnl_of_rolled_legs_rs": 162634.0,
    "latest": [
-    {
-     "date": "2026-12-16",
-     "symbol": "MAHABANK",
-     "side": "PE",
-     "from": [
-      85.0,
-      "2026-12-29"
-     ],
-     "to": [
-      83.0,
-      "2026-12-29"
-     ],
-     "closed_pnl_rs": -2795.0
-    },
     {
      "date": "2026-12-16",
      "symbol": "SHRIRAMFIN",
@@ -1869,13 +1873,27 @@
       "2026-12-29"
      ],
      "closed_pnl_rs": null
+    },
+    {
+     "date": "2026-12-21",
+     "symbol": "WAAREEENER",
+     "side": "CE",
+     "from": [
+      2400.0,
+      "2026-12-29"
+     ],
+     "to": [
+      2600.0,
+      "2027-01-25"
+     ],
+     "closed_pnl_rs": 6842.500000000001
     }
    ],
    "note": "A roll = a short leg closed before expiry and a new short on the same stock and side first seen on the next snapshot. Snapshots exist only for days a refresh ran, so a roll made and undone between two refreshes is not seen, and legs closed and re-opened the same day are not seen at all."
   },
   "naked": {
-   "today_n": 20,
-   "unhedged_puts_n": 2,
+   "today_n": 23,
+   "unhedged_puts_n": 3,
    "unhedged_puts": [
     {
      "contract": "AUBANK 860PE",
@@ -1890,9 +1908,16 @@
      "qty": 1425,
      "naked_since": "2026-12-15",
      "days_naked": 6
+    },
+    {
+     "contract": "ABCAPITAL 360PE",
+     "expiry": "2027-01-25",
+     "qty": 1550,
+     "naked_since": "2026-12-21",
+     "days_naked": 0
     }
    ],
-   "naked_calls_n": 18,
+   "naked_calls_n": 20,
    "naked_calls_longest": [
     {
      "contract": "ONGC 230CE",
@@ -1926,7 +1951,7 @@
    "longest_current_days": 11,
    "longest_put_days": 6,
    "share_of_snapshots_with_a_naked_short_pct": 100.0,
-   "avg_naked_per_snapshot": 33.2,
+   "avg_naked_per_snapshot": 33.3,
    "peak_naked": 61,
    "peak_date": "2026-12-04",
    "note": "Naked calls are the strategy's design (CS sold without a hedge, protected by the 3x stop; a v3 hedge signal asks for a hedge only on a clean green candle), so an unhedged PUT is the real exposure. Naked = a short with no long of the same stock, expiry and side covering its quantity (the engine's spread definition). Days are calendar days between the first snapshot it appears in and today."
@@ -2016,9 +2041,9 @@
      "symbol": "ENRIN",
      "signal_date": "2026-11-12",
      "ref_price": 3037.7,
-     "price_now": 3429.0,
-     "move_pct": 12.9,
-     "rs_at_signal_qty": 2348.0,
+     "price_now": 3461.7,
+     "move_pct": 14.0,
+     "rs_at_signal_qty": 2544.0,
      "held_now": false,
      "reading": "real miss"
     },
@@ -2026,9 +2051,9 @@
      "symbol": "ICICIGI",
      "signal_date": "2026-11-12",
      "ref_price": 1700.6,
-     "price_now": 1650.0,
-     "move_pct": -3.0,
-     "rs_at_signal_qty": -557.0,
+     "price_now": 1638.0,
+     "move_pct": -3.7,
+     "rs_at_signal_qty": -689.0,
      "held_now": false,
      "reading": "real miss"
     },
@@ -2036,9 +2061,9 @@
      "symbol": "MFSL",
      "signal_date": "2026-11-12",
      "ref_price": 1375.0,
-     "price_now": 1415.3,
-     "move_pct": 2.9,
-     "rs_at_signal_qty": 564.0,
+     "price_now": 1426.0,
+     "move_pct": 3.7,
+     "rs_at_signal_qty": 714.0,
      "held_now": false,
      "reading": "real miss"
     },
@@ -2046,31 +2071,31 @@
      "symbol": "PAYTM",
      "signal_date": "2026-11-12",
      "ref_price": 1925.0,
-     "price_now": 1680.0,
-     "move_pct": -12.7,
-     "rs_at_signal_qty": -2450.0,
+     "price_now": 1643.0,
+     "move_pct": -14.6,
+     "rs_at_signal_qty": -2820.0,
      "held_now": false,
      "reading": "real miss"
     }
    ],
-   "avg_move_real_misses_pct": 0.0,
-   "rs_at_signal_qty_real_misses": -95.0,
-   "entries_filled_n": 11,
-   "entries_filled_late_n": 3,
+   "avg_move_real_misses_pct": -0.1,
+   "rs_at_signal_qty_real_misses": -251.0,
+   "entries_filled_n": 12,
+   "entries_filled_late_n": 4,
    "median_delay_days": 2.0,
    "note": "Move = price now vs the signal close for entries with no recorded fill; a stock held now is a recording gap, not a miss. The rupee figure uses the signal quantity (the tier size), not a forecast."
   }
  },
  "strategy_layers": {
-  "as_of": "2026-12-18",
+  "as_of": "2026-12-21",
   "source_note": "Fundamentals: Yahoo trailing figures, current, cached up to 7 days; the stock trade data are this broker's own files.",
   "book_shape": {
    "closed": {
-    "n": 16,
+    "n": 17,
     "tier": "weak",
     "wins": 5,
-    "win_rate_pct": 31,
-    "avg_loss_pct": -10.7,
+    "win_rate_pct": 29,
+    "avg_loss_pct": -10.4,
     "backtest_avg_loss_pct": -9.0
    },
    "open": {
@@ -2078,44 +2103,44 @@
     "tier": "moderate",
     "green_n": 26,
     "green_pct": 67,
-    "median_pl_pct": 4.9
+    "median_pl_pct": 2.1
    },
    "open_age_cohorts": [
     {
      "age": "0-7 days",
-     "n": 1,
-     "green_pct": 0,
-     "median_pl_pct": -0.7
+     "n": 2,
+     "green_pct": 50,
+     "median_pl_pct": 1.6
     },
     {
      "age": "8-14 days",
      "n": 3,
      "green_pct": 0,
-     "median_pl_pct": -2.7
+     "median_pl_pct": -4.4
     },
     {
      "age": "15-30 days",
      "n": 7,
      "green_pct": 57,
-     "median_pl_pct": 1.9
+     "median_pl_pct": 1.4
     },
     {
      "age": "31-60 days",
      "n": 3,
      "green_pct": 100,
-     "median_pl_pct": 7.3
+     "median_pl_pct": 6.3
     },
     {
      "age": "over 60 days",
-     "n": 25,
-     "green_pct": 76,
-     "median_pl_pct": 6.3
+     "n": 24,
+     "green_pct": 75,
+     "median_pl_pct": 5.8
     }
    ],
    "open_over_30_days": {
-    "n": 28,
-    "green_pct": 79,
-    "median_pl_pct": 6.8
+    "n": 27,
+    "green_pct": 78,
+    "median_pl_pct": 6.1
    },
    "tail_losses": [
     {
@@ -2125,13 +2150,13 @@
     }
    ],
    "money": {
-    "deployed_rs": 797145,
+    "deployed_rs": 796827,
     "capital_base_rs": 3000000,
     "deployed_pct_of_base": 26.6,
-    "realised_pl_rs": -20689.52,
-    "unrealised_pl_rs": 40028.35,
-    "combined_pl_rs": 19338.83,
-    "combined_pl_pct_of_deployed": 2.4
+    "realised_pl_rs": -21940.32,
+    "unrealised_pl_rs": 34570.6,
+    "combined_pl_rs": 12630.28,
+    "combined_pl_pct_of_deployed": 1.6
    },
    "calmar": {
     "backtest": {
@@ -2141,20 +2166,20 @@
     },
     "walk_forward_note": "AZ has no separate walk-forward; the 10-year run is the reference",
     "live": {
-     "sessions": 27,
+     "sessions": 28,
      "available": false,
      "max_drawdown_pct": -1.1,
-     "return_pct": 0.2,
+     "return_pct": -0.0,
      "from": "2026-11-08",
-     "to": "2026-12-18",
-     "note": "Too early: 27 sessions of curve, a live Calmar needs about 250. The drawdown so far is shown for information."
+     "to": "2026-12-21",
+     "note": "Too early: 28 sessions of curve, a live Calmar needs about 250. The drawdown so far is shown for information."
     },
     "reading": "Calmar = CAGR / max drawdown. Backtest is the benchmark; judge live against it only after about a year. Below 1.0 on a live year means the book earns less than one point per point of drawdown suffered."
    },
    "note_closed_bias": "The closed trades are only what the Supertrend stop has already ejected, so their win rate understates the system (winners are still open); part of the rising green share with age is survivorship, because failed trades leave the cohort. Judge the open book and wait for the winners to exit.",
    "scale_up_gate": {
     "closed_trades_needed": 100,
-    "closed_trades_now": 16,
+    "closed_trades_now": 17,
     "note": "The gate counts closed trades, whose profit factor reads poorly until winners exit; the open book shows the mark-to-market state."
    }
   },
@@ -2164,26 +2189,26 @@
    "tier": "moderate",
    "open_book": {
     "n": 39,
-    "median_eps_growth_pct": 15.5,
-    "median_sales_growth_pct": 18.9,
-    "median_roe_pct": 17.0,
+    "median_eps_growth_pct": 18.6,
+    "median_sales_growth_pct": 19.2,
+    "median_roe_pct": 16.9,
     "median_debt_to_equity_pct": 22.4,
-    "median_pe": 43.9,
-    "eps_growth_25_pct_share": 39,
-    "sales_growth_15_pct_share": 63,
-    "roe_15_pct_share": 60,
-    "low_debt_share_pct": 75,
+    "median_pe": 44.3,
+    "eps_growth_25_pct_share": 43,
+    "sales_growth_15_pct_share": 67,
+    "roe_15_pct_share": 57,
+    "low_debt_share_pct": 76,
     "loss_making_share_pct": 21,
     "micro_cap_share_pct": 0
    },
    "top_quartile": {
     "n": 9,
-    "median_eps_growth_pct": 30.9,
-    "median_sales_growth_pct": 11.9,
+    "median_eps_growth_pct": 15.9,
+    "median_sales_growth_pct": 14.9,
     "median_roe_pct": 14.8,
-    "median_debt_to_equity_pct": 5.3,
-    "median_pe": 61.4,
-    "eps_growth_25_pct_share": 57,
+    "median_debt_to_equity_pct": 3.6,
+    "median_pe": 45.6,
+    "eps_growth_25_pct_share": 43,
     "sales_growth_15_pct_share": 43,
     "roe_15_pct_share": 43,
     "low_debt_share_pct": 71,
@@ -2204,12 +2229,12 @@
     "loss_making_share_pct": 20,
     "micro_cap_share_pct": 0
    },
-   "top_minus_bottom_quality_gap_pts": 21,
+   "top_minus_bottom_quality_gap_pts": 16,
    "fundamentals_separate_winners": true,
    "price_ahead_of_earnings": [
     {
      "symbol": "DATAPATTNS",
-     "pl_pct": 15.5,
+     "pl_pct": 17.6,
      "eps_growth_pct": -56.1,
      "roe_pct": 14.8
     }
@@ -2217,35 +2242,22 @@
    "note": "Yahoo trailing figures as of today, not as of entry; the gap is the average top-minus-bottom difference in the share passing EPS growth 25%, sales growth 15% and ROE 15%."
   },
   "entries": {
-   "n_entries": 1,
-   "scored_n": 1,
+   "n_entries": 0,
+   "scored_n": 0,
    "passes_all_three": [],
-   "weak_on_quality": [
-    "CROMPTON"
-   ],
+   "weak_on_quality": [],
    "tiny_base_flags": [],
-   "entries": [
-    {
-     "symbol": "CROMPTON",
-     "passes": 2,
-     "mcap_cr": 13601,
-     "eps_growth_pct": 66.7,
-     "sales_growth_pct": 18.2,
-     "roe_pct": -4.4,
-     "debt_to_equity_pct": 5.8,
-     "pe": null
-    }
-   ],
+   "entries": [],
    "exits": [
     {
-     "symbol": "RADICO",
-     "passes": 3,
-     "mcap_cr": 58955,
-     "eps_growth_pct": 66.3,
-     "sales_growth_pct": 16.8,
-     "roe_pct": 24.0,
-     "debt_to_equity_pct": 10.7,
-     "pe": 73.0
+     "symbol": "INDIANB",
+     "passes": 1,
+     "mcap_cr": 123725,
+     "eps_growth_pct": 14.0,
+     "sales_growth_pct": 14.4,
+     "roe_pct": 16.1,
+     "debt_to_equity_pct": null,
+     "pe": 9.4
     }
    ],
    "test": "three tests: EPS growth >= 25%, sales growth >= 15%, ROE >= 15% (Yahoo trailing)"
@@ -2258,16 +2270,16 @@
     "green_pct": null
    },
    "quiet_days": {
-    "cohorts": 26,
-    "names": 52,
-    "green_pct": 60
+    "cohorts": 28,
+    "names": 54,
+    "green_pct": 56
    },
    "tier": "anecdote",
-   "today_batch_size": 1,
+   "today_batch_size": 0,
    "weakest_mature_days": [
     {
      "entry_date": "2026-11-10",
-     "age_days": 38,
+     "age_days": 41,
      "n": 5,
      "green_pct": 20,
      "closed_n": 5,
@@ -2276,52 +2288,52 @@
    ],
    "recent": [
     {
-     "entry_date": "2026-12-01",
-     "age_days": 17,
-     "n": 3,
-     "green_pct": 67,
-     "closed_n": 1,
-     "median_pl_pct": 5.5
-    },
-    {
      "entry_date": "2026-12-02",
-     "age_days": 16,
+     "age_days": 19,
      "n": 3,
      "green_pct": 33,
      "closed_n": 0,
-     "median_pl_pct": -1.4
+     "median_pl_pct": -1.8
     },
     {
      "entry_date": "2026-12-08",
+     "age_days": 13,
+     "n": 1,
+     "green_pct": 0,
+     "closed_n": 0,
+     "median_pl_pct": -5.1
+    },
+    {
+     "entry_date": "2026-12-09",
+     "age_days": 12,
+     "n": 1,
+     "green_pct": 0,
+     "closed_n": 0,
+     "median_pl_pct": -4.4
+    },
+    {
+     "entry_date": "2026-12-11",
      "age_days": 10,
      "n": 1,
      "green_pct": 0,
      "closed_n": 0,
-     "median_pl_pct": -6.5
-    },
-    {
-     "entry_date": "2026-12-09",
-     "age_days": 9,
-     "n": 1,
-     "green_pct": 0,
-     "closed_n": 0,
-     "median_pl_pct": -2.7
-    },
-    {
-     "entry_date": "2026-12-11",
-     "age_days": 7,
-     "n": 1,
-     "green_pct": 0,
-     "closed_n": 0,
-     "median_pl_pct": -2.7
+     "median_pl_pct": -2.9
     },
     {
      "entry_date": "2026-12-16",
-     "age_days": 2,
+     "age_days": 5,
      "n": 1,
      "green_pct": 0,
      "closed_n": 0,
      "median_pl_pct": -0.7
+    },
+    {
+     "entry_date": "2026-12-21",
+     "age_days": 0,
+     "n": 1,
+     "green_pct": 100,
+     "closed_n": 0,
+     "median_pl_pct": 3.9
     }
    ],
    "note": "Cohorts aged 10+ days only; a handful of big entry days is a pattern to watch, not a rule."
@@ -2332,7 +2344,7 @@
     "open": {
      "n": 39,
      "micro_pct": 0,
-     "median_mcap_cr": 110928
+     "median_mcap_cr": 107976
     },
     "open_top_quartile": {
      "n": 9,
@@ -2345,37 +2357,32 @@
      "median_mcap_cr": 81791
     },
     "closed": {
-     "n": 16,
+     "n": 17,
      "micro_pct": 0,
-     "median_mcap_cr": 62307
+     "median_mcap_cr": 58955
     }
    },
    "sector_concentration": {
     "top_two": [
      {
       "sector": "Financial Services",
-      "n": 9
+      "n": 8
      },
      {
       "sector": "Industrials",
       "n": 7
      }
     ],
-    "top_two_share_pct": 41
+    "top_two_share_pct": 38
    },
    "sector_medians": [
     {
-     "sector": "Consumer Cyclical",
-     "n": 4,
-     "median_pl_pct": 11.1
-    },
-    {
      "sector": "Financial Services",
-     "n": 9,
+     "n": 8,
      "median_pl_pct": 7.3
     },
     {
-     "sector": "Healthcare",
+     "sector": "Consumer Cyclical",
      "n": 5,
      "median_pl_pct": 7.3
     },
@@ -2387,7 +2394,12 @@
     {
      "sector": "Technology",
      "n": 5,
-     "median_pl_pct": 3.3
+     "median_pl_pct": 2.1
+    },
+    {
+     "sector": "Healthcare",
+     "n": 5,
+     "median_pl_pct": 2.1
     }
    ],
    "hot_sectors": {
