@@ -1,11 +1,11 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-21T19:18:28+05:30",
+ "generated_at": "2026-12-21T19:27:21+05:30",
  "as_of": "2026-12-21",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
-  "signals_total": 29,
+  "signals_total": 30,
   "by_kind": {
    "entry": {
     "signals": 16,
@@ -26,10 +26,10 @@
     "missed_avg_move_since_signal_pct": null
    },
    "exit": {
-    "signals": 12,
+    "signals": 13,
     "filled": 12,
     "missed": 0,
-    "pending": 0,
+    "pending": 1,
     "fill_rate_pct": 100.0,
     "decided_n": 12,
     "tier": "weak",
@@ -55,20 +55,6 @@
    }
   },
   "ledger_tail": [
-   {
-    "date": "2026-12-01",
-    "kind": "entry",
-    "symbol": "NHPC",
-    "side": "BUY",
-    "ref_price": 80.05,
-    "signal_qty": 249,
-    "outcome": "filled",
-    "fill_date": "2026-12-02",
-    "fill_price": null,
-    "fill_qty": null,
-    "slip_pct": null,
-    "delay_days": 1
-   },
    {
     "date": "2026-12-04",
     "kind": "exit",
@@ -264,6 +250,15 @@
     "fill_qty": 4,
     "slip_pct": null,
     "delay_days": 3
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "exit",
+    "symbol": "INDIANB",
+    "side": "SELL",
+    "ref_price": 873.95,
+    "signal_qty": 23,
+    "outcome": "pending"
    }
   ],
   "overall_fill_rate_pct": 82.8,
@@ -1672,8 +1667,8 @@
    },
    {
     "check": "every exit signal has an order",
-    "pass": false,
-    "detail": "INDIANB"
+    "pass": true,
+    "detail": "all ordered"
    },
    {
     "check": "every short option has a stop",
@@ -1691,7 +1686,7 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 4,
+  "checks_passed": 5,
   "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
@@ -1957,42 +1952,37 @@
    "note": "Naked calls are the strategy's design (CS sold without a hedge, protected by the 3x stop; a v3 hedge signal asks for a hedge only on a clean green candle), so an unhedged PUT is the real exposure. Naked = a short with no long of the same stock, expiry and side covering its quantity (the engine's spread definition). Days are calendar days between the first snapshot it appears in and today."
   },
   "concentration": {
-   "snapshots": 23,
+   "snapshots": 24,
    "today": {
-    "date": "2026-12-20",
-    "invested_rs": 797145,
+    "date": "2026-12-21",
+    "invested_rs": 796827,
     "top_sector": "Financial Services",
-    "top_share_pct": 25.1,
+    "top_share_pct": 22.6,
     "positions": 39
    },
    "five_snapshots_ago": {
-    "date": "2026-12-11",
-    "invested_rs": 1419902,
+    "date": "2026-12-14",
+    "invested_rs": 916388,
     "top_sector": "Financial Services",
-    "top_share_pct": 42.9,
-    "positions": 49
+    "top_share_pct": 30.8,
+    "positions": 45
    },
    "ten_snapshots_ago": {
-    "date": "2026-12-04",
-    "invested_rs": 1382065,
+    "date": "2026-12-07",
+    "invested_rs": 1361346,
     "top_sector": "Financial Services",
-    "top_share_pct": 45.5,
-    "positions": 47
+    "top_share_pct": 44.7,
+    "positions": 46
    },
-   "top_share_change_5_pts": -17.8,
-   "top_share_change_10_pts": -20.4,
-   "deployed_change_10_pct": -42.0,
+   "top_share_change_5_pts": -8.2,
+   "top_share_change_10_pts": -22.1,
+   "deployed_change_10_pct": -41.0,
    "peak_top_share": {
     "date": "2026-11-25",
     "sector": "Financial Services",
     "share_pct": 53.3
    },
    "series_tail": [
-    {
-     "date": "2026-12-09",
-     "top_share_pct": 44.1,
-     "invested_rs": 1381116
-    },
     {
      "date": "2026-12-10",
      "top_share_pct": 43.4,
@@ -2027,6 +2017,11 @@
      "date": "2026-12-20",
      "top_share_pct": 25.1,
      "invested_rs": 797145
+    },
+    {
+     "date": "2026-12-21",
+     "top_share_pct": 22.6,
+     "invested_rs": 796827
     }
    ],
    "limit_pct": 40,
