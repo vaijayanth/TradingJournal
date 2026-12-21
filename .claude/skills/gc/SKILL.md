@@ -1,6 +1,6 @@
 ---
 name: gc
-description: Alias for /zerodha-gtt-clean (delete stale AZ option GTTs only). Typing /gc is the same as typing /zerodha-gtt-clean.
+description: Alias for /zerodha-gtt-clean (delete stale AZ option GTTs, then place the missing protective ones). Typing /gc is the same as typing /zerodha-gtt-clean.
 disable-model-invocation: true
 ---
 
