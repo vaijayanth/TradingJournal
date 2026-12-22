@@ -1,32 +1,36 @@
 {
- "as_of": "21 Dec close",
- "written_at": "2026-12-21T19:27:32.022796+05:30",
+ "as_of": "22 Dec close, refreshed Tuesday evening",
+ "written_at": "2026-12-22T19:09:07.892415+05:30",
  "confidence": "low",
- "maturity": "17 closed trades, 39 open positions.",
- "headline": "Early, cannot conclude: 17 closed trades sit near the 78th percentile of the matched backtest, an early hint only, while 26 of 39 open positions are in profit.",
+ "maturity": "18 closed trades, 38 open positions.",
+ "headline": "Early, cannot conclude: 18 closed trades sit near the 81st percentile of the matched backtest, an early hint only, while 24 of 38 open positions are green.",
  "points": [
   {
    "label": "Stops against targets",
-   "text": "The 33 stops that fired cost Rs267,949, less than the Rs312,788 from 73 profit targets, so the options book is still ahead. One stop erases about 2 target wins, so the edge depends on the stops staying rare.",
+   "text": "Three stops fired today and cost Rs37,526, the UPL put alone Rs22,764. The profit targets earned Rs143,846 the same day, so the options day closed ahead by Rs19,160. One stop still erases about 2 target wins.",
    "facts": [
-    "behaviour.exit_types.stop_vs_target",
+    "options_today.today",
+    "options_today.exit_reasons",
     "behaviour.exit_types.one_stop_erases_n_target_wins"
    ]
   },
   {
-   "label": "Exit ordered",
-   "text": "The INDIANB exit is placed for the open, so every exit signal now has an order and all five discipline checks pass.",
+   "label": "Exit not ordered",
+   "text": "PNBHOUSING flipped to red today and has no order. The other swing exit, INDIANB, filled at the open for a small loss.",
    "facts": [
+    "swing.today",
     "risk_daily.discipline_checks"
    ]
   },
   {
-   "label": "Unhedged puts",
-   "text": "ABCAPITAL, AUBANK and BEL still carry short puts with no hedge, and UPL's put is 0.3% in the money. These four decide tomorrow's tail loss, not the swing book.",
+   "label": "Loose ends in the options book",
+   "text": "ABCAPITAL, AUBANK and BEL still carry short puts with no hedge, CAMS and MAHABANK have no stop, and 19 stale GTTs are still on contracts you closed today. A stale GTT would buy a new long if it triggered.",
    "facts": [
+    "behaviour.naked",
+    "risk_daily.discipline_checks",
     "options"
    ]
   }
  ],
- "action": "Decide on the unhedged puts and the UPL put before the open, then refresh after the open to record the INDIANB fill."
+ "action": "Order the PNBHOUSING exit, delete the stale GTTs and place the two missing stops before the next open."
 }
