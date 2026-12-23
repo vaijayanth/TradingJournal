@@ -1,33 +1,32 @@
 {
- "as_of": "22 Dec close, refreshed Tuesday evening",
- "written_at": "2026-12-22T20:34:12.451483+05:30",
+ "as_of": "2026-12-23",
+ "written_at": "2026-12-23T20:49:24.591391+05:30",
  "confidence": "medium",
- "maturity": "57 closed trades, 176 open positions.",
- "headline": "Needs attention, not yet conclusive: 57 closed trades sit near the 7th percentile of the matched backtest, but closed trades only hold what the stop has cut, and 119 of 176 open positions are green.",
+ "maturity": "64 closed trades, 177 open positions.",
+ "headline": "Needs attention, not yet conclusive: 64 closed trades sit near the 8th percentile of the matched backtest, but closed trades only hold what the stop has cut, and 126 of 177 open positions are green.",
  "points": [
   {
-   "label": "Exits and entries ordered",
-   "text": "The nine new swing exits are placed as market orders and the three orderable entries (HARSHA, LTTS, POLYMED) as limit orders, all for Wednesday's open. HUBTOWN, RATNAVEER and MANAKCOAT closed at their lower circuit, so those sells may not fill at once.",
-   "facts": [
-    "swing.today",
-    "risk_daily.discipline_checks"
-   ]
-  },
-  {
-   "label": "Shorts without stops",
-   "text": "Several short options still have no stop, and the SOLARINDS and BOSCHLTD puts have no hedge. BSE and INFY spreads are through their hedges at maximum loss.",
-   "facts": [
-    "risk_daily.discipline_checks",
-    "behaviour.naked"
-   ]
-  },
-  {
-   "label": "Entries held back",
-   "text": "Four of the seven entries stay held back because one share costs more than the Rs5,000 tier.",
+   "label": "Fills and exits",
+   "text": "Seven of last night's nine exits filled at the open and three entries filled (HARSHA, LTTS, POLYMED). HUBTOWN and RATNAVEER were cancelled in the order book, so both are still held and still red. RACLGEAR flipped red today too.",
    "facts": [
     "swing.today"
    ]
+  },
+  {
+   "label": "Options day",
+   "text": "14 option contracts closed today for a gain of Rs22,577, with 8 winners and 6 losers. Profit targets earned Rs51,960 while hedge legs closed for a loss of Rs29,382. No stop fired.",
+   "facts": [
+    "options_today.today",
+    "options_today.exit_reasons"
+   ]
+  },
+  {
+   "label": "Loose ends",
+   "text": "BSE and INFY spreads are at maximum loss and expire 29 Dec. BANKINDIA, BOSCHLTD, BSE, CGPOWER, MCX and SOLARINDS have shorts with no stop.",
+   "facts": [
+    "risk_daily.discipline_checks"
+   ]
   }
  ],
- "action": "Close the BSE and INFY spreads and hedge or close the SOLARINDS put before the open, then refresh after the open to record the fills."
+ "action": "Place the HUBTOWN, RACLGEAR and RATNAVEER exits, close the BSE and INFY spreads, and put stops on the six shorts."
 }
