@@ -1,6 +1,6 @@
 {
  "as_of": "2026-12-23",
- "written_at": "2026-12-23T20:33:59.985624+05:30",
+ "written_at": "2026-12-23T20:43:28.427208+05:30",
  "confidence": "low",
  "maturity": "18 closed trades, 38 open positions.",
  "headline": "Early, cannot conclude: 18 closed trades sit near the 81st percentile of the matched backtest, an early hint only, while 24 of 38 open positions are green.",
@@ -14,10 +14,11 @@
    ]
   },
   {
-   "label": "Two swing exits open",
-   "text": "INDIGO and SAGILITY flipped to red today and have no order yet. Together they are down Rs2,057 and the rule is to exit the whole position at any P&L. PNBHOUSING filled at the open for a loss of Rs1,703.",
+   "label": "Two swing exits ordered",
+   "text": "INDIGO and SAGILITY flipped to red today and both exits are now placed for the open, so every exit signal has an order. PNBHOUSING filled at the open for a loss of Rs1,703.",
    "facts": [
-    "swing.today"
+    "swing.today",
+    "risk_daily.discipline_checks"
    ]
   },
   {
@@ -29,5 +30,5 @@
    ]
   }
  ],
- "action": "Place the INDIGO and SAGILITY exits, delete the 16 expired GTTs, and decide on the three unhedged puts."
+ "action": "Delete the 16 expired GTTs and decide on the three unhedged puts, then refresh after the open to record the exit fills."
 }

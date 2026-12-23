@@ -1,11 +1,11 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-23T20:33:43+05:30",
+ "generated_at": "2026-12-23T20:43:27+05:30",
  "as_of": "2026-12-23",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
-  "signals_total": 31,
+  "signals_total": 33,
   "by_kind": {
    "entry": {
     "signals": 16,
@@ -26,10 +26,10 @@
     "missed_avg_move_since_signal_pct": null
    },
    "exit": {
-    "signals": 14,
+    "signals": 16,
     "filled": 14,
     "missed": 0,
-    "pending": 0,
+    "pending": 2,
     "fill_rate_pct": 100.0,
     "decided_n": 14,
     "tier": "weak",
@@ -55,34 +55,6 @@
    }
   },
   "ledger_tail": [
-   {
-    "date": "2026-12-04",
-    "kind": "exit",
-    "symbol": "CUB",
-    "side": "SELL",
-    "ref_price": 212.5,
-    "signal_qty": 125,
-    "outcome": "filled",
-    "fill_date": "2026-12-07",
-    "fill_price": null,
-    "fill_qty": 125,
-    "slip_pct": null,
-    "delay_days": 3
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "exit",
-    "symbol": "CHOLAFIN",
-    "side": "SELL",
-    "ref_price": 1716.8,
-    "signal_qty": 11,
-    "outcome": "filled",
-    "fill_date": "2026-12-08",
-    "fill_price": null,
-    "fill_qty": 11,
-    "slip_pct": null,
-    "delay_days": 1
-   },
    {
     "date": "2026-12-08",
     "kind": "entry",
@@ -264,6 +236,24 @@
     "fill_qty": 17,
     "slip_pct": null,
     "delay_days": 1
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "exit",
+    "symbol": "INDIGO",
+    "side": "SELL",
+    "ref_price": 5412.5,
+    "signal_qty": 4,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "exit",
+    "symbol": "SAGILITY",
+    "side": "SELL",
+    "ref_price": 42.67,
+    "signal_qty": 429,
+    "outcome": "pending"
    }
   ],
   "overall_fill_rate_pct": 83.9,
@@ -1711,8 +1701,8 @@
    },
    {
     "check": "every exit signal has an order",
-    "pass": false,
-    "detail": "INDIGO, SAGILITY"
+    "pass": true,
+    "detail": "all ordered"
    },
    {
     "check": "every short option has a stop",
@@ -1730,7 +1720,7 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 3,
+  "checks_passed": 4,
   "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
@@ -1836,26 +1826,12 @@
    "snapshots": 25,
    "first_snapshot": "2026-11-20",
    "last_snapshot": "2026-12-23",
-   "shorts_closed_early": 302,
-   "rolls_n": 90,
+   "shorts_closed_early": 321,
+   "rolls_n": 91,
    "rolled_at_a_loss_n": 12,
-   "rolled_at_a_profit_n": 59,
-   "closed_pnl_of_rolled_legs_rs": 153562.0,
+   "rolled_at_a_profit_n": 60,
+   "closed_pnl_of_rolled_legs_rs": 159690.0,
    "latest": [
-    {
-     "date": "2026-12-20",
-     "symbol": "DABUR",
-     "side": "CE",
-     "from": [
-      430.0,
-      "2026-12-29"
-     ],
-     "to": [
-      425.0,
-      "2026-12-29"
-     ],
-     "closed_pnl_rs": null
-    },
     {
      "date": "2026-12-20",
      "symbol": "LTM",
@@ -1925,6 +1901,20 @@
       "2027-01-25"
      ],
      "closed_pnl_rs": 5691.000000000001
+    },
+    {
+     "date": "2026-12-23",
+     "symbol": "ADANIPORTS",
+     "side": "CE",
+     "from": [
+      1960.0,
+      "2026-12-29"
+     ],
+     "to": [
+      1980.0,
+      "2027-01-25"
+     ],
+     "closed_pnl_rs": 6127.5
     }
    ],
    "note": "A roll = a short leg closed before expiry and a new short on the same stock and side first seen on the next snapshot. Snapshots exist only for days a refresh ran, so a roll made and undone between two refreshes is not seen, and legs closed and re-opened the same day are not seen at all."
@@ -1995,42 +1985,37 @@
    "note": "Naked calls are the strategy's design (CS sold without a hedge, protected by the 3x stop; a v3 hedge signal asks for a hedge only on a clean green candle), so an unhedged PUT is the real exposure. Naked = a short with no long of the same stock, expiry and side covering its quantity (the engine's spread definition). Days are calendar days between the first snapshot it appears in and today."
   },
   "concentration": {
-   "snapshots": 25,
+   "snapshots": 26,
    "today": {
-    "date": "2026-12-22",
-    "invested_rs": 777001,
+    "date": "2026-12-23",
+    "invested_rs": 734988,
     "top_sector": "Financial Services",
-    "top_share_pct": 20.6,
-    "positions": 38
+    "top_share_pct": 21.8,
+    "positions": 36
    },
    "five_snapshots_ago": {
-    "date": "2026-12-15",
-    "invested_rs": 896444,
+    "date": "2026-12-16",
+    "invested_rs": 815803,
     "top_sector": "Financial Services",
-    "top_share_pct": 31.4,
-    "positions": 44
+    "top_share_pct": 27.0,
+    "positions": 40
    },
    "ten_snapshots_ago": {
-    "date": "2026-12-08",
-    "invested_rs": 1361346,
+    "date": "2026-12-09",
+    "invested_rs": 1381116,
     "top_sector": "Financial Services",
-    "top_share_pct": 44.7,
-    "positions": 46
+    "top_share_pct": 44.1,
+    "positions": 47
    },
-   "top_share_change_5_pts": -10.8,
-   "top_share_change_10_pts": -24.1,
-   "deployed_change_10_pct": -43.0,
+   "top_share_change_5_pts": -5.2,
+   "top_share_change_10_pts": -22.3,
+   "deployed_change_10_pct": -47.0,
    "peak_top_share": {
     "date": "2026-11-25",
     "sector": "Financial Services",
     "share_pct": 53.3
    },
    "series_tail": [
-    {
-     "date": "2026-12-11",
-     "top_share_pct": 42.9,
-     "invested_rs": 1419902
-    },
     {
      "date": "2026-12-14",
      "top_share_pct": 30.8,
@@ -2065,6 +2050,11 @@
      "date": "2026-12-22",
      "top_share_pct": 20.6,
      "invested_rs": 777001
+    },
+    {
+     "date": "2026-12-23",
+     "top_share_pct": 21.8,
+     "invested_rs": 734988
     }
    ],
    "limit_pct": 40,
