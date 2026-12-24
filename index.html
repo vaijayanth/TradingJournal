@@ -11172,7 +11172,7 @@ function ccActRows(d, tierRows) {
       if ((t === 'CE' && vs >= 0 && hc === 'green') || (t === 'PE' && vs < 0 && hc === 'red')) { const xc = x.v3.xc, ok = !!xc && xc.colour === (t === 'CE' ? 'green' : 'red'); al.push({ symbol: x.symbol, kind: 'exit', type: 'EMA exit', level: 'EXIT', ord: 0.1 + (ok ? 0 : 0.5) + (xc ? Math.max(xc.age, 0) / 1000 : 0.4), xcAge: xc ? xc.age : null, xcOk: ok, opt_type: t, expiry: l.expiry, strike: l.strike, concern: 'close is back ' + (t === 'CE' ? 'above' : 'below') + ' its 50 EMA on a ' + hc + ' candle', action: '' }); } }); });
   (d.stocks || []).forEach(x => { if (!x.spot || al.some(a => a.type === 'Spread profit' && a.symbol === x.symbol)) return; const gs = {}; (x.legs || []).forEach(l => { const t = l.type || l.opt_type, k = t + '|' + l.expiry; (gs[k] = gs[k] || { t, e: l.expiry, legs: [] }).legs.push(l); });
     Object.values(gs).forEach(g => { if (!g.legs.some(l => l.side === 'SHORT')) return; const m = ccSpCalc(x.symbol, g.t, g.e, g.legs, x.spot, x.iv, false); if (!m || !m.hot || !m.hedged) return; const sh = g.legs.filter(l => l.side === 'SHORT').map(l => l.strike);
-      al.push({ symbol: x.symbol, kind: 'exit', type: 'Spread profit', level: 'EXIT', ord: 2.5 - (m.shortLeft || 0) / 100000, opt_type: g.t, expiry: g.e, strike: g.t === 'CE' ? Math.min(...sh) : Math.max(...sh), concern: 'Short leg has only Rs' + Math.round(m.shortLeft).toLocaleString('en-IN') + ' of open profit left (under Rs' + m.leftRs + ')' + (m.pct != null ? '; spread ' + m.pct + '% of max profit' : ''), action: '' }); }); });   // whole-spread profit over the alert level (user, 2026-12-07)
+      al.push({ symbol: x.symbol, kind: 'exit', type: 'Spread profit', level: 'EXIT', ord: 2.5 - (m.shortLeft || 0) / 100000, opt_type: g.t, expiry: g.e, strike: g.t === 'CE' ? Math.min(...sh) : Math.max(...sh), concern: 'Short leg has only Rs' + Math.round(m.shortLeft).toLocaleString('en-IN') + ' of open profit left' + (m.shortLeft < m.leftRs ? ' (under Rs' + m.leftRs + ')' : '') + (m.shortDecay != null && m.shortDecay >= m.decayThr ? ', ' + m.shortDecay + '% decayed (over ' + m.decayThr + '%)' : '') + (m.pct != null ? '; spread ' + m.pct + '% of max profit' : ''), action: '' }); }); });   // whole-spread profit over the alert level (user, 2026-12-07)
   if (v3on) al.filter(a => ['Near strike', 'No hedge', 'Partly hedged', 'Over-hedged', 'Leftover hedge'].includes(a.type)).forEach(a => al.push(Object.assign({}, a, { kind: 'exit', dupExit: true, ord: 0.6 })));   // Exit-tab filters (user, 2026-12-11): strike close to spot, no hedge, over hedge also listed here
   if (v3on) al.filter(a => a.type === 'Hedge signal' && !al.some(e => e.type === 'EMA exit' && e.symbol === a.symbol && e.opt_type === a.opt_type)).forEach(a => al.push(Object.assign({}, a, { kind: 'exit', dupExit: true, ord: 0.5 })));
   const enTier = tierRows.slice().sort(ccEntryPrioCmp)
@@ -11267,7 +11267,7 @@ function ccCrispAction(r) {
     case '3× premium': return 'Close now as premium hit 3× the sold price';
     case 'Near 3× stop': return 'Watch as premium nears the 3× stop';
     case 'Profit Exit': x = m(/decayed (\d+)%/); return `Buy back as premium decayed${x ? ' ' + x[1] + '%' : ''}`;
-    case 'Spread profit': x = m(/only Rs([\d,]+) of open profit left/); return `Close both legs: the short leg has ${x ? 'only Rs' + x[1] : 'under Rs500'} of open profit left`;
+    case 'Spread profit': x = m(/only Rs([\d,]+) of open profit left/); const dy = m(/(\d+)% decayed/); return `Close both legs: the short leg has ${x ? 'only Rs' + x[1] : 'under Rs500'} of open profit left${dy ? ', ' + dy[1] + '% decayed' : ''}`;
     case 'HA exit': return r.opt_type === 'PE' ? 'Close the put spread as candle is red below its 50 EMA' : 'Close the call as candle is green above its 50 EMA';
     case 'Hedge signal': case 'Release signal': return r.action || r.type;
     case 'Level break': return r.opt_type === 'PE' ? 'Breakdown: close or move the short put (alert, not an automatic exit)' : 'Breakout: close or move the short call (alert, not an automatic exit)';
@@ -11466,6 +11466,8 @@ const ccCsCell = r => ccOF(r).cs ? ccOpCell(r.symbol, 'CE', 'Yes') : '';
 const CC_SP_ALERT = 75;   // % of max profit captured by a hedged spread that raises the book-profit alert (rule key spread_profit_alert_pct)
 const CC_SP_LEFT_RS = 500;   // hedged spread: book profit when the SHORT leg has less than this many rupees of open profit left (its premium x qty); user 2026-12-18, replaces the 75%-of-spread rule (rule key spread_short_left_rs)
 const ccSpLeftRs = () => (window._ccRules || {}).spread_short_left_rs ?? CC_SP_LEFT_RS;
+const CC_SP_DECAY = 90;   // hedged spread: also book profit when the SHORT leg has decayed this % or more of the premium sold (user, 2026-12-23: 'also have short position decayed more than 90%'; rule key spread_short_decay_pct)
+const ccSpDecay = () => (window._ccRules || {}).spread_short_decay_pct ?? CC_SP_DECAY;
 const ccSpThr = hedged => hedged ? ((window._ccRules || {}).spread_profit_alert_pct ?? CC_SP_ALERT) : ((window._ccRules || {}).profit_exit_decay_pct ?? 70);
 function ccNcdf(x) { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; }
 function ccBsPx(S, K, T, s, call) { if (T <= 0 || s <= 0) return Math.max(call ? S - K : K - S, 0); const d1 = (Math.log(S / K) + 0.5 * s * s * T) / (s * Math.sqrt(T)), d2 = d1 - s * Math.sqrt(T); return call ? S * ccNcdf(d1) - K * ccNcdf(d2) : K * ccNcdf(-d2) - S * ccNcdf(-d1); }
@@ -11479,9 +11481,9 @@ function ccSpCalc(sym, type, expiry, legs, S, ivPct, full) {
   const crit = [0].concat(ks).map(pay); let maxP = Math.max(...crit), maxL = Math.min(...crit);
   if (slope < 0) maxL = -Infinity; if (slope > 0) maxP = Infinity;
   const pnl = L.reduce((a, l) => a + l.pnl, 0), hedged = L.some(l => l.side === 'LONG'), pct = isFinite(maxP) && maxP > 0 ? Math.round(pnl / maxP * 100) : null, thr = ccSpThr(hedged);
-  const SH = L.filter(l => l.side === 'SHORT'), shortLeft = SH.length && SH.every(l => l.hasLtp) ? SH.reduce((a, l) => a + l.last * l.q, 0) : null, shortPnl = SH.reduce((a, l) => a + l.pnl, 0), leftRs = ccSpLeftRs();   // open profit still on the short side = its premium x qty; alert only once the short has actually earned something
-  const hot = hedged ? (shortLeft != null && shortLeft < leftRs && shortPnl > 0) : (pct != null && pct >= thr);
-  const dte = ccDte(expiry), out = { sym, type, expiry, dte, L, pay, pnl, maxP, maxL, pct, thr, hedged, hot, shortLeft, shortPnl, leftRs, S, iv: ivPct };
+  const SH = L.filter(l => l.side === 'SHORT'), shortLeft = SH.length && SH.every(l => l.hasLtp) ? SH.reduce((a, l) => a + l.last * l.q, 0) : null, shortPnl = SH.reduce((a, l) => a + l.pnl, 0), leftRs = ccSpLeftRs(), soldRs = SH.reduce((a, l) => a + l.px * l.q, 0), shortDecay = shortLeft != null && soldRs > 0 ? Math.round((1 - shortLeft / soldRs) * 100) : null, decayThr = ccSpDecay();   // open profit still on the short side = its premium x qty; alert only once the short has actually earned something
+  const hot = hedged ? (shortLeft != null && shortPnl > 0 && (shortLeft < leftRs || (shortDecay != null && shortDecay >= decayThr))) : (pct != null && pct >= thr);   // under Rs500 left OR short decayed 90%+ (user, 2026-12-23)
+  const dte = ccDte(expiry), out = { sym, type, expiry, dte, L, pay, pnl, maxP, maxL, pct, thr, hedged, hot, shortLeft, shortPnl, leftRs, shortDecay, decayThr, S, iv: ivPct };
   if (!full) return out;
   const T = Math.max(dte == null ? 1 : dte, 0.5) / 365, sg = ivPct ? ivPct / 100 : null, sd = sg ? S * sg * Math.sqrt(T) : S * 0.06;
   let lo = Math.max(0.01, Math.min(S - 2.3 * sd, Math.min(...ks) * 0.96)), hi = Math.max(S + 2.3 * sd, Math.max(...ks) * 1.04);
@@ -11856,7 +11858,7 @@ function ccTrades(S, alerts, R) {
     t.shortPnl = shorts.reduce((a, l) => a + ccPnlO(l), 0);
     t.shorts_n = shorts.length;
     t.lvl = shorts.map(l => l.v2_level).find(v => v != null) ?? null; t.lvlSrc = (shorts.find(l => l.v2_level != null) || {}).v2_level_src || '';   // V2 phase 2b: frozen level
-    { const sx = (S || []).find(x => x.symbol === t.symbol) || {}, sp = sx.spot ? ccSpCalc(t.symbol, t.type, t.expiry, t.legs, sx.spot, sx.iv, false) : null; t.spPct = sp ? sp.pct : null; t.spHot = !!(sp && sp.hot && sp.hedged); t.spThr = sp ? sp.thr : null; t.spLeft = sp ? sp.shortLeft : null; }   // whole-spread profit captured (user, 2026-12-07)
+    { const sx = (S || []).find(x => x.symbol === t.symbol) || {}, sp = sx.spot ? ccSpCalc(t.symbol, t.type, t.expiry, t.legs, sx.spot, sx.iv, false) : null; t.spPct = sp ? sp.pct : null; t.spHot = !!(sp && sp.hot && sp.hedged); t.spThr = sp ? sp.thr : null; t.spLeft = sp ? sp.shortLeft : null; t.spDecay = sp ? sp.shortDecay : null; }   // whole-spread profit captured (user, 2026-12-07)
     t.spread = shorts.length > 0 && shorts.every(l => l.spread);   // V2 phase 2: a hedged short is part of a spread (no stop order, spread alerts instead)
     const near = shorts.filter(l => l.dist_pct != null).sort((a, b) => Math.abs(a.dist_pct) - Math.abs(b.dist_pct))[0];
     t.near = near || null;
@@ -11916,7 +11918,7 @@ const ccTradeAct = t => {
   if (kinds.includes('Event close')) return ['Close before the results / ex-dividend date', 1];
   if (kinds.includes('Expiry risk')) return ['Close or roll: expiry is very near', 1];
   if (kinds.includes('HA exit')) return [cs ? 'Close the call: candle green above its 50 EMA' : 'Close the put spread: candle red below its 50 EMA', 1];
-  if (kinds.includes('Spread profit')) return ['Close both legs: short leg has under Rs500 of profit left', 2];
+  if (kinds.includes('Spread profit')) return ['Close both legs: short leg has under Rs500 of profit left or is 90%+ decayed', 2];
   if (kinds.includes('Profit Exit') || (!t.spread && t.kept != null && t.kept >= 60)) return ['Book profit: 60% of the premium is earned', 2];
   if (t.noStop) return ['Place GTT: the short has no stop', 3];
   if (kinds.includes('Invalid GTT')) return ['Fix the GTT: it does not match the position', 3];
@@ -11939,7 +11941,7 @@ const ccTradeActs1 = t => {
   const add = x => { if (x && !out.includes(x)) out.push(x); };
   if (t.step === 'Close now' || kinds.includes('3× premium')) add('Close now: loss hit the 3× stop');
   if (kinds.includes('Spread 2x loss')) add('Close both legs: 2× credit loss limit');
-  if (t.spHot) add('Book profit: short leg has only Rs' + Math.round(t.spLeft || 0).toLocaleString('en-IN') + ' of open profit left (under Rs' + ccSpLeftRs() + '). Close both legs together');
+  if (t.spHot) add('Book profit: short leg has only Rs' + Math.round(t.spLeft || 0).toLocaleString('en-IN') + ' of open profit left' + ((t.spLeft || 0) < ccSpLeftRs() ? ' (under Rs' + ccSpLeftRs() + ')' : '') + (t.spDecay != null && t.spDecay >= ccSpDecay() ? ', ' + t.spDecay + '% decayed (over ' + ccSpDecay() + '%)' : '') + '. Close both legs together');
   if (kinds.includes('Through hedge')) add('Close now: price is through the hedge strike');
   if (kinds.includes('Beyond strike')) add('Close: price is beyond the short strike');
   if (kinds.includes('Event close')) add('Close before ' + (ev || 'the results / ex-dividend date'));
@@ -11951,7 +11953,7 @@ const ccTradeActs1 = t => {
   if (kinds.includes('Release signal')) { add('Close the bought ' + (call ? 'call' : 'put') + ' (hedge released)'); add('Re-place the GTT on the short'); }
   if (kinds.includes('Hedge signal')) { add('Buy the ' + (call ? 'call one strike below' : 'put one strike above') + ' the short'); add('Cancel the short\'s GTT'); }
   if (kinds.includes('Expiry risk')) add('Close or roll: expiry is very near');
-  if (kinds.includes('Spread profit')) add('Close both legs: short leg has under Rs500 of profit left');
+  if (kinds.includes('Spread profit')) add('Close both legs: short leg has under Rs500 of profit left or is 90%+ decayed');
   if (kinds.includes('Profit Exit') || (!t.spread && t.kept != null && t.kept >= 70)) add('Book profit: 70% of the premium is earned');
   if (t.noStop && !t.spread) add('Place the GTT: the naked short has none');
   if (kinds.includes('Invalid GTT')) add('Fix the GTT: it does not match the position');
