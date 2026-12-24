@@ -12018,11 +12018,13 @@ const ccTradeBase = t => { const sh = t.legs.filter(l => l.side === 'SHORT'), lg
 const ccPlBase = t => { const tb = ccTradeBase(t), sh = t.legs.filter(l => l.side === 'SHORT'), lg = t.legs.filter(l => l.side === 'LONG'), paid = lg.reduce((a, l) => a + l.qty * ccPxB(l), 0),
   hedged = lg.reduce((a, l) => a + l.qty, 0) >= sh.reduce((a, l) => a + l.qty, 0) && tb.sold - paid > 0; return { base: hedged ? tb.sold - paid : tb.sold, spr: hedged }; };   // % basis (user, 2026-12-13): a hedged spread = its max profit (net credit); a naked short = premium sold
 const ccOFs = t => { const o = (window._ccOF || {})[t.symbol] || {}, own = ccOF(t); return { ps: !!(o.ps || own.ps), cs: !!(o.cs || own.cs) }; };
+// Open positions in the Exit-tab format (user, 2026-12-23: 'make open positions also similar format'): Stock, 50 EMA, CMP, BPS, CS, SP P/L, SC P/L, BPS P&L, CS P&L, Action (the Candle column is gone, as on Exit)
 const ccTradeColsV3 = () => [{ h: 'Stock', v: t => t.symbol, c: t => ccStk(t.symbol), txt: true, w: 150 },
   ccEmaArrowCol(),
-  { h: 'Candle', v: t => { const h = (window._ccHa || {})[t.symbol]; return h ? h.c : ''; }, ctr: true, w: 80, c: t => { const h = (window._ccHa || {})[t.symbol]; return h ? `<b style="color:var(--${h.c === 'green' ? 'green' : 'red'})" title="Latest completed daily candle${h.d != null ? ', ' + h.d + ' day(s)' : ''}">${h.c === 'green' ? 'GREEN' : 'RED'}</b>` : ccDash; } },
+  ccCmpCol(),
   { h: 'BPS', v: t => ccOFs(t).ps ? 1 : 0, ctr: true, w: 64, c: t => ccOFs(t).ps ? ccOpCell(t.symbol, 'PE', 'Yes') : '' },   // stock-level: a stock with a BPS row and a CS row shows both on each (user, 2026-12-09)
   { h: 'CS', v: t => ccOFs(t).cs ? 1 : 0, ctr: true, w: 64, c: t => ccOFs(t).cs ? ccOpCell(t.symbol, 'CE', 'Yes') : '' },
+  ccShortCol('SP P/L', 'PE'), ccShortCol('SC P/L', 'CE'),
   { h: 'BPS P&amp;L', v: t => t.psAgg ? t.psAgg.pnl : -9e9, ctr: true, w: 110, c: t => t.psAgg ? ccPlCell(t.psAgg, 'Open BPS (short + hedge legs): ' + ccRsTxt(t.psAgg.pnl) + (t.psAgg.rp && Math.abs(t.psAgg.rp) >= 1 ? '; closed earlier (same expiry month): ' + ccRsTxt(t.psAgg.rp) + ', not in this figure' : '') + '; ' + (t.psAgg.spr ? '% of the open spread\'s max profit' : '% of the open premium sold')) : ccDash },
   { h: 'CS P&amp;L', v: t => t.csAgg ? t.csAgg.pnl : -9e9, ctr: true, w: 110, c: t => t.csAgg ? ccPlCell(t.csAgg, 'Open CS (short + hedge legs): ' + ccRsTxt(t.csAgg.pnl) + (t.csAgg.rp && Math.abs(t.csAgg.rp) >= 1 ? '; closed earlier (same expiry month): ' + ccRsTxt(t.csAgg.rp) + ', not in this figure' : '') + '; ' + (t.csAgg.spr ? '% of the open spread\'s max profit' : '% of the open premium sold')) : ccDash },
   { h: 'Action', v: t => ccTradeActs(t)[0] || '', txt: true, w: 380, nw: 300, c: t => { const a = ccTradeActs(t); return a.length ? `<b${/(^|: )Close (now|both)/.test(a[0]) ? ' style="color:var(--red)"' : ''}>${ccNum(a)}</b>` : ccDash; } }];
