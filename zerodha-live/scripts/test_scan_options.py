@@ -74,7 +74,9 @@ check("A a real hedge is not flagged", not has(run(spread, ok_gtt), "A"))
 check("B short put with no hedge = HIGH", has(run([leg("CCC", 100, "PE", "SHORT", 100, 5, 4)], [gtt(2, "CCC26DEC100PE", [2, 15])]), "B", "HIGH"))
 check("B naked call is INFO only", has(run([leg("DDD", 100, "CE", "SHORT", 100, 5, 4)], [gtt(3, "DDD26DEC100CE", [2, 15])]), "B", "INFO") and not has(run([leg("DDD", 100, "CE", "SHORT", 100, 5, 4)], [gtt(3, "DDD26DEC100CE", [2, 15])]), "B", "HIGH"))
 # C no stop GTT
-check("C short with no GTT = WARN", has(run([leg("EEE", 100, "CE", "SHORT", 100, 5, 4)]), "C", "WARN"))
+check("C short put with no GTT = WARN", has(run([leg("EEE", 100, "PE", "SHORT", 100, 5, 4), leg("EEE", 90, "PE", "LONG", 50, 2, 1.5)]), "C", "WARN"))
+check("C (2026-12-23) a NAKED short call needs NO GTT", not has(run([leg("EEC", 100, "CE", "SHORT", 100, 5, 4)]), "C"))
+check("C (2026-12-23) a naked call past 3x is not a section C finding either", not has(run([leg("EEC", 100, "CE", "SHORT", 100, 5, 20)]), "C"))
 sp_nogtt = [leg("SPA", 100, "PE", "SHORT", 100, 5, 4), leg("SPA", 90, "PE", "LONG", 100, 2, 1.5)]
 check("C (2026-12-09) a hedged short (put spread) with no GTT is flagged: it needs the 2x stop", has(run(sp_nogtt), "C"))
 check("C (2026-12-09) a hedged call spread with no GTT is flagged: it needs the 2x stop", has(run([leg("SPB", 100, "CE", "SHORT", 100, 5, 4), leg("SPB", 110, "CE", "LONG", 100, 2, 1.5)]), "C"))
@@ -119,7 +121,7 @@ for _l in _real:
 _bad = [sy for sy, ls in _bysym.items() if not (_engine_says(ls) == _scripts_say(ls, _bg) == _scripts_say(ls, _sox))]
 check(f"spread identification parity on the real book ({len(_bysym)} stocks, {len(_real)} legs): {_bad[:5]}", not _bad)
 check("GTT ticket builder: a naked short is ticketed", not _bg.is_spread_short(_L("X", 100, "CE", "SHORT", 10), [_L("X", 100, "CE", "SHORT", 10)]))
-check("C short past 3x with no GTT = HIGH", has(run([leg("EEE", 100, "CE", "SHORT", 100, 5, 20)]), "C", "HIGH"))
+check("C short put past 3x with no GTT = HIGH", has(run([leg("EEE", 100, "PE", "SHORT", 100, 5, 20), leg("EEE", 90, "PE", "LONG", 50, 2, 1.5)]), "C", "HIGH"))
 # D fired GTTs
 fired = [{"id": 7, "type": "two-leg", "tradingsymbol": "FFF26DEC100CE", "triggers": [2, 15], "triggered_at": TS, "orders": [{"side": "BUY", "qty": 100, "price": 15}]}]
 short_f = [leg("FFF", 100, "CE", "SHORT", 100, 5, 20)]
@@ -154,9 +156,9 @@ check("no strike list = GTT still needed", not _so.hedge_is_near(_L(100, "SHORT"
 check("naked short = GTT needed", not _so.hedge_is_near(_L(100, "SHORT"), [_L(100, "SHORT")], _M))
 
 # 2026-12-16: a ROLLED naked short (bought back and re-sold the same day) is stopped at 3x the OPEN lot's price, not at 3x Kite's blended average
-_rolled = leg("RRR", 100, "CE", "SHORT", 100, 8.175, 17); _rolled["open_avg"] = 5.45   # 3x blended = 24.5 (not hit), 3x of the true 5.45 = 16.35 (hit)
+_rolled = leg("RRR", 100, "PE", "SHORT", 100, 8.175, 17); _rolled["open_avg"] = 5.45   # 3x blended = 24.5 (not hit), 3x of the true 5.45 = 16.35 (hit)
 check("C (rolled short) past 3x of the OPEN lot price = HIGH", has(run([_rolled]), "C", "HIGH"))
-_plain = leg("RRR", 100, "CE", "SHORT", 100, 8.175, 17)
+_plain = leg("RRR", 100, "PE", "SHORT", 100, 8.175, 17)
 check("C (no open_avg) the blended average is used as before: 17 is under 3 x 8.175", not has(run([_plain]), "C", "HIGH"))
 import io, contextlib, json as _json
 _fake = {"trading_halt.json": {"halt": False}, "cc_positions.json": {"fetched_at": TS, "legs": [dict(_rolled, ltp=4)]}, "cc_gtts.json": {"fetched_at": TS, "active": {}},
@@ -166,6 +168,26 @@ with contextlib.redirect_stdout(_buf):
     try: _bg.main()
     except SystemExit: pass
 check("GTT ticket (rolled short): stop 3 x the open lot's 5.45 = 16.35 (not 3 x the blended 8.175 = 24.5), sold shown as 5.45", "stop    16.35" in _buf.getvalue() and "sold     5.45" in _buf.getvalue())
+
+# 2026-12-23: naked short calls take no GTT; an active GTT on one is G8 clean-up; the engine raises `Call 2 strikes`
+_fake2 = {"trading_halt.json": {"halt": False}, "cc_positions.json": {"fetched_at": TS, "legs": [leg("NNN", 100, "CE", "SHORT", 100, 5, 4)]}, "cc_gtts.json": {"fetched_at": TS, "active": {}},
+          "cc_config.json": _json.loads((HERE.parent / "data" / "cc_config.json").read_text()), "nfo_options.json": {"symbols": {}}}
+_bg.load = lambda n: _fake2[n]; sys.argv = ["x"]; _buf2 = io.StringIO()
+with contextlib.redirect_stdout(_buf2):
+    try: _bg.main()
+    except SystemExit: pass
+check("GTT ticket builder: a naked short call is NOT ticketed", "0 short option legs" in _buf2.getvalue())
+_cc = _iu.module_from_spec(_iu.spec_from_file_location("cc23", HERE / "compute_covered_call.py")); _cc.__spec__.loader.exec_module(_cc)
+_CK = {"NCC": {"strikes": {"2026-12-29": {"CE": [90.0, 95.0, 100.0, 105.0, 110.0, 115.0]}}}}
+_nl = lambda k, spread=False: {"side": "SHORT", "type": "CE", "strike": float(k), "expiry": "2026-12-29", "qty": 100, "spread": spread}
+check("Call 2 strikes: price 2 listed strikes below the naked call = alert", len(_cc.naked_call_alerts("NCC", [_nl(105)], 96, _CK)) == 1)
+check("Call 2 strikes: price 3 listed strikes below = no alert", not _cc.naked_call_alerts("NCC", [_nl(110)], 96, _CK))
+check("Call 2 strikes: price at / past the strike = Beyond strike takes over, no alert", not _cc.naked_call_alerts("NCC", [_nl(100)], 101, _CK))
+check("Call 2 strikes: a call spread short is not naked, no alert", not _cc.naked_call_alerts("NCC", [_nl(105, spread=True)], 101, _CK))
+check("Call 2 strikes: no strike list = no alert", not _cc.naked_call_alerts("NCC", [_nl(105)], 101, {}))
+_ps = _iu.module_from_spec(_iu.spec_from_file_location("sg23", HERE / "scan_gtts.py")); _ps.__spec__.loader.exec_module(_ps)
+_mk = lambda k, sd: {"symbol": "X", "expiry": "2026-12-29", "type": "CE", "strike": float(k), "side": sd, "qty": 10}
+check("scan_gtts: a naked call is not 'covered', a call with a long above it is", not _ps._covered(_mk(100, "SHORT"), {"a": _mk(100, "SHORT")}) and _ps._covered(_mk(100, "SHORT"), {"a": _mk(100, "SHORT"), "b": _mk(110, "LONG")}))
 
 print("\nALL SCAN_OPTIONS TESTS PASSED" if not fails else f"\n{len(fails)} FAILED: {fails}")
 sys.exit(1 if fails else 0)

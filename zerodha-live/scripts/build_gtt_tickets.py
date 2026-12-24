@@ -124,6 +124,8 @@ def main():
         if hedge_is_near(l, pos["legs"], master):
             continue   # user, 2026-12-14: hedge within 2 listed strikes = no GTT required
         spread = is_spread_short(l, pos["legs"])
+        if l["type"] == "CE" and not spread:
+            continue   # user, 2026-12-23: a naked short call takes NO GTT (no 3x stop, no profit target); see the Call 2 strikes alert
         trig = tick((spread_mult if spread else mult) * (l.get("open_avg") or l["avg"]))
         if l["ltp"] >= trig:
             skipped.append((l, trig))

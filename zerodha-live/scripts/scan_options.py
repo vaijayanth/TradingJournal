@@ -110,7 +110,7 @@ def main():
                     miss = s["qty"] - cover
                     add("B", "WARN" if cover else "HIGH", sym, s["tradingsymbol"], f"Short {s['strike']:g}PE: {miss} of {s['qty']} qty has no long put against it (expiry {exp})", "Buy the hedge put or close the short")
             else:
-                add("B", "INFO", sym, s["tradingsymbol"], f"Short {s['strike']:g}CE ({s['qty']} qty) is a naked call (by design; covered only by shares you hold)", "Watch the 3x stop and the Supertrend colour")
+                add("B", "INFO", sym, s["tradingsymbol"], f"Short {s['strike']:g}CE ({s['qty']} qty) is a naked call (by design; covered only by shares you hold)", "No GTT by rule (2026-12-23): act on the Call 2 strikes alert")
 
     # C: shorts without an active buy-back GTT
     active = gtt_d.get("active", {})
@@ -119,6 +119,8 @@ def main():
             if hedge_is_near(l, legs, load("nfo_options.json", {}).get("symbols", {})):
                 continue   # user, 2026-12-14: hedge within 2 listed strikes = no GTT required
             sp = is_spread_short(l, legs)   # user, 2026-12-09: spread shorts take a stop-only GTT at 3x
+            if l["type"] == "CE" and not sp:
+                continue   # user, 2026-12-23: a naked short call takes no GTT (alert at 2 strikes instead)
             hit = l["ltp"] >= (cfg["rules"].get("spread_stop_multiple", 3) if sp else mult) * (l.get("open_avg") or l["avg"])
             add("C", "HIGH" if hit else "WARN", l["symbol"], l["tradingsymbol"], f"No active buy-back GTT (premium {l['ltp']:g}, sold {(l.get('open_avg') or l['avg']):g}" + (f", already {l['ltp'] / (l.get('open_avg') or l['avg']):.1f}x: a GTT would fire at once)" if hit else ")"),
                 "Close it now (a GTT would fire at once)" if hit else "Place the protective GTT (zerodha-gtt-order)" + (" (spread: stop-only at 3x)" if sp else ""))

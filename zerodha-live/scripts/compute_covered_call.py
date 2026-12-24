@@ -734,6 +734,36 @@ def strike_alerts(sym, my_legs, spot, near_pct, stop_alerted):
     return out
 
 
+def is_naked_call(l):
+    """user, 2026-12-23 (AZ): a short CALL with no covering long call (not part of a spread) is a NAKED call. It takes NO GTT at all (no 3x stop, no profit target);
+    the protection is the `Call 2 strikes` alert below. Spread shorts and short puts keep their GTT rules."""
+    return l.get("side") == "SHORT" and l.get("type") == "CE" and not l.get("spread")
+
+
+def naked_call_alerts(sym, my_legs, spot, master, n=2):
+    """user, 2026-12-23: 'for short naked calls I won't have 3x stoploss in the system, but once the cmp is 2 strikes away from the sold strike, give an exit alert or call hedge buy alert'.
+    Fires while the price is still BELOW the sold strike and within `n` LISTED strikes of it (counted in data/nfo_options.json); once the price is at or past the strike the
+    `Beyond strike` alert takes over. No strike list = no alert. The user closes the call or buys the hedge by hand."""
+    out = []
+    for l in my_legs:
+        if not is_naked_call(l) or not spot:
+            continue
+        ks = ((((master or {}).get(sym) or {}).get("strikes") or {}).get(l["expiry"]) or {}).get("CE") or []
+        if l["strike"] not in ks or spot >= l["strike"]:
+            continue
+        i = ks.index(l["strike"])
+        below = [j for j, k in enumerate(ks) if k <= spot]
+        away = i - (below[-1] if below else -1)
+        if away > n:
+            continue
+        pct = (l["strike"] / spot - 1) * 100
+        out.append({"level": "EXIT", "type": "Call 2 strikes", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": "CE", "qty": l["qty"], "strikes_away": away,
+                    "concern": f"Price {spot:g} is {away} strike{'s' if away != 1 else ''} below the naked short {l['strike']:g}CE ({pct:.1f}% away)",
+                    "action": "Close the call or buy a hedge call",
+                    "text": f"{sym} {l['expiry']}: price {spot:g} is {away} listed strike{'s' if away != 1 else ''} ({pct:.1f}%) below the naked short {l['strike']:g}CE - close it or buy a hedge call"})
+    return out
+
+
 def structure_alerts(sym, my_legs, shares_held, gtt_active):
     """Alerts about how the open legs are set up (not about price): a short leg without hedge, a short leg without a buy-back GTT."""
     out = []
@@ -762,7 +792,7 @@ def structure_alerts(sym, my_legs, shares_held, gtt_active):
                         "text": f"{sym} {exp}: short {strikes}{typ} {short_q} qty, hedge {long_q} qty - {long_q - short_q} qty over-hedged"})
     if gtt_active is not None:
         for l in my_legs:
-            if l["side"] == "SHORT" and l.get("tradingsymbol") and l["tradingsymbol"] not in gtt_active and not l.get("hedge_near"):   # user, 2026-12-14: hedge within 2 listed strikes = no GTT
+            if l["side"] == "SHORT" and l.get("tradingsymbol") and l["tradingsymbol"] not in gtt_active and not l.get("hedge_near") and not is_naked_call(l):   # user, 2026-12-14: hedge within 2 listed strikes = no GTT
                 out.append({"level": "WARN", "type": "No GTT placed", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "qty": l["qty"],
                             "concern": "No buy-back GTT on this short", "action": (f"Place stop-only GTT at {l['stop_at']:g} (3x, spread)" if l.get("spread") else f"Place GTT at {l['stop_at']:g} (3x premium)"),
                             "text": f"{sym} {l['expiry']} short {l['strike']:g}{l['type']}: no active buy-back GTT (3x premium stop = {l['stop_at']})"})
@@ -943,7 +973,7 @@ def main():
             l["dist_pct"] = round((l["strike"] / spot_now - 1) * 100, 2)
             if l["side"] == "SHORT":
                 l["stop_at"] = round(mult * (l.get("open_avg") or l["avg"]), 2)
-                l["stop_hit"] = l["ltp"] >= l["stop_at"] and not l.get("spread")
+                l["stop_hit"] = l["ltp"] >= l["stop_at"] and not l.get("spread") and l["type"] != "CE"   # user, 2026-12-23: a naked call has no 3x stop (see naked_call_alerts)
                 if l["stop_hit"]:
                     alerts.append({"level": "EXIT", "type": "3× premium", "symbol": sym, "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "text": f"{sym} {l['expiry']} {l['strike']:g}{l['type']}: premium {l['ltp']} >= {mult}x sold {(l.get('open_avg') or l['avg'])} - close it",
                                    "expiry": l["expiry"], "strike": l["strike"], "opt_type": l["type"], "concern": f"Premium {l['ltp']:g} is {l['ltp'] / (l.get('open_avg') or l['avg']):.1f}x the {(l.get('open_avg') or l['avg']):g} sold", "action": "Close now (3x stop hit)"})
@@ -955,6 +985,7 @@ def main():
             l["touched_h"] = l["touched"] if l["side"] == "LONG" else False
         alerts.extend(spread_alerts(sym, _spr))
         alerts.extend(strike_alerts(sym, my, spot_now, rules.get("near_strike_pct", 2), None))
+        alerts.extend(naked_call_alerts(sym, my, spot_now, master, rules.get("naked_call_alert_strikes", 2)))
         alerts.extend(structure_alerts(sym, my, held_qty.get(sym, 0), gtt_active))
         alerts.extend(leftover_hedge_alerts(sym, my, date.fromisoformat(ist_today)))
         alerts.extend(expiry_alerts(sym, my, spot_now, held_qty.get(sym, 0), rules))

@@ -10843,7 +10843,7 @@ const ccTabBar = (id, tabs, extra) => `<div class="dhm-tabs" id="${id}" role="ta
 
 // Alert type pill: the label is the alert's own type (3× premium, Near strike, Beyond strike, No GTT placed ...), the colour follows its severity
 const CC_HA_TYPES = ['HA red on put spread', 'HA green on call'];   // Candle prompts for the user's discretion (user, 2026-11-30)
-const CC_TYPE_ORDER = ['Exit', 'HA exit', 'F&O ban', 'Near flip', 'HA green on call', 'HA red on put spread', '3× premium', 'Near 3× stop', 'Through hedge', 'Beyond strike', 'Expiry risk', 'Event close', 'Gap', 'Near strike', 'Release signal', 'Hedge signal', 'Level break', 'Spread 2x loss', 'Spread profit', 'Profit Exit', 'Invalid GTT', 'Invalid stop order', 'No GTT placed', 'No stop placed', 'No hedge', 'Partly hedged', 'Over-hedged', 'Leftover hedge', 'New trade'];
+const CC_TYPE_ORDER = ['Exit', 'HA exit', 'F&O ban', 'Near flip', 'HA green on call', 'HA red on put spread', '3× premium', 'Near 3× stop', 'Through hedge', 'Beyond strike', 'Call 2 strikes', 'Expiry risk', 'Event close', 'Gap', 'Near strike', 'Release signal', 'Hedge signal', 'Level break', 'Spread 2x loss', 'Spread profit', 'Profit Exit', 'Invalid GTT', 'Invalid stop order', 'No GTT placed', 'No stop placed', 'No hedge', 'Partly hedged', 'Over-hedged', 'Leftover hedge', 'New trade'];
 function ccTypePill(a) {
   const m = { EXIT: ['var(--red-soft)', 'var(--red)'], BREACH: ['var(--red)', '#fff'], WARN: ['var(--amber-soft, var(--surface2))', 'var(--amber)'], ENTER: ['rgba(76,134,255,.16)', 'var(--accent)'], PROFIT: ['var(--green-soft)', 'var(--green)'] };
   const [bg, fg] = m[a.level] || ['var(--surface2)', 'var(--text-muted)'];
@@ -10865,6 +10865,7 @@ function ccShortAlert0(r) {
     case 'Level break': return [r.opt_type === 'PE' ? 'Close below the support level' : 'Close above the resistance level', r.opt_type === 'PE' ? 'Breakdown: close or move the short put' : 'Breakout: close or move the short call'];
     case 'Spread 21 DTE': case 'Spread 7 DTE': return [r.concern || 'Spread near expiry', r.action || 'Manage'];
     case 'Spread 2x loss': x = m(/\(([\d.]+)x\)/); return [x ? `Spread at ${x[1]}× the credit` : 'Spread loss limit', 'Close both legs'];
+    case 'Call 2 strikes': x = m(/is (\d) strikes? below the naked short ([\d.]+)CE \(([\d.]+)% away\)/); return [x ? `${x[1]} strike${x[1] === '1' ? '' : 's'} below ${x[2]}CE (${x[3]}%)` : 'Within 2 strikes of the call', 'Close the call or buy a hedge call'];
     case 'Beyond strike': x = m(/price ([\d.]+)% past the strike, Rs([\d,]+)/); return [x ? `${x[1]}% in the money · ₹${x[2]}` : 'In the money', 'Roll, close or hold'];
     case 'Through hedge': x = m(/Rs([\d,]+) intrinsic/); return [x ? `Past hedge · max loss ₹${x[1]}` : 'Past hedge', 'Close or roll'];
     case 'Near flip': x = m(/is only ([\d.]+)% from turning (\w+)/); return [x ? `${x[1]}% from turning ${x[2]}` : 'Near a Supertrend flip', 'Watch the close'];
@@ -10919,7 +10920,7 @@ const ccAlertCols = withType => (withType ? [{ h: 'Alert type', v: r => ccTypeOr
 ]);
 // ── ACTIONS tab (user, 2026-11-17): alerts AND entry signals in one place, three segments in workflow order: Exit -> Fix -> Entry (+ All) ──
 // Exit = close or watch an open leg; Fix = stop / GTT / hedge problems; Entry = new trades (the 5 tiers become a Tier column + filter).
-const CC_EXIT_TYPES = ['Exit', 'HA exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Expiry risk', 'Event close', 'Profit Exit', 'Level break', 'Spread 2x loss', 'Spread profit', 'Gap'];   // confirmed exit signals only (user, 2026-11-30); Hedge / Release signals have their own tab (user, 2026-12-05)
+const CC_EXIT_TYPES = ['Exit', 'HA exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Call 2 strikes', 'Expiry risk', 'Event close', 'Profit Exit', 'Level break', 'Spread 2x loss', 'Spread profit', 'Gap'];   // confirmed exit signals only (user, 2026-11-30); Hedge / Release signals have their own tab (user, 2026-12-05)
 const CC_HEDGE_TYPES = ['Hedge signal', 'Release signal'];
 const CC_WATCH_TYPES = ['Near 3× stop', 'Near strike', 'Spread 21 DTE', 'Spread 7 DTE'];   // Near flip is Supertrend-era and gone (user, 2026-12-05)   // watch items: nothing to do yet, kept in their own Watch segment
 const CC_FIX_TYPES = ['Invalid GTT', 'Invalid stop order', 'No GTT placed', 'No stop placed', 'No hedge', 'Partly hedged', 'Over-hedged', 'Leftover hedge'];
@@ -11008,6 +11009,7 @@ const ccExitAct = r => { const ev = ccNextEv(r.symbol); switch (r.type) {
   case 'Profit Exit': return 'Book profit: 70% decayed';
   case 'Through hedge': return 'Close now: through the hedge';
   case 'Beyond strike': return 'Close: past the short strike';
+  case 'Call 2 strikes': return 'Close the call or buy a hedge call';
   case 'Event close': return 'Close before ' + (ev || 'the event');
   case 'Expiry risk': return 'Close before expiry';
   case 'F&O ban': return 'Close: F&O ban';
@@ -11035,7 +11037,7 @@ const ccMergeBySym = rows => { const by = new Map(); rows.forEach(r => { if (!by
   return [...by.values()].map(g => { g.sort((a, b) => a.ord - b.ord); return Object.assign({}, g[0], { subs: g }); }); };
 const ccSubActs = (r, f) => [...new Set((r.subs || [r]).flatMap(s => [].concat(f(s))))];
 const ccMergeFilt = (k, F) => (k === 'exit' || k === 'fix') && window._ccV3On ? F.map(f => [f[0], f[1], r => (r.subs || [r]).some(x => f[2](x))]) : F;
-const ccExitRuleLbl = r => r.type === 'EMA exit' ? (r.opt_type === 'CE' ? 'close back above 50 EMA' : 'close back below 50 EMA') : ({ '3× premium': '3× stop', 'Spread 2x loss': '2× loss', 'Spread profit': 'Profit target', 'Profit Exit': '70% profit', 'Through hedge': 'Through hedge', 'Beyond strike': 'Past strike', 'Event close': 'Event', 'Expiry risk': 'Expiry', 'F&O ban': 'F&O ban', 'Hedge signal': 'No hedge', 'Gap': 'Gap against short' }[r.type] || r.type);
+const ccExitRuleLbl = r => r.type === 'EMA exit' ? (r.opt_type === 'CE' ? 'close back above 50 EMA' : 'close back below 50 EMA') : ({ '3× premium': '3× stop', 'Spread 2x loss': '2× loss', 'Spread profit': 'Profit target', 'Profit Exit': '70% profit', 'Through hedge': 'Through hedge', 'Beyond strike': 'Past strike', 'Call 2 strikes': '2 strikes away', 'Event close': 'Event', 'Expiry risk': 'Expiry', 'F&O ban': 'F&O ban', 'Hedge signal': 'No hedge', 'Gap': 'Gap against short' }[r.type] || r.type);
 const ccSideClose = (sym, type) => { const legs = ccLegsOf(sym, type); let left = 0, net = 0, n = 0; legs.forEach(l => { if (l.ltp == null) return; const v = l.ltp * (l.qty || 0); if (l.side === 'SHORT') { left += v; net -= v; n++; } else net += v; }); return n ? { left, net } : null; };   // close-now view (user, 2026-12-21: 'I want Rs500 left on the short leg so I can recycle the capital'): left = short premium still to earn, net = cash from buying back the shorts and selling the hedges at today's prices
 const ccCloseCol = (h, key) => ({ h, v: r => { const a = ccSideClose(r.symbol, 'PE'), b = ccSideClose(r.symbol, 'CE'); return Math.min(a ? a[key] : 9e9, b ? b[key] : 9e9); }, ctr: true, w: 110, c: r => { const rows = [['PE', 'BPS'], ['CE', 'CS']].map(([ty, nm]) => { const a = ccSideClose(r.symbol, ty); if (!a) return ''; const v = a[key], col = key === 'left' ? (v < ccSpLeftRs() ? 'pos' : '') : (v > 0 ? 'pos' : v < 0 ? 'neg' : ''); return `<div title="${nm}: ${key === 'left' ? 'profit still to earn on the short leg(s) (premium x qty). Under ' + dhFmtRs(ccSpLeftRs()) + ' = book it and recycle the capital' : 'cash if you buy back the shorts and sell the hedges at today\'s prices'}"><span style="font-size:10px;color:var(--text-muted)">${nm}</span> <b class="${col}">${ccRsTxt(Math.round(v))}</b></div>`; }).join(''); return rows || ccDash; } });
 const ccExitCols = () => [ccBaseCols(ccStockCell)[0], ...ccOpenCols(),
@@ -11275,6 +11277,7 @@ function ccCrispAction(r) {
     case 'Spread 7 DTE': return 'Close or let the spread expire: 7 days or less';
     case 'Spread 2x loss': return 'Close both legs as the spread hit its 2× credit loss limit';
     case 'Beyond strike': return 'Close or roll as price is past the strike';
+    case 'Call 2 strikes': return 'Close the call or buy a hedge call: price is within 2 strikes of it';
     case 'Through hedge': return 'Close as price is past the hedge';
     case 'Expiry risk': return `Close ${/today/i.test(a) ? 'today' : 'before expiry'} as it is in the money`;
     case 'Event close': x = m(/^(Results|Ex-dividend).*?(\d+)d away/i); return `Close ${/now/i.test(a) ? 'now' : 'before it'} as ${x ? x[1].toLowerCase() + ' in ' + x[2] + 'd' : 'an event is near'}`;
@@ -11457,7 +11460,7 @@ const ccRuleTxt = r => { const ev = ccNextEv(r.symbol), t = ccShortAlert(r)[0];
     case 'Gap': { const g = r.gap_pct; return 'Gap ' + (g > 0 ? 'up ' : 'down ') + Math.abs(g).toFixed(1) + '% vs short ' + (r.opt_type === 'CE' ? 'call' : 'put'); }
     case 'Hedge signal': return 'No hedge: clean ' + (r.opt_type === 'CE' ? 'green above' : 'red below') + ' 50 EMA';
     case 'Spread profit': { const x = /only Rs([\d,]+) of open profit left/.exec(r.concern || ''); return x ? 'Short has Rs' + x[1] + ' left' : 'Spread profit'; }
-    case 'Near strike': case 'Beyond strike': case '3× premium': case 'Near 3× stop': case 'Spread 2x loss': case 'Expiry risk': case 'Partly hedged': case 'No hedge': case 'Over-hedged': return t || ccExitRuleLbl(r);
+    case 'Near strike': case 'Beyond strike': case 'Call 2 strikes': case '3× premium': case 'Near 3× stop': case 'Spread 2x loss': case 'Expiry risk': case 'Partly hedged': case 'No hedge': case 'Over-hedged': return t || ccExitRuleLbl(r);
     default: return ccExitRuleLbl(r) === r.type && t ? t : ccExitRuleLbl(r); } };
 const ccBpsCell = r => { const o = ccOF(r); return o.ps ? ccOpCell(r.symbol, 'PE', 'Yes') : ''; };
 const ccCsCell = r => ccOF(r).cs ? ccOpCell(r.symbol, 'CE', 'Yes') : '';
@@ -11831,7 +11834,7 @@ const ccTierFilters = [['all', 'All entry signals', () => true], ['put', 'BPS', 
   ['clear', 'Clear to open (no alert)', r => !ccRowFlag(r)], ['alert', 'Has an alert (event, ban, stop cool-off)', r => ccRowFlag(r)]];
 
 // ── Open positions as TRADES (one row per structure, not per leg): % of max profit vs the profit target, distance to the short strike, stop in place, next step ──
-const CC_TRADE_ORDER = ['3× premium', 'Release signal', 'Hedge signal', 'HA exit', 'F&O ban', 'Near 3× stop', 'Through hedge', 'Expiry risk', 'Event close', 'Exit', 'Spread 2x loss', 'Level break', 'Beyond strike', 'Spread profit', 'Profit Exit', 'No stop placed', 'No GTT placed', 'Invalid GTT', 'Near strike', 'Leftover hedge'];
+const CC_TRADE_ORDER = ['3× premium', 'Release signal', 'Hedge signal', 'HA exit', 'F&O ban', 'Near 3× stop', 'Through hedge', 'Expiry risk', 'Event close', 'Exit', 'Spread 2x loss', 'Level break', 'Beyond strike', 'Call 2 strikes', 'Spread profit', 'Profit Exit', 'No stop placed', 'No GTT placed', 'Invalid GTT', 'Near strike', 'Leftover hedge'];
 function ccTrades(S, alerts, R) {
   ccSetV3Globals({ stocks: S || [] });
   window._ccTrend = Object.fromEntries((S || []).filter(s => s.colour).map(s => [s.symbol, s.colour]));   // this broker's Supertrend colours (Trend / Right position columns)
@@ -11915,6 +11918,7 @@ const ccTradeAct = t => {
   if (kinds.includes('Level break')) return [t.type === 'PE' ? 'Breakdown: close or move the short put' : 'Breakout: close or move the short call', 1];
   if (kinds.includes('Through hedge')) return ['Close now: price is through the hedge strike', 0];
   if (kinds.includes('Beyond strike')) return ['Close: price is beyond the short strike', 1];
+  if (kinds.includes('Call 2 strikes')) return ['Close the call or buy a hedge call: price within 2 strikes', 1];
   if (kinds.includes('Event close')) return ['Close before the results / ex-dividend date', 1];
   if (kinds.includes('Expiry risk')) return ['Close or roll: expiry is very near', 1];
   if (kinds.includes('HA exit')) return [cs ? 'Close the call: candle green above its 50 EMA' : 'Close the put spread: candle red below its 50 EMA', 1];
@@ -11944,6 +11948,7 @@ const ccTradeActs1 = t => {
   if (t.spHot) add('Book profit: short leg has only Rs' + Math.round(t.spLeft || 0).toLocaleString('en-IN') + ' of open profit left' + ((t.spLeft || 0) < ccSpLeftRs() ? ' (under Rs' + ccSpLeftRs() + ')' : '') + (t.spDecay != null && t.spDecay >= ccSpDecay() ? ', ' + t.spDecay + '% decayed (over ' + ccSpDecay() + '%)' : '') + '. Close both legs together');
   if (kinds.includes('Through hedge')) add('Close now: price is through the hedge strike');
   if (kinds.includes('Beyond strike')) add('Close: price is beyond the short strike');
+  if (kinds.includes('Call 2 strikes')) add('Close the call or buy a hedge call: price within 2 strikes');
   if (kinds.includes('Event close')) add('Close before ' + (ev || 'the results / ex-dividend date'));
   const v3 = (window._ccV3 || {})[t.symbol], of = (window._ccOF || {})[t.symbol] || {};   // not respecting the 50 EMA (user, 2026-12-06): BPS while the close is below it, CS while it is above
   if (v3 && v3.vs != null && t.shorts_n) {   // exit = the close crosses back through the 50 EMA on a candle of the new colour (user, 2026-12-06)
@@ -12036,8 +12041,8 @@ const ccEmaCards = d => { if (!ccV3On0(d)) return []; const S = d.stocks || [], 
 const ccV3EntryCard = d => { const r = ccV3Rows(d).filter(e => !e.v2blocked), c = (side, kind) => r.filter(e => e.v3.side === side && (!kind || e.v3.kind === kind)).length;
   return ['Entry signals', r.length, `${c('CS')} CS · ${c('BPS')} BPS · ${r.filter(e => e.v3.kind === 'add').length} add · clean candle vs 50 EMA, open-leg and event stocks left out`]; };
 const ccActNowSub = d => ccV3On0(d) ? 'Exit alerts, hedge / release signals, stop, strike, expiry, profit (see Exit / Fix / Hedge tabs)' : 'Exit, 3× premium, beyond strike, profit exit (other alerts are in the Exit / Fix / Entry tabs)';
-const ccActNow = d => (d.alerts || []).filter(a => !(a.type === 'Exit' && ccV2On(d)) && ['Exit', 'HA exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Expiry risk', 'Profit Exit', 'Level break', 'Spread 2x loss', 'Spread profit', 'Hedge signal', 'Release signal'].includes(a.type)).length;
-const ccActNowBad = d => (d.alerts || []).some(a => !(a.type === 'Exit' && ccV2On(d)) && ['Exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Expiry risk'].includes(a.type));
+const ccActNow = d => (d.alerts || []).filter(a => !(a.type === 'Exit' && ccV2On(d)) && ['Exit', 'HA exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Call 2 strikes', 'Expiry risk', 'Profit Exit', 'Level break', 'Spread 2x loss', 'Spread profit', 'Hedge signal', 'Release signal'].includes(a.type)).length;
+const ccActNowBad = d => (d.alerts || []).some(a => !(a.type === 'Exit' && ccV2On(d)) && ['Exit', 'F&O ban', '3× premium', 'Through hedge', 'Beyond strike', 'Call 2 strikes', 'Expiry risk'].includes(a.type));
 const ccEventCell = s => {
   const ev = (s.events || [])[0];
   if (!ev) return '<span style="color:var(--text-muted)">no date</span>';
@@ -12327,7 +12332,7 @@ function ccZerodhaView(d) {
       ['Exit · colour', 'Supertrend colour changes against the colour at entry (the colour when the legs were first seen): close the structure and open the opposite one'],
       ['Positions', di ? 'Open legs are keyed by hand from the ICICIdirect positions screen (no MCP connector): paste the screen again to refresh them, otherwise they go stale' : 'Open legs with an expiry on/after ' + dhFmtDate(PO.track_from) + ' come from the ' + who + ' MCP positions call; earlier expiries are ignored'],
       ['Universe', di ? 'The DI dividend universe: only the stocks with listed options appear here' : nd ? 'The ND option universe (the investment-portfolio stocks with listed options)' : 'All Nifty F&O stocks except ' + ((d.excluded || []).join(', ') || 'none')],
-    ]).concat(ccRulesCommon(R, di ? ['Stop protection', 'Not tracked for DI: place and watch the 3× stop in ICICIdirect'] : nd ? ['Stop protection', 'Each naked short should have a super order stop leg (about 3× the sold price); an orphaned or missing one raises Invalid stop order / No stop placed (scan_super_orders.py, the dhan-superorder skill)'] : ['Stop protection', 'Each short should have a buy-back GTT (stop 3× + profit target); an invalid or missing one raises Invalid GTT / No GTT placed (scan_gtts.py, the zerodha-gtt-order skill)']))));
+    ]).concat(ccRulesCommon(R, di ? ['Stop protection', 'Not tracked for DI: place and watch the 3× stop in ICICIdirect'] : nd ? ['Stop protection', 'Each naked short should have a super order stop leg (about 3× the sold price); an orphaned or missing one raises Invalid stop order / No stop placed (scan_super_orders.py, the dhan-superorder skill)'] : ['Stop protection', 'AZ: naked short PUTS take a buy-back GTT (stop 3× + profit target) and spread shorts a stop-only GTT; a naked short CALL takes NO GTT (user, 2026-12-23): it raises Call 2 strikes (close it or buy a hedge call) once the price is within 2 listed strikes below the sold strike. An invalid or missing GTT raises Invalid GTT / No GTT placed (scan_gtts.py, the zerodha-gtt-order skill)']))));
   const foot = `<div class="d2-edge-foot" style="border:0">Market data ${dhFmtDate(d.market_data_date)} · no option quotes are pulled, so strikes and premiums for new trades are not shown · positions fetched ${PO.fetched_at ? dhFmtDate(String(PO.fetched_at).slice(0, 10)) : (di ? 'never (upload not connected yet)' : 'never (run ' + rcmd + ')')}.</div>`;
   const cover = di ? ccCoverView(d) : null; window._ccCoverN = cover ? cover.n : null;
   const bar = ccTopBar(window._ccSegs || [], trades.length, nAct);
