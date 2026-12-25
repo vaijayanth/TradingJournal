@@ -1,13 +1,13 @@
 {
  "as_of": "2026-12-24",
- "written_at": "2026-12-25T21:10:00+05:30",
+ "written_at": "2026-12-25T21:05:00+05:30",
  "confidence": "medium",
  "maturity": "65 closed trades, 173 open positions.",
  "headline": "Needs attention, not yet conclusive: 65 closed trades sit near the 6th percentile of the matched backtest, but closed trades only hold what the stop has cut, and 130 of 173 open positions are green.",
  "points": [
   {
-   "label": "Exits stuck at the lower circuit",
-   "text": "RACLGEAR sold at the open, but HUBTOWN and RATNAVEER hit the lower circuit and their sell orders did not fill. Both are still held and still exit signals, so they need new orders.",
+   "label": "Exits ordered, fill risk",
+   "text": "Ten swing exits are placed for the Monday open, but Dhan stored them as sell limits at the last close, not market orders. A gap-down open would leave them unfilled, as HUBTOWN and RATNAVEER were last week.",
    "facts": [
     "swing.today"
    ]
@@ -20,5 +20,5 @@
    ]
   }
  ],
- "action": "Re-place the HUBTOWN and RATNAVEER exits for the open, hedge or close the unprotected put shorts, and settle the SBCL quantity after its price split."
+ "action": "Decide whether to lower the ten exit limits so they fill at the open, hedge or close the unprotected put shorts, and settle the SBCL quantity after its price split."
 }
