@@ -1,6 +1,6 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-25T19:31:38+05:30",
+ "generated_at": "2026-12-25T19:53:39+05:30",
  "as_of": "2026-12-24",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
@@ -9,10 +9,10 @@
   "by_kind": {
    "entry": {
     "signals": 16,
-    "filled": 12,
-    "missed": 4,
+    "filled": 11,
+    "missed": 5,
     "pending": 0,
-    "fill_rate_pct": 75.0,
+    "fill_rate_pct": 68.8,
     "decided_n": 16,
     "tier": "weak",
     "avg_slippage_pct": null,
@@ -21,17 +21,18 @@
      "ENRIN",
      "ICICIGI",
      "MFSL",
-     "PAYTM"
+     "PAYTM",
+     "SAGILITY"
     ],
     "missed_avg_move_since_signal_pct": null
    },
    "exit": {
     "signals": 20,
-    "filled": 14,
+    "filled": 16,
     "missed": 0,
-    "pending": 6,
+    "pending": 4,
     "fill_rate_pct": 100.0,
-    "decided_n": 14,
+    "decided_n": 16,
     "tier": "weak",
     "avg_slippage_pct": null,
     "median_delay_days": 1.0,
@@ -188,7 +189,12 @@
     "side": "SELL",
     "ref_price": 5412.5,
     "signal_qty": 4,
-    "outcome": "pending"
+    "outcome": "filled",
+    "fill_date": "2026-12-24",
+    "fill_price": null,
+    "fill_qty": 4,
+    "slip_pct": null,
+    "delay_days": 1
    },
    {
     "date": "2026-12-23",
@@ -197,7 +203,12 @@
     "side": "SELL",
     "ref_price": 42.67,
     "signal_qty": 429,
-    "outcome": "pending"
+    "outcome": "filled",
+    "fill_date": "2026-12-24",
+    "fill_price": null,
+    "fill_qty": 429,
+    "slip_pct": null,
+    "delay_days": 1
    },
    {
     "date": "2026-12-24",
@@ -236,25 +247,25 @@
     "outcome": "pending"
    }
   ],
-  "overall_fill_rate_pct": 83.9,
-  "overall_decided_n": 31,
+  "overall_fill_rate_pct": 81.8,
+  "overall_decided_n": 33,
   "note": "Signals come from the git history of the signals file; a fill is a same-side fill within 6 calendar days after the signal date; slippage is positive when the fill was worse than the signal close. AZ has no per-fill ledger, so entry and add-on slippage is not available (exit slippage uses the recorded exit price). A 'missed' signal can also be a fill the ledger never captured (a day the refresh did not run), so check the symbol before calling it an execution miss."
  },
  "bootstrap": {
-  "n_live_closed": 19,
+  "n_live_closed": 21,
   "tier": "weak",
   "pool_n_all": 1997,
   "pool_n_matched": 1066,
   "window_days": 45,
   "pool_note": "post-2022 AZ backtest trades (the walk-forward base case); matched pool = trades that closed within 45 days, like the live ones",
-  "live_mean_pct": -5.45,
-  "live_win_rate_pct": 26.3,
+  "live_mean_pct": -5.41,
+  "live_win_rate_pct": 23.8,
   "matched_pool_mean_pct": -6.42,
   "matched_pool_win_rate_pct": 8.7,
   "full_pool_mean_pct": 3.28,
   "full_pool_win_rate_pct": 37.0,
-  "mean_percentile": 77.4,
-  "win_rate_percentile": 99.6,
+  "mean_percentile": 79.6,
+  "win_rate_percentile": 99.3,
   "draws": 10000,
   "flag": "within_normal_range",
   "open_book": {
@@ -297,7 +308,7 @@
     "pl_pct": -4.0
    }
   ],
-  "pnl_if_all_hit_line_rs": -34267,
+  "pnl_if_all_hit_line_rs": -36305,
   "extra_loss_if_all_hit_line_rs": -32954,
   "top_sectors": [
    {
@@ -711,17 +722,17 @@
  "swing": {
   "month": "2026-12",
   "month_trades": {
-   "n": 12,
+   "n": 14,
    "tier": "weak",
    "wins": 4,
-   "losses": 8,
-   "win_rate_pct": 33.3,
-   "pnl_rs": -8380.0,
+   "losses": 10,
+   "win_rate_pct": 28.6,
+   "pnl_rs": -10418.0,
    "avg_win_pct": 6.36,
-   "avg_loss_pct": -7.89,
-   "expectancy_pct": -3.14,
-   "profit_factor": 0.38,
-   "avg_hold_days": 101.3
+   "avg_loss_pct": -7.32,
+   "expectancy_pct": -3.41,
+   "profit_factor": 0.33,
+   "avg_hold_days": 98.8
   },
   "earlier_trades": {
    "n": 7,
@@ -751,29 +762,29 @@
     "avg_hold_days": 66.0
    },
    "2026-12": {
-    "n": 12,
+    "n": 14,
     "tier": "weak",
     "wins": 4,
-    "losses": 8,
-    "win_rate_pct": 33.3,
-    "pnl_rs": -8380.0,
+    "losses": 10,
+    "win_rate_pct": 28.6,
+    "pnl_rs": -10418.0,
     "avg_win_pct": 6.36,
-    "avg_loss_pct": -7.89,
-    "expectancy_pct": -3.14,
-    "profit_factor": 0.38,
-    "avg_hold_days": 101.3
+    "avg_loss_pct": -7.32,
+    "expectancy_pct": -3.41,
+    "profit_factor": 0.33,
+    "avg_hold_days": 98.8
    }
   },
   "improvement_vs_earlier": {
-   "win_rate_change_pts": 19.0,
-   "expectancy_change_pct_pts": 6.26,
-   "avg_loss_change_pct_pts": 4.04,
-   "hold_days_change": 35.3,
+   "win_rate_change_pts": 14.3,
+   "expectancy_change_pct_pts": 5.99,
+   "avg_loss_change_pct_pts": 4.61,
+   "hold_days_change": 32.8,
    "note": "Month vs all earlier closed trades; direction only until each side has 30 trades."
   },
   "process": {
-   "overall_fill_rate_pct": 83.9,
-   "decided_n": 31,
+   "overall_fill_rate_pct": 81.8,
+   "decided_n": 33,
    "entry_avg_slippage_pct": null
   },
   "today": {
@@ -818,10 +829,10 @@
     "vix_1y_low": 9.15,
     "vix_1y_high": 27.89
    },
-   "live_month_expectancy_pct": -3.14,
+   "live_month_expectancy_pct": -3.41,
    "backtest_expectancy_per_trade_pct": 8.26,
    "backtest_post_2022_cagr_pct": "about 20 to 23 (walk-forward 2026-11-24)",
-   "bootstrap_percentile_mean": 77.4,
+   "bootstrap_percentile_mean": 79.6,
    "note": "A trend-following book earns in trends: judge the month against the regime above, not in isolation. A low win rate (backtest 41%) is normal; the avg win / avg loss ratio is what carries it."
   }
  },
@@ -1323,7 +1334,7 @@
   "swing_risk": {
    "deep_losers_n": 2,
    "deep_losers_share_pct": 5.9,
-   "pnl_if_all_hit_line_rs": -34267,
+   "pnl_if_all_hit_line_rs": -36305,
    "extra_loss_if_all_hit_line_rs": -32954,
    "top_sector": {
     "sector": "Financial Services",
@@ -1654,8 +1665,8 @@
    "note": "Sector shares of invested capital at cost, from the git history of the signals file (newest commit per day). 'five / ten snapshots ago' counts refresh days, not trading days; a change is shown only when the top sector is the same."
   },
   "missed_entries": {
-   "missed_n": 4,
-   "real_miss_n": 4,
+   "missed_n": 5,
+   "real_miss_n": 5,
    "ledger_gap_n": 0,
    "rows": [
     {
@@ -1697,11 +1708,21 @@
      "rs_at_signal_qty": -3140.0,
      "held_now": false,
      "reading": "real miss"
+    },
+    {
+     "symbol": "SAGILITY",
+     "signal_date": "2026-11-26",
+     "ref_price": 46.6,
+     "price_now": 40.68,
+     "move_pct": -12.7,
+     "rs_at_signal_qty": -2540.0,
+     "held_now": false,
+     "reading": "real miss"
     }
    ],
-   "avg_move_real_misses_pct": -1.5,
-   "rs_at_signal_qty_real_misses": -1234.0,
-   "entries_filled_n": 12,
+   "avg_move_real_misses_pct": -3.7,
+   "rs_at_signal_qty_real_misses": -3774.0,
+   "entries_filled_n": 11,
    "entries_filled_late_n": 4,
    "median_delay_days": 2.0,
    "note": "Move = price now vs the signal close for entries with no recorded fill; a stock held now is a recording gap, not a miss. The rupee figure uses the signal quantity (the tier size), not a forecast."
@@ -1712,11 +1733,11 @@
   "source_note": "Fundamentals: Yahoo trailing figures, current, cached up to 7 days; the stock trade data are this broker's own files.",
   "book_shape": {
    "closed": {
-    "n": 19,
+    "n": 21,
     "tier": "weak",
     "wins": 5,
-    "win_rate_pct": 26,
-    "avg_loss_pct": -9.6,
+    "win_rate_pct": 24,
+    "avg_loss_pct": -9.0,
     "backtest_avg_loss_pct": -9.0
    },
    "open": {
@@ -1774,10 +1795,10 @@
     "deployed_rs": 653851,
     "capital_base_rs": 3000000,
     "deployed_pct_of_base": 21.8,
-    "realised_pl_rs": -23917.42,
+    "realised_pl_rs": -25955.57,
     "unrealised_pl_rs": 22605.15,
-    "combined_pl_rs": -1312.27,
-    "combined_pl_pct_of_deployed": -0.2
+    "combined_pl_rs": -3350.42,
+    "combined_pl_pct_of_deployed": -0.5
    },
    "calmar": {
     "backtest": {
@@ -1789,8 +1810,8 @@
     "live": {
      "sessions": 31,
      "available": false,
-     "max_drawdown_pct": -1.4,
-     "return_pct": -0.5,
+     "max_drawdown_pct": -1.5,
+     "return_pct": -0.6,
      "from": "2026-11-08",
      "to": "2026-12-24",
      "note": "Too early: 31 sessions of curve, a live Calmar needs about 250. The drawdown so far is shown for information."
@@ -1800,7 +1821,7 @@
    "note_closed_bias": "The closed trades are only what the Supertrend stop has already ejected, so their win rate understates the system (winners are still open); part of the rising green share with age is survivorship, because failed trades leave the cohort. Judge the open book and wait for the winners to exit.",
    "scale_up_gate": {
     "closed_trades_needed": 100,
-    "closed_trades_now": 19,
+    "closed_trades_now": 21,
     "note": "The gate counts closed trades, whose profit factor reads poorly until winners exit; the open book shows the mark-to-market state."
    }
   },
@@ -1922,8 +1943,8 @@
    },
    "quiet_days": {
     "cohorts": 27,
-    "names": 49,
-    "green_pct": 51
+    "names": 51,
+    "green_pct": 49
    },
    "tier": "anecdote",
    "today_batch_size": 0,
@@ -2008,7 +2029,7 @@
      "median_mcap_cr": 83703
     },
     "closed": {
-     "n": 19,
+     "n": 21,
      "micro_pct": 0,
      "median_mcap_cr": 56811
     }
