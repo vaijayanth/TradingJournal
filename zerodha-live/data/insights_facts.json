@@ -1,11 +1,11 @@
 {
  "broker": "AZ",
- "generated_at": "2026-12-25T19:11:27+05:30",
+ "generated_at": "2026-12-25T19:31:38+05:30",
  "as_of": "2026-12-24",
  "scope": "AZ swing shares and AZ stock options; Nifty index options are outside by decision",
  "adherence_leakage": {
   "first_ledger_date": "2026-11-12",
-  "signals_total": 33,
+  "signals_total": 37,
   "by_kind": {
    "entry": {
     "signals": 16,
@@ -26,10 +26,10 @@
     "missed_avg_move_since_signal_pct": null
    },
    "exit": {
-    "signals": 16,
+    "signals": 20,
     "filled": 14,
     "missed": 0,
-    "pending": 2,
+    "pending": 6,
     "fill_rate_pct": 100.0,
     "decided_n": 14,
     "tier": "weak",
@@ -55,62 +55,6 @@
    }
   },
   "ledger_tail": [
-   {
-    "date": "2026-12-08",
-    "kind": "entry",
-    "symbol": "BHARATFORG",
-    "side": "BUY",
-    "ref_price": 1967.2,
-    "signal_qty": 10,
-    "outcome": "filled",
-    "fill_date": "2026-12-09",
-    "fill_price": null,
-    "fill_qty": null,
-    "slip_pct": null,
-    "delay_days": 1
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "entry",
-    "symbol": "NAUKRI",
-    "side": "BUY",
-    "ref_price": 1300.0,
-    "signal_qty": 15,
-    "outcome": "filled",
-    "fill_date": "2026-12-11",
-    "fill_price": null,
-    "fill_qty": null,
-    "slip_pct": null,
-    "delay_days": 2
-   },
-   {
-    "date": "2026-12-15",
-    "kind": "entry",
-    "symbol": "SWIGGY",
-    "side": "BUY",
-    "ref_price": 216.02,
-    "signal_qty": 92,
-    "outcome": "filled",
-    "fill_date": "2026-12-16",
-    "fill_price": null,
-    "fill_qty": null,
-    "slip_pct": null,
-    "delay_days": 1
-   },
-   {
-    "date": "2026-12-15",
-    "kind": "exit",
-    "symbol": "GAIL",
-    "side": "SELL",
-    "ref_price": 186.65,
-    "signal_qty": 113,
-    "outcome": "filled",
-    "fill_date": "2026-12-16",
-    "fill_price": null,
-    "fill_qty": 113,
-    "slip_pct": null,
-    "delay_days": 1
-   },
    {
     "date": "2026-12-16",
     "kind": "exit",
@@ -253,6 +197,42 @@
     "side": "SELL",
     "ref_price": 42.67,
     "signal_qty": 429,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "exit",
+    "symbol": "HCLTECH",
+    "side": "SELL",
+    "ref_price": 1394.0,
+    "signal_qty": 15,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "exit",
+    "symbol": "MPHASIS",
+    "side": "SELL",
+    "ref_price": 2267.0,
+    "signal_qty": 8,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "exit",
+    "symbol": "UNITDSPR",
+    "side": "SELL",
+    "ref_price": 1335.8,
+    "signal_qty": 14,
+    "outcome": "pending"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "exit",
+    "symbol": "WIPRO",
+    "side": "SELL",
+    "ref_price": 182.13,
+    "signal_qty": 99,
     "outcome": "pending"
    }
   ],
@@ -1312,8 +1292,8 @@
    },
    {
     "check": "every exit signal has an order",
-    "pass": false,
-    "detail": "HCLTECH, MPHASIS, UNITDSPR, WIPRO"
+    "pass": true,
+    "detail": "all ordered"
    },
    {
     "check": "every short option has a stop",
@@ -1331,7 +1311,7 @@
     "detail": "0 exposed"
    }
   ],
-  "checks_passed": 4,
+  "checks_passed": 5,
   "checks_total": 5,
   "guardrail_status": "WARN",
   "guardrail_top": [
@@ -1436,9 +1416,9 @@
    }
   },
   "rolls": {
-   "snapshots": 26,
+   "snapshots": 27,
    "first_snapshot": "2026-11-20",
-   "last_snapshot": "2026-12-24",
+   "last_snapshot": "2026-12-25",
    "shorts_closed_early": 351,
    "rolls_n": 103,
    "rolled_at_a_loss_n": 12,
@@ -1541,21 +1521,21 @@
      "expiry": "2027-01-25",
      "qty": 1500,
      "naked_since": "2026-12-15",
-     "days_naked": 9
+     "days_naked": 10
     },
     {
      "contract": "BEL 380PE",
      "expiry": "2027-01-25",
      "qty": 1425,
      "naked_since": "2026-12-15",
-     "days_naked": 9
+     "days_naked": 10
     },
     {
      "contract": "ABCAPITAL 360PE",
      "expiry": "2027-01-25",
      "qty": 1550,
      "naked_since": "2026-12-21",
-     "days_naked": 3
+     "days_naked": 4
     }
    ],
    "naked_calls_n": 46,
@@ -1565,75 +1545,70 @@
      "expiry": "2027-01-25",
      "qty": 1350,
      "naked_since": "2026-12-11",
-     "days_naked": 13
+     "days_naked": 14
     },
     {
      "contract": "NATIONALUM 350CE",
      "expiry": "2027-01-25",
      "qty": 3750,
      "naked_since": "2026-12-11",
-     "days_naked": 13
+     "days_naked": 14
     },
     {
      "contract": "AMBER 7600CE",
      "expiry": "2027-01-25",
      "qty": 100,
      "naked_since": "2026-12-17",
-     "days_naked": 7
+     "days_naked": 8
     },
     {
      "contract": "AUBANK 1100CE",
      "expiry": "2027-01-25",
      "qty": 500,
      "naked_since": "2026-12-17",
-     "days_naked": 7
+     "days_naked": 8
     }
    ],
-   "longest_current_days": 13,
-   "longest_put_days": 9,
+   "longest_current_days": 14,
+   "longest_put_days": 10,
    "share_of_snapshots_with_a_naked_short_pct": 100.0,
-   "avg_naked_per_snapshot": 33.0,
+   "avg_naked_per_snapshot": 33.6,
    "peak_naked": 61,
    "peak_date": "2026-12-04",
    "note": "Naked calls are the strategy's design (CS sold without a hedge, protected by the 3x stop; a v3 hedge signal asks for a hedge only on a clean green candle), so an unhedged PUT is the real exposure. Naked = a short with no long of the same stock, expiry and side covering its quantity (the engine's spread definition). Days are calendar days between the first snapshot it appears in and today."
   },
   "concentration": {
-   "snapshots": 26,
+   "snapshots": 27,
    "today": {
-    "date": "2026-12-23",
-    "invested_rs": 734988,
+    "date": "2026-12-25",
+    "invested_rs": 653849,
     "top_sector": "Financial Services",
-    "top_share_pct": 21.8,
-    "positions": 36
+    "top_share_pct": 24.5,
+    "positions": 32
    },
    "five_snapshots_ago": {
-    "date": "2026-12-16",
-    "invested_rs": 815803,
+    "date": "2026-12-17",
+    "invested_rs": 815555,
     "top_sector": "Financial Services",
-    "top_share_pct": 27.0,
+    "top_share_pct": 24.6,
     "positions": 40
    },
    "ten_snapshots_ago": {
-    "date": "2026-12-09",
-    "invested_rs": 1381116,
+    "date": "2026-12-10",
+    "invested_rs": 1400788,
     "top_sector": "Financial Services",
-    "top_share_pct": 44.1,
-    "positions": 47
+    "top_share_pct": 43.4,
+    "positions": 48
    },
-   "top_share_change_5_pts": -5.2,
-   "top_share_change_10_pts": -22.3,
-   "deployed_change_10_pct": -47.0,
+   "top_share_change_5_pts": -0.1,
+   "top_share_change_10_pts": -18.9,
+   "deployed_change_10_pct": -53.0,
    "peak_top_share": {
     "date": "2026-11-25",
     "sector": "Financial Services",
     "share_pct": 53.3
    },
    "series_tail": [
-    {
-     "date": "2026-12-14",
-     "top_share_pct": 30.8,
-     "invested_rs": 916388
-    },
     {
      "date": "2026-12-15",
      "top_share_pct": 31.4,
@@ -1668,6 +1643,11 @@
      "date": "2026-12-23",
      "top_share_pct": 21.8,
      "invested_rs": 734988
+    },
+    {
+     "date": "2026-12-25",
+     "top_share_pct": 24.5,
+     "invested_rs": 653849
     }
    ],
    "limit_pct": 40,
