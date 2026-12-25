@@ -92,6 +92,10 @@ def main():
         run([py, SCRIPTS / "swing_chart.py"])
     except subprocess.CalledProcessError:
         print("WARNING: swing_chart.py failed - keeping the previous data/swing_chart.json")
+    try:   # Exit now table: reason for exit + fundamental concerns, and the bordered exit-ticket page (user, 2026-12-25); information only, never stops the refresh
+        run([py, SCRIPTS / "exit_notes.py", "--html", DATA / "cache" / "exit_ticket.html"])
+    except subprocess.CalledProcessError:
+        print("WARNING: exit_notes.py failed - keeping the previous data/exit_notes.json")
     run([py, SCRIPTS / "update_lot_sizes.py"])   # NSE's official lot file (best effort)
     run(cc)
     run([py, SCRIPTS / "guardrails.py"])          # checks and balances over everything above; order tickets refuse on a BLOCK

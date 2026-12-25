@@ -69,6 +69,10 @@ def main():
         run([py, SCRIPTS / "swing_chart.py"])
     except subprocess.CalledProcessError:
         print("WARNING: swing_chart.py failed - keeping the previous data/swing_chart.json")
+    try:   # Exit now table: reason for exit + fundamental concerns, and the bordered exit-ticket page (user, 2026-12-25); information only, never stops the refresh
+        run([py, SCRIPTS / "exit_notes.py", "--html", DATA / "cache" / "exit_ticket.html"])
+    except subprocess.CalledProcessError:
+        print("WARNING: exit_notes.py failed - keeping the previous data/exit_notes.json")
     # covered call (signals only): lot sizes / expiries from Zerodha's public instrument list, then the rule per stock
     run([py, SCRIPTS / "update_options_master.py"])
     try:   # NSE F&O ban list (informational; a failure keeps the old file and never stops the refresh)
