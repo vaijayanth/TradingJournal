@@ -1,22 +1,40 @@
 {
- "generated_at": "2026-12-24T15:31:04+05:30",
+ "generated_at": "2026-12-25T19:11:15+05:30",
  "broker": "zerodha",
- "market_data_date": "2026-12-23",
- "signals_generated_at": "2026-12-23T15:02:49.801276+00:00",
+ "market_data_date": "2026-12-24",
+ "signals_generated_at": "2026-12-25T13:40:53.144273+00:00",
  "status": "WARN",
  "global_block": false,
  "counts": {
   "block": 0,
-  "warn": 1,
+  "warn": 4,
   "info": 0
  },
  "per_symbol_blocks": {},
  "findings": [
   {
+   "id": "F1",
+   "level": "WARN",
+   "symbol": null,
+   "msg": "market data 2026-12-24 is 1 session behind the last published session (2026-12-25)"
+  },
+  {
    "id": "F7",
    "level": "WARN",
    "symbol": null,
-   "msg": "signal audit: 9 Supertrend rows corrected for special sessions 2026-11-08: GRASIM, INDIGO, INDUSTOWER, JSWENERGY, LUMAXIND, NELCO, TECHM, UPL, WAAREEENER; 7 differ from an independent recompute and were left as published: AFFLE, BOSCHLTD, HEROMOTOCO, ONGC, PARADEEP, PFC, SBILIFE (data/signal_audit.json)"
+   "msg": "signal audit: 10 Supertrend rows corrected for special sessions 2026-11-08: GRASIM, INDIGO, INDUSTOWER, JSWENERGY, LUMAXIND, NELCO, TECHM, TVSMOTOR, UPL, WAAREEENER; 12 differ from an independent recompute and were left as published: AFFLE, BOSCHLTD, EMMVEE, GAIL, HEROMOTOCO, INGERRAND, IRFC, ONGC, PARADEEP, PFC (data/signal_audit.json)"
+  },
+  {
+   "id": "P5",
+   "level": "WARN",
+   "symbol": null,
+   "msg": "32 invalid GTT orders (16 high: e.g. buy GTTs on contracts you no longer hold) - see Options > Alerts > Invalid GTT; the zerodha-gtt-order skill can delete them"
+  },
+  {
+   "id": "P1",
+   "level": "WARN",
+   "symbol": "INOXWIND",
+   "msg": "INOXWIND: expiry 2026-12-29 is 5 days away (expiry week) - do not open a new option structure"
   }
  ]
 }

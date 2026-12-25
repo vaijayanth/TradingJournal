@@ -1,34 +1,33 @@
 {
- "as_of": "2026-12-23",
- "written_at": "2026-12-23T20:44:47.415797+05:30",
+ "as_of": "2026-12-24",
+ "written_at": "2026-12-25T19:11:42.716484+05:30",
  "confidence": "low",
- "maturity": "18 closed trades, 38 open positions.",
- "headline": "Early, cannot conclude: 18 closed trades sit near the 81st percentile of the matched backtest, an early hint only, while 24 of 38 open positions are green.",
+ "maturity": "19 closed trades, 32 open positions.",
+ "headline": "Early, cannot conclude: 19 closed trades sit near the 77th percentile of the matched backtest, a hint only, while 20 of 32 open positions are green.",
  "points": [
   {
-   "label": "Expiry day options",
-   "text": "67 option contracts closed today and the book finished ahead by Rs51,892, with 32 winners and 35 losers. Profit targets earned Rs184,835 while hedge legs closed for a loss of Rs126,854, which is what December expiry costs. One 3x stop fired for Rs3,160.",
+   "label": "Stops against targets",
+   "text": "Across 403 closed option contracts, profit targets earned Rs641,469, while 3x stops gave back Rs308,636 and closed hedge legs another Rs298,364. That is a fair sample, and the stops and hedges take back most of what the targets earn.",
    "facts": [
-    "options_today.today",
+    "behaviour.exit_types",
     "options_today.exit_reasons"
    ]
   },
   {
-   "label": "Two swing exits ordered",
-   "text": "INDIGO and SAGILITY flipped to red today and both exits are now placed for the open, so every exit signal has an order. PNBHOUSING filled at the open for a loss of Rs1,703.",
+   "label": "Exits without orders",
+   "text": "HCLTECH, MPHASIS, UNITDSPR and WIPRO flipped to red on 24 Dec and have no order yet. INDIGO and SAGILITY were sold at the 24 Dec open but their fills are not in the ledger, so closed trades read 19.",
    "facts": [
-    "swing.today",
-    "risk_daily.discipline_checks"
+    "risk_daily.discipline_checks",
+    "swing.today"
    ]
   },
   {
-   "label": "Loose ends",
-   "text": "Every short now has its stop. AUBANK, BEL and ABCAPITAL still carry short puts with no hedge.",
+   "label": "Unhedged puts",
+   "text": "AUBANK and BEL short puts have been unhedged for 9 days, ABCAPITAL for 3.",
    "facts": [
-    "risk_daily.discipline_checks",
     "behaviour.naked"
    ]
   }
  ],
- "action": "Decide on the three unhedged puts, then refresh after the open to record the exit fills."
+ "action": "Decide on the four exits and the three unhedged puts, and send the INDIGO and SAGILITY fill prices."
 }
