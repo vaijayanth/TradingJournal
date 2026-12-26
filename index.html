@@ -9013,7 +9013,7 @@ const WORKSPACES = {
                      closedSrc: 'trades closed through this dashboard (it starts with none; closed trades from the old sheet are not included)',
                      entryRule: 'Enter on a fresh Supertrend flip to green (within the last 3 trading days)', lossTitle: 'Positions in loss' },
              // 'sheet' = the old Google-Sheet dashboard, kept as one tab; every other page reads the MCP snapshot
-             pages: { sheet: true, live: true, covcall: true, wheel: true, dashboard: 'v2', performance: 'v2', analysis: 'v2' } },
+             pages: { sheet: false, live: true, covcall: true, wheel: true, dashboard: 'v2', performance: 'v2', analysis: 'v2' } },
   icici:   { id: 'icici',   label: 'DI',      strategy: 'Dividend · 52-week-low averaging', source: 'Yahoo + uploads', status: 'live',
              snapshotUrl: 'icici-live/icici_live_signals.json', holdingsUrl: 'icici-live/data/holdings_income.json', ccUrl: 'icici-live/covered_call_signals.json', banUrl: 'icici-live/data/fno_ban.json',
              copy: { refreshCmd: '/refresh-icici' },
@@ -10655,7 +10655,7 @@ async function wsRefresh() {
       if (cur === 'dashboard') d2Ensure(); else if (cur === 'performance') p2Ensure(); else if (cur === 'analysis') a2Ensure(); else if (cur === 'dhanlive') dhLiveEnsure(); else if (cur === 'covcall') ccRefresh(true);
       if (typeof showToast === 'function') showToast('Refreshed ' + ws.label + ' data', 'green');
     } catch (e) { if (typeof showToast === 'function') showToast('Refresh failed: ' + e.message, 'red'); }
-  } else {
+  } else if (wsHasPage(WS.id, 'sheet')) {   // the Google Sheet tab is hidden (user, 2026-12-26), so a Config-tab refresh no longer calls it
     refreshData();
   }
 }
