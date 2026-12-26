@@ -12076,7 +12076,7 @@ const ccAlertSort = (a, b) => ccTypeOrd(a) - ccTypeOrd(b) || (a.flip_days ?? 999
 const ccTypeOrd = a => { const i = CC_TYPE_ORDER.indexOf(a.type); return i < 0 ? 99 : i; };
 // Strike alerts: stock price at/through an open short strike (BREACH), through the hedge too (EXIT) or close to it (WARN)
 function ccStrikeBanner(d) {
-  // one collapsed line (same pattern as the Dashboard status bar); the table opens on click, short Action phrases, details stay in the Alerts tab
+  // OPEN by default (user, 2026-12-26: 'keep option alerts open by default'); the summary line collapses it, short Action phrases, details stay in the Alerts tab
   const hot = (d.alerts || []).filter(a => a.type === 'Beyond strike' || a.type === 'Through hedge');
   const near = (d.alerts || []).filter(a => a.type === 'Near strike');
   if (!hot.length && !near.length) return '';
@@ -12087,7 +12087,7 @@ function ccStrikeBanner(d) {
   };
   const head = (hot.length ? `${hot.length} short strike${hot.length === 1 ? '' : 's'} reached or passed` : '') + (hot.length && near.length ? ' · ' : '') + (near.length ? `${near.length} near` : '');
   const when = d.live_prices_at ? 'live price at ' + dhEsc(String(d.live_prices_at).slice(11, 16)) + ' IST' : 'price = last close';
-  return `<details class="dh-stale ${hot.length ? 'high' : ''}" role="alert" style="padding:8px 14px;margin-bottom:10px"><summary style="cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12.5px;list-style:none"><b>⚠ Strike alert: ${dhEsc(head)} ▾</b><span style="color:var(--text-secondary)">${when}</span></summary>`
+  return `<details open class="dh-stale ${hot.length ? 'high' : ''}" role="alert" style="padding:8px 14px;margin-bottom:10px"><summary style="cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12.5px;list-style:none"><b>⚠ Strike alert: ${dhEsc(head)} ▾</b><span style="color:var(--text-secondary)">${when}</span></summary>`
     + `<div class="al-wrap"><table class="al-tbl" data-te="off"><thead><tr><th>Alert type</th><th>Stock</th><th>Leg</th><th>Expiry</th><th class="n">Price</th><th class="n">From strike</th><th class="n">Intrinsic</th><th>Action</th></tr></thead><tbody>${hot.concat(near).map(row).join('')}</tbody></table></div></details>`;
 }
 function ccOptionsView(d) {
