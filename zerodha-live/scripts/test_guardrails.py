@@ -9,6 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import guardrails as g  # noqa: E402
 
+g.HOL = set()   # fixtures use fixed dates (10 Nov 2026 is a real NSE holiday): keep the tests independent of the calendar file
+
 IST = timezone(timedelta(hours=5, minutes=30))
 NOW = datetime(2026, 11, 10, 18, 0, tzinfo=IST)          # Tue 18:00 IST -> expected session = 2026-11-10
 TODAY = "2026-11-10"
@@ -156,6 +158,14 @@ c = base(); c["cc"] = {"market_data_date": TODAY, "alerts": [], "stocks": [{"sym
 c = base(); c["import_violations"] = ["x.py:1 imports from other"]
 check("X1 cross-broker import = BLOCK", has(run(c), "X1", "BLOCK"))
 check("X1 real repo scan finds no cross-broker import", g.separation_violations() == [])
+
+# holiday calendar (user, 2026-12-26): a listed weekday is not a session
+from datetime import date as _d  # noqa: E402
+g.HOL = {"2026-12-25"}
+check("holiday: Sat 26 Dec expects Thu 24 Dec (Fri 25 Dec is a holiday)", g.expected_session(datetime(2026, 12, 26, 10, 0, tzinfo=IST)) == _d(2026, 12, 24))
+check("holiday: 24 -> 28 Dec is 1 business day", g.bdays_between(_d(2026, 12, 24), _d(2026, 12, 28)) == 1)
+check("holiday: a holiday weekday after 16:30 is not a session", g.expected_session(datetime(2026, 12, 25, 18, 0, tzinfo=IST)) == _d(2026, 12, 24))
+g.HOL = set()
 
 print(f"\n{len(fails)} failure(s)" if fails else "\nALL GUARDRAIL TESTS PASSED")
 sys.exit(1 if fails else 0)

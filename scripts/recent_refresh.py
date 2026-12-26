@@ -3,7 +3,7 @@
   python scripts/recent_refresh.py --broker dhan|zerodha|icici [--hours 2]
 
 Prints one line and exits 10 when the latest refresh stamp is younger than --hours (the skill then asks the user), 0 when it is older or unknown.
-Exits 11 when NOTHING NEW CAN HAVE ARRIVED (user, 2026-12-07: 'if I ask refresh zerodha and dhan where there are no further updates, say end of day before market open, then you need to prompt me'): the market is closed now (outside Mon-Fri 09:15-15:30 IST) and the last refresh stamp is already after the close (15:45 IST) of the latest completed weekday session, so no new session and no trading has happened since. 11 wins over 10. Exchange holidays are not known (a holiday weekday is treated as a session).
+Exits 11 when NOTHING NEW CAN HAVE ARRIVED (user, 2026-12-07: 'if I ask refresh zerodha and dhan where there are no further updates, say end of day before market open, then you need to prompt me'): the market is closed now (outside Mon-Fri 09:15-15:30 IST) and the last refresh stamp is already after the close (15:45 IST) of the latest completed weekday session, so no new session and no trading has happened since. 11 wins over 10. Exchange holidays come from market-data/nse_holidays.json (a holiday missing from that file is treated as a session).
 The stamp is the newest of the broker's own holdings / positions pull, signals build and live-price pull (all in that broker's folder, nothing shared).
 Read-only.
 """
@@ -31,12 +31,26 @@ def stamp(path, key):
     except Exception:  # noqa: BLE001
         return None
 
+def _holidays():
+    try:
+        return set(json.loads((ROOT / "market-data" / "nse_holidays.json").read_text()).get("holidays", []))
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+HOL = _holidays()
+
+
+def is_td(d):
+    """Trading day = Mon-Fri and not an NSE holiday listed in market-data/nse_holidays.json (user, 2026-12-26)."""
+    return d.weekday() < 5 and d.isoformat() not in HOL
+
 
 def last_session_close(now):
     """The 15:45 IST close stamp of the latest weekday session that has closed by `now` (IST)."""
     d = now.date()
     while True:
-        if d.weekday() < 5:
+        if is_td(d):
             c = datetime(d.year, d.month, d.day, 15, 45, tzinfo=IST)
             if c <= now:
                 return c
@@ -45,7 +59,7 @@ def last_session_close(now):
 
 def market_open(now):
     t = now.hour * 60 + now.minute
-    return now.weekday() < 5 and 9 * 60 + 15 <= t < 15 * 60 + 30
+    return is_td(now.date()) and 9 * 60 + 15 <= t < 15 * 60 + 30
 
 
 def main():

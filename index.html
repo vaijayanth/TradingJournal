@@ -9787,7 +9787,7 @@ function dhExtras(force) {
   window._dhXs = window._dhXs || {};
   if (!force && window._dhXs[WS.id]) return window._dhXs[WS.id];
   const get = u => u ? fetch(u + '?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
-  window._dhXs[WS.id] = Promise.all([get(DH_ORD_URL), get(DH_XC_URL), get(DH_GD_URL), get(DH_CH_URL), get(DH_UN_URL), get(DH_EN_URL)]).then(([o, x, gd, ch, un, en]) => {
+  window._dhXs[WS.id] = Promise.all([get(DH_ORD_URL), get(DH_XC_URL), get(DH_GD_URL), get(DH_CH_URL), get(DH_UN_URL), get(DH_EN_URL), dhHolLoad()]).then(([o, x, gd, ch, un, en]) => {
     const orders = (o && o.orders) || [], amo = {}, blocked = {};
     orders.filter(r => dhIsPending(r.status) && r.amo !== false).forEach(r => { const k = r.symbol + '|' + r.side; amo[k] = (amo[k] || 0) + (r.qty || 0); });
     ((x && x.results) || []).filter(r => !r.ok).forEach(r => { blocked[r.symbol] = (r.reasons || []).join('; '); });
@@ -9813,7 +9813,7 @@ function dhOrderState(ex, sym, side, qty) {
 const dhOrdPill = o => !o || !o.st ? dhDash : o.st === 'ok' ? '<span class="ord-pill ok">Ordered</span>' : o.st === 'blk' ? `<span class="ord-pill blk" title="${dhEsc(o.why)}">Blocked</span>` : '<span class="ord-pill none">Not ordered</span>';
 
 // ── Staleness alerts: tell the user when /refresh-dhan is overdue ─────────────────────────────────────
-// IST clock; ?dhnow=2026-11-10T10:00 simulates a time for testing. Trading days = Mon-Fri (exchange holidays are not known here).
+// IST clock; ?dhnow=2026-11-10T10:00 simulates a time for testing. Trading days = Mon-Fri minus market-data/nse_holidays.json.
 function dhNowIst() {
   let q = null; try { q = new URLSearchParams(location.search).get('dhnow'); } catch (e) {}
   if (q) { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(q); if (m) return { iso: `${m[1]}-${m[2]}-${m[3]}`, mins: +m[4] * 60 + +m[5], dow: new Date(`${m[1]}-${m[2]}-${m[3]}T12:00:00Z`).getUTCDay() }; }
@@ -9823,11 +9823,16 @@ function dhNowIst() {
 }
 const dhIsoAdd = (iso, n) => { const t = new Date(iso + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 const dhDowOf = iso => new Date(iso + 'T12:00:00Z').getUTCDay();
-const dhNextWeekday = iso => { let d = dhIsoAdd(iso, 1); while ([0, 6].includes(dhDowOf(d))) d = dhIsoAdd(d, 1); return d; };
-const dhPrevWeekday = iso => { let d = dhIsoAdd(iso, -1); while ([0, 6].includes(dhDowOf(d))) d = dhIsoAdd(d, -1); return d; };
+// NSE holidays (user, 2026-12-26): market-data/nse_holidays.json; a weekday listed there is not a trading day. Missing file = Mon-Fri only.
+window._nseHol = window._nseHol || null;
+const dhHolLoad = () => window._nseHolP || (window._nseHolP = fetch('market-data/nse_holidays.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { window._nseHol = new Set((j && j.holidays) || []); return window._nseHol; }));
+dhHolLoad();
+const dhIsTd = iso => ![0, 6].includes(dhDowOf(iso)) && !(window._nseHol && window._nseHol.has(iso));
+const dhNextWeekday = iso => { let d = dhIsoAdd(iso, 1); while (!dhIsTd(d)) d = dhIsoAdd(d, 1); return d; };
+const dhPrevWeekday = iso => { let d = dhIsoAdd(iso, -1); while (!dhIsTd(d)) d = dhIsoAdd(d, -1); return d; };
 // The most recent session whose closing data should already be published (backtester posts ~16:00 IST; allow until 16:30)
 function dhExpectedSession(now) {
-  if (![0, 6].includes(now.dow) && now.mins >= 16 * 60 + 30) return now.iso;
+  if (dhIsTd(now.iso) && now.mins >= 16 * 60 + 30) return now.iso;
   return dhPrevWeekday(now.iso);
 }
 // Freshness label: market data date, when the source published it, when we last pulled/refreshed, and how long ago (amber when the market is open and it is over two hours)
@@ -9898,9 +9903,9 @@ function wsPaintFresh() {
 }
 setInterval(() => { try { wsPaintFresh(); } catch (e) {} }, 60000);
 // Candle hover-chart data (data/ha_chart_asof.json, written by each engine with the chart): after 5 pm IST on a weekday it must hold today's session, otherwise the last weekday's (user, 2026-11-30).
-// Exchange holidays are not known here (same limit as the other stale checks).
+// Holidays come from market-data/nse_holidays.json (dhIsTd).
 function ccChartAlert(asOf) {
-  const now = dhNowIst(), need = (![0, 6].includes(now.dow) && now.mins >= 17 * 60) ? now.iso : dhPrevWeekday(now.iso);
+  const now = dhNowIst(), need = (dhIsTd(now.iso) && now.mins >= 17 * 60) ? now.iso : dhPrevWeekday(now.iso);
   if (asOf && asOf >= need) return null;
   return { sev: 'warn', title: 'Candle chart data not updated', text: asOf ? `It is from ${dhFmtDate(asOf)} but should hold ${dhFmtDate(need)}'s close (due by 5 pm IST).` : 'The chart file has not been built yet.' };
 }

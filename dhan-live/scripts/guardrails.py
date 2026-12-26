@@ -51,16 +51,32 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 
 # ---------------- helpers ----------------
+
+def _holidays():
+    try:
+        return set(json.loads((ROOT.parent / "market-data" / "nse_holidays.json").read_text()).get("holidays", []))
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+HOL = _holidays()
+
+
+def is_td(d):
+    """Trading day = Mon-Fri and not an NSE holiday in market-data/nse_holidays.json (user, 2026-12-26)."""
+    return d.weekday() < 5 and d.isoformat() not in HOL
+
+
 def f(level, gid, msg, symbol=None):
     return {"id": gid, "level": level, "symbol": symbol, "msg": msg}
 
 
 def bdays_between(a, b):
-    """Business days (Mon-Fri) from date a to date b, 0 if b <= a."""
+    """Business days (Mon-Fri, NSE holidays excluded) from date a to date b, 0 if b <= a."""
     n, d = 0, a
     while d < b:
         d += timedelta(days=1)
-        if d.weekday() < 5:
+        if is_td(d):
             n += 1
     return n
 
@@ -68,10 +84,10 @@ def bdays_between(a, b):
 def expected_session(now):
     """Latest session whose closing data should already be published (backtester posts ~16:00 IST; allow until 16:30)."""
     d = now.date()
-    if d.weekday() < 5 and (now.hour, now.minute) >= (16, 30):
+    if is_td(d) and (now.hour, now.minute) >= (16, 30):
         return d
     d -= timedelta(days=1)
-    while d.weekday() >= 5:
+    while not is_td(d):
         d -= timedelta(days=1)
     return d
 
