@@ -3859,7 +3859,7 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
       <table id="dh-live-entry-table" class="dh-blotter">
         <thead><tr>
           <th>Signal date</th><th>Stock</th><th class="num">CMP</th><th class="num">Qty to buy</th><th>Sector</th>
-          <th>Trend</th><th class="num">Flip</th><th class="num">vs 52WH</th><th class="num">52WH hit</th><th>Order</th>
+          <th>Trend</th><th class="num">Flip</th><th class="num">vs 52WH</th><th class="num">52WH hit</th><th>Fundamentals</th><th>Order</th>
         </tr></thead>
         <tbody id="dh-live-entry-tbody"></tbody>
       </table>
@@ -9397,6 +9397,12 @@ const DH_EXIT_CONCERN_CELL = ['Fundamental concerns', r => r.exitNote ? r.exitNo
   const tip = f ? `Profit growth ${f.eps_growth_pct}%, sales growth ${f.sales_growth_pct}%, ROE ${f.roe_pct}%, debt ${f.debt_to_equity_pct}%, P/E ${f.pe}. Yahoo trailing figures, current.` : 'No figures';
   return `<td style="white-space:normal;min-width:220px;max-width:320px;${bad ? 'color:var(--amber)' : ''}" title="${dhEsc(tip)}">${dhEsc(n.concerns.length ? n.concerns.join('; ') : 'No serious concern')}${n.tests_passed != null ? `<span style="display:block;color:var(--text-muted);font-size:11px">Passes ${n.tests_passed} of 3 quality tests</span>` : ''}</td>`;
 }];
+const DH_ENTRY_FUND_CELL = ['Fundamentals', r => r.entryNote && r.entryNote.tests_passed != null ? r.entryNote.tests_passed : '', r => {
+  const n = r.entryNote; if (!n) return `<td>${dhDash}</td>`;
+  const f = n.figures, tip = f ? `Profit growth ${f.eps_growth_pct}%, sales growth ${f.sales_growth_pct}%, ROE ${f.roe_pct}%, debt ${f.debt_to_equity_pct}%, P/E ${f.pe}. Yahoo trailing figures, current (information only: the entry rule does not read them).` : 'No figures';
+  const bad = n.concerns.filter(c => !/no fundamentals/.test(c));
+  return `<td style="white-space:normal;min-width:230px;max-width:330px" title="${dhEsc(tip)}">${n.strengths.length ? `<span style="color:var(--green)">${dhEsc(n.strengths.join('; '))}</span>` : ''}${n.strengths.length && bad.length ? '<br>' : ''}${bad.length ? `<span style="color:var(--amber)">${dhEsc(bad.join('; '))}</span>` : ''}${!n.strengths.length && !bad.length ? dhEsc(n.concerns[0] || 'No figures') : ''}${n.tests_passed != null ? `<span style="display:block;color:var(--text-muted);font-size:11px">Passes ${n.tests_passed} of 3 quality tests</span>` : ''}</td>`;
+}];
 const DH_ORDER_CELL = ['Order', r => r.ord ? r.ord.st : '', r => `<td>${dhOrdPill(r.ord)}</td>`];
 // Per-tab definition over the contract: rows, filter, row class, CSV/table cells, empty message
 const DH_DEFS = {
@@ -9411,7 +9417,7 @@ const DH_DEFS = {
     // signals blocked by the price cross-check are hidden unless "Show blocked" is ticked
     filter: (r, f) => (f === 'today' ? (dhCopy().flipTodayMode ? /\(0\)/.test(r.flip || '') : r.hitDays === 0) : f === 'hot' ? (r.hot52wh || r.hotTurn) : true)
       && (!(r.ord && r.ord.st === 'blk') || !!(document.getElementById('dh-show-blk') || {}).checked),
-    cls: r => (r.hot52wh || r.hotTurn) ? 'row-amber' : '', empty: 'No fresh 52-week-high breakouts right now.', cols: 10,
+    cls: r => (r.hot52wh || r.hotTurn) ? 'row-amber' : '', empty: 'No fresh 52-week-high breakouts right now.', cols: 11,
     cells: [
       ['Signal date', r => r.date, r => `<td>${dhFmtDate(r.date)}</td>`],
       ['Stock', r => r.symbol, r => `<td class="stock-name">${dhEsc(r.symbol)}</td>`],
@@ -9422,6 +9428,7 @@ const DH_DEFS = {
       DH_FLIP_CELL,
       ['vs 52WH %', r => r.pctFromHigh, r => `<td class="num">${r.pctFromHigh == null ? '—' : dhFmtPct(r.pctFromHigh)}</td>`],
       ['52WH hit', r => r.hitDate, r => `<td class="num">${dhFmtHit(r)}</td>`],
+      DH_ENTRY_FUND_CELL,
       DH_ORDER_CELL,
     ],
   },
@@ -9609,6 +9616,7 @@ function dhLiveRender(d) {
   dhExtras(true).then(ex => {
     const dd = dhLiveData(); if (!dd) return;
     dd.signals.entry.forEach(e => { e.ord = dhOrderState(ex, e.symbol, 'BUY', e.qtyToBuy); });
+    dd.signals.entry.forEach(r => { r.entryNote = (ex.entryNotes || {})[r.symbol] || null; });   // Fundamentals column of the Entry signals table (user, 2026-12-25)
     dd.positions.forEach(p => { if (p.signal === 'EXIT') p.exitNote = (ex.exitNotes || {})[p.symbol] || null; });   // Reason for exit and Fundamental concerns columns (user, 2026-12-25)
     dd.positions.forEach(p => { if (p.signal === 'EXIT') p.ord = dhOrderState(ex, p.symbol, 'SELL', p.qty); else if (p.signal === 'ADD-ON') p.ord = dhOrderState(ex, p.symbol, 'BUY', p.addQty); });
     const kindOf = o => o.side === 'SELL' ? (dd.positions.some(p => p.signal === 'EXIT' && p.symbol === o.symbol) ? 'Exit' : 'Sell')
@@ -9791,7 +9799,7 @@ function dhExtras(force) {
     const orders = (o && o.orders) || [], amo = {}, blocked = {};
     orders.filter(r => dhIsPending(r.status) && r.amo !== false).forEach(r => { const k = r.symbol + '|' + r.side; amo[k] = (amo[k] || 0) + (r.qty || 0); });
     ((x && x.results) || []).filter(r => !r.ok).forEach(r => { blocked[r.symbol] = (r.reasons || []).join('; '); });
-    return { orders, amo, blocked, fetchedAt: o && o.fetched_at, hasOrders: !!o, guard: gd, chartAsOf: ch && ch.as_of, hasChartMeta: !!DH_CH_URL, fnoUni: un, exitNotes: (en && en.rows) || {} };
+    return { orders, amo, blocked, fetchedAt: o && o.fetched_at, hasOrders: !!o, guard: gd, chartAsOf: ch && ch.as_of, hasChartMeta: !!DH_CH_URL, fnoUni: un, exitNotes: (en && en.rows) || {}, entryNotes: (en && en.entry_rows) || {} };
   });
   return window._dhXs[WS.id];
 }

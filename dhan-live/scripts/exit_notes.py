@@ -10,6 +10,7 @@ sales growth under 5% = sales nearly flat, return on equity under 15% = low ROE,
 The exit rule never reads this file: fundamentals are context, not a reason to hold or sell.
 
 Own copy for this broker (ND and AZ share no code); reads only this folder's files.
+Also writes entry_rows (user, 2026-12-25): per entry signal the fundamentals that pass the entry-quality tests (profit growth >= 25%, sales growth >= 15%, ROE >= 15%) and the same concerns; the Entry signals table shows them as a 'Fundamentals' column. The entry rule never reads them.
 Usage: python <broker>-live/scripts/exit_notes.py [--html out.html]
 """
 import json
@@ -57,6 +58,20 @@ def concerns(q):
     return out
 
 
+def strengths(q):
+    """What passes the entry-quality tests (profit growth >= 25%, sales growth >= 15%, ROE >= 15%), in plain words."""
+    out = []
+    if q is None:
+        return out
+    if q["eps_g"] is not None and q["eps_g"] >= 25:
+        out.append(f"profit growing {q['eps_g']:.0f}%")
+    if q["rev_g"] is not None and q["rev_g"] >= 15:
+        out.append(f"sales growing {q['rev_g']:.0f}%")
+    if q["roe"] is not None and q["roe"] >= 15:
+        out.append(f"return on equity {q['roe']:.0f}%")
+    return out
+
+
 def figures(q):
     if q is None:
         return None
@@ -76,8 +91,10 @@ def build():
     sig = load(SIG, {})
     exits = sig.get("exits") or []
     chart = load(DATA / "swing_chart.json", {})
+    entries = sig.get("entries") or []
     syms = [e["symbol"] for e in exits]
-    F = SL.fundamentals(syms) if syms else {}
+    esyms = [e["symbol"] for e in entries]
+    F = SL.fundamentals(syms + esyms) if (syms or esyms) else {}
     hold = {h["symbol"]: h for h in (load(DATA / "holdings_snapshot.json", {}) or {}).get("holdings", [])}
     cc = load(ROOT / "covered_call_signals.json", {}) or {}
     shorts = {}
@@ -102,8 +119,14 @@ def build():
             "qty": e.get("qty"), "cmp": e.get("cmp"), "pl_pct": e.get("pl_pct"), "est_value": round((e.get("qty") or 0) * (e.get("cmp") or 0)),
             "exchange": (hold.get(s) or {}).get("exchange"), "shorts_open": shorts.get(s, []), "sell_ordered": ordered,
         }
+    # entry signals (user, 2026-12-25: 'add fundamental reason as well' on the Entry signals table): strengths and concerns, information only
+    erows = {}
+    for e in entries:
+        s = e["symbol"]
+        q = SL.fq(F, s) if F.get(s) else None
+        erows[s] = {"strengths": strengths(q), "concerns": concerns(q), "tests_passed": SL.passes(q) if q else None, "figures": figures(q)}
     return {"label": LABEL, "as_of": sig.get("market_data_date"), "generated_at": datetime.now(IST).isoformat(timespec="seconds"),
-            "fundamentals_note": "Yahoo trailing figures, current (not as of entry); thresholds are assumptions; the exit rule does not read this.", "rows": rows}
+            "fundamentals_note": "Yahoo trailing figures, current (not as of entry); thresholds are assumptions; the exit rule does not read this.", "rows": rows, "entry_rows": erows}
 
 
 def esc(s):
