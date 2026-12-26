@@ -634,6 +634,30 @@ def _mark_spreads(my):
     return out
 
 
+def _mark_hedge_gap(sym, my, master):
+    """user, 2026-12-26: a short put must be a spread whose long put has at most 1 listed strike between it and the short. Sets l['hedge_gap'] on every SHORT leg =
+    the largest number of listed strikes strictly BETWEEN the short and the long legs (same expiry and type, other strikes, nearest first) that together cover its quantity;
+    None when the strike list does not hold the strikes or the longs do not cover the quantity (the page then reports no hedge / partly hedged instead)."""
+    ks_all = (master.get(sym) or {}).get("strikes") or {}
+    for l in my:
+        l["hedge_gap"] = None
+        if l["side"] != "SHORT":
+            continue
+        ks = (ks_all.get(l["expiry"]) or {}).get(l["type"]) or []
+        if l["strike"] not in ks:
+            continue
+        i = ks.index(l["strike"])
+        longs = sorted((x for x in my if x["side"] == "LONG" and x["expiry"] == l["expiry"] and x["type"] == l["type"] and x["strike"] != l["strike"] and x["strike"] in ks),
+                       key=lambda x: abs(ks.index(x["strike"]) - i))
+        need, gap = l["qty"], 0
+        for x in longs:
+            if need <= 0:
+                break
+            gap = max(gap, abs(ks.index(x["strike"]) - i) - 1)
+            need -= x["qty"]
+        l["hedge_gap"] = gap if need <= 0 and longs else None
+
+
 def spread_alerts(sym, groups):
     """V2 spread alerts (user, 2026-12-03). Judged on the SHORT leg the user actually trades: PROFIT when its premium has fallen to 40% of the sold price or less
     (60% earned), EXIT when it has risen to 2x the sold price (spec: loss alert at 2x credit). The hedge leg's own cost is NOT used: a hedge is often left over from an
@@ -865,6 +889,7 @@ def main():
         my = [dict(l) for l in legs_by.get(sym, [])]
         spot_now = spot
         _spr = _mark_spreads(my)
+        _mark_hedge_gap(sym, my, master)
         for l in my:
             l["lot"] = lots.get(l["expiry"])
             l["lots"] = round(l["qty"] / l["lot"], 2) if l["lot"] else None
