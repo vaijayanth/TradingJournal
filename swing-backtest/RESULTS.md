@@ -451,3 +451,15 @@ Exit = close below the highest CONFIRMED swing low since entry (pivot low = lowe
 | hl10_st | 27.42 | -15.94 | 19.6 | -15.9 | 1.92 | 39.8 | 33.2 | -9.0 | 99 | 8119 | 46 |
 
 Reading: no variant beats the live Supertrend exit on return per unit of drawdown (CAGR / max DD: st 1.79, hl5 1.38, hl8 1.16, hl10 1.06). Wider swing windows lift the profit factor (1.97 to 2.44) and the 2022+ CAGR (19.5 to 26.0%) but run deeper drawdowns (-15.4 to -24.3%) because the stop sits further below the price (average loss -9.1 to -12.9%). hl3 is worse on both. The `_st` hybrids (swing low OR Supertrend red) are no better than Supertrend alone (PF 1.81 / 1.92). Close-basis exits only; an intraday-low breach is not modelled; entry unchanged; no rule changed.
+
+## AZ entry window: flip day only vs 3-day window (2026-12-26, user question: why is AZ flat)
+
+`swing_backtest_exits.py --strategy az --start 2016-01-01 --cash-rate 0.06` (215 F&O stocks, 2016-11 to 2026-12, slippage 0.1%, adds on as in the published runs); variants `--flip-window 0`, default 3 (freshest flip cohort each day) and `--all-days` (every flip within 3 days, closest to live).
+
+| Variant | CAGR % | Max DD % | PF | Win % | Trades |
+|---|---|---|---|---|---|
+| Flip day only | 20.24 | -20.92 | 1.74 | 41.2 | 3710 |
+| 3-day, freshest cohort | 19.40 | -22.86 | 1.69 | 40.2 | 3649 |
+| 3-day, all flips | 19.74 | -22.46 | 1.68 | 39.9 | 3770 |
+
+Late entries (flip 1 to 3 days old, 551 trades in the all-flips run, matched on symbol and entry date against the flip-day run): win 37.6% vs 41.4%, mean +4.9% vs +4.3%, PF 1.95 vs 1.64. They are not worse per trade; the 0.5 to 0.8 CAGR points and 1.5 to 2 drawdown points come from displacing flip-day entries (path and crowding). Calendar years of the flip-day run: 2018 -4.1%, 2022 +6.3%, 2025 +1.7%, 2026 +3.2%, so a flat stretch is inside the system's history. No rule changed. Output files were in the session scratchpad, not committed.
