@@ -16891,11 +16891,8 @@ document.addEventListener('DOMContentLoaded', () => {
   populateConfigPage();
   renderColMappings();
   const cfg = loadConfig();
-  if (cfg.url && WS.id === 'zerodha') { // the sheet feed backs the Zerodha workspace only — Dhan needs no Google Sheet
-    window._sheetRequested = true;
-    refreshData();
-  } else if (cfg.url) {
-    // other workspaces: skip the Apps Script call; wsSelect('zerodha') loads it on demand
+  if (cfg.url) {
+    // user, 2026-12-26: the Google Sheet is fetched ON DEMAND only (opening the Sheet Dashboard tab, or its own refresh), never at page load
   } else {
     renderPositions([]);
     const ri = document.querySelector('.refresh-info');
