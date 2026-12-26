@@ -11629,17 +11629,22 @@ const ccEntryIds = {
   pstretch: sym => { const v = ccVsOf(sym); return v != null && v <= -ccStretchPct(); },
   pbreak: sym => ccHasTag(sym, 'BO'),
   cbreak: sym => ccHasTag(sym, 'BD'),
+  rsiob: sym => ccHasTag(sym, 'OB'),
+  rsios: sym => ccHasTag(sym, 'OS'),
   ivpne: sym => ccIvpOf(sym) > 70 && !ccEvIn7(sym) };
 const ccEntryRows = d => (d.stocks || []).filter(x => x.v3 && x.v3.vs != null).map(x => { const hits = Object.keys(ccEntryIds).filter(k => ccEntryIds[k](x.symbol));
   return { symbol: x.symbol, kind: 'entry', type: 'Entry', level: 'INFO', ord: hits.length ? -Math.abs(x.v3.vs) : 1000 - Math.abs(x.v3.vs), entryScan: true, hits }; });
 const ccEntryFilters = () => [['cstretch', 'Call sell · 50 EMA stretch (' + ccStretchPct() + '%+ above)', r => ccEntryIds.cstretch(r.symbol)], ['pstretch', 'Put sell · 50 EMA stretch (' + ccStretchPct() + '%+ below)', r => ccEntryIds.pstretch(r.symbol)],
   ['pbreak', 'Put sell · breakout (above the 21-day high)', r => ccEntryIds.pbreak(r.symbol)], ['cbreak', 'Call sell · break down (below the 21-day low)', r => ccEntryIds.cbreak(r.symbol)],
+  ['rsiob', 'Call sell · RSI overbought (above ' + ((window._ccRules || {}).rsi_sell_call_above ?? 70) + ')', r => ccEntryIds.rsiob(r.symbol)], ['rsios', 'Put sell · RSI oversold (below ' + ((window._ccRules || {}).rsi_sell_put_below ?? 30) + ')', r => ccEntryIds.rsios(r.symbol)],
   ['ivpne', 'IVP 70+ · no event in 7 days', r => ccEntryIds.ivpne(r.symbol)]];
 const ccEntryAct = r => { const v = ccVsOf(r.symbol), p = (window._ccPat || {})[r.symbol] || {}, t = [];
   if (ccEntryIds.cstretch(r.symbol)) t.push('Sell call: ' + v.toFixed(1) + '% above its 50 EMA');
   if (ccEntryIds.pstretch(r.symbol)) t.push('Sell put: ' + Math.abs(v).toFixed(1) + '% below its 50 EMA');
   if (ccEntryIds.pbreak(r.symbol)) t.push('Sell put: broke out above ' + (p.res ?? 'the 21-day high'));
   if (ccEntryIds.cbreak(r.symbol)) t.push('Sell call: broke down below ' + (p.sup ?? 'the 21-day low'));
+  if (ccEntryIds.rsiob(r.symbol)) t.push('Sell call: RSI ' + (p.rsi ?? '') + ' overbought');
+  if (ccEntryIds.rsios(r.symbol)) t.push('Sell put: RSI ' + (p.rsi ?? '') + ' oversold');
   if (ccEntryIds.ivpne(r.symbol)) t.push('IVP ' + ccIvpOf(r.symbol) + ', no event in 7 days');
   return t; };
 const ccEntryCols = () => [ccBaseCols(ccStockCell)[0], ccOpenCol(),
