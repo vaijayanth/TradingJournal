@@ -435,3 +435,19 @@ Live AZ rules (flip-window 0, Rs30L, ladder every 50 trades, 6% idle cash). An e
 | 20% | 20.8% | -20.4% | 1.02 | 1.75 | 725 |
 
 Reading: a cap moves Calmar from 0.96 to about 1.02 and the drawdown by 0.3 to 1.4 points. That is inside single-path noise (random fill order, one history), so no edge is claimed and no rule changed. The live 45% Financial Services share is a risk in a financials sell-off, not something this 10-year path penalised.
+
+
+## Higher-low exit vs Supertrend red (2026-12-26, user question; `exit_variants_test.py exit:hlN`, `results/exit_higher_low.csv`)
+Exit = close below the highest CONFIRMED swing low since entry (pivot low = lowest low of N bars either side, confirmed N bars later, ratchets up only; first reference = last pivot before entry), next-open fill. Same universe, 252-day-high entry, ladder, costs, 0.1% slippage and 6% idle cash as above (data to 2026-12-24). `_st` = also exit on Supertrend red.
+
+| Exit | CAGR % | Max DD % | CAGR 2022+ | DD 2022+ | PF | Win % | Avg win % | Avg loss % | Hold (win, d) | Trades | Giveback of peak % |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| st | 27.51 | -15.38 | 19.5 | -15.4 | 1.97 | 40.3 | 33.7 | -9.1 | 103 | 7926 | 46 |
+| hl3 | 26.36 | -18.22 | 19.1 | -17.4 | 1.75 | 40.7 | 25.0 | -8.2 | 71 | 9292 | 43 |
+| hl5 | 26.97 | -19.56 | 22.1 | -19.6 | 2.04 | 41.5 | 33.3 | -9.8 | 108 | 7430 | 49 |
+| hl8 | 27.2 | -23.49 | 23.8 | -21.6 | 2.35 | 41.3 | 45.5 | -11.7 | 160 | 5952 | 55 |
+| hl10 | 25.63 | -24.25 | 26.0 | -23.4 | 2.44 | 41.1 | 50.1 | -12.9 | 197 | 4976 | 58 |
+| hl5_st | 27.38 | -15.18 | 19.0 | -15.2 | 1.81 | 39.7 | 29.1 | -8.4 | 83 | 8961 | 43 |
+| hl10_st | 27.42 | -15.94 | 19.6 | -15.9 | 1.92 | 39.8 | 33.2 | -9.0 | 99 | 8119 | 46 |
+
+Reading: no variant beats the live Supertrend exit on return per unit of drawdown (CAGR / max DD: st 1.79, hl5 1.38, hl8 1.16, hl10 1.06). Wider swing windows lift the profit factor (1.97 to 2.44) and the 2022+ CAGR (19.5 to 26.0%) but run deeper drawdowns (-15.4 to -24.3%) because the stop sits further below the price (average loss -9.1 to -12.9%). hl3 is worse on both. The `_st` hybrids (swing low OR Supertrend red) are no better than Supertrend alone (PF 1.81 / 1.92). Close-basis exits only; an intraday-low breach is not modelled; entry unchanged; no rule changed.

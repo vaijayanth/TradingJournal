@@ -57,6 +57,7 @@ def charges(value, side):
 
 
 EXIT_MODE = "st"
+PIV_N = (3, 5, 8, 10)   # swing-low windows for the higher-low exit (user test, 2026-12-26)
 TRIM = None   # (open gain threshold as a fraction, fraction of the position to sell once)
 
 
@@ -81,7 +82,20 @@ def load(data_dir, symbols, start, with_high_window):
                 last_up_flip = i
             age.append((i - last_up_flip) if (d == "up" and last_up_flip is not None) else None)
         s20 = df["Close"].rolling(20).mean().tolist(); s50 = df["Close"].rolling(50).mean().tolist()
-        raw[sym] = {dt: (o[i], c[i], roll[i], dirs[i], age[i], s20[i], s50[i]) for i, dt in enumerate(df.index) if dt >= start - pd.Timedelta(days=400)}
+        lw = df["Low"].tolist(); n_ = len(lw)
+        piv_new, piv_last = {}, {}
+        for N in PIV_N:                       # swing (pivot) low = the lowest low of N bars either side; CONFIRMED N bars later, so no look-ahead
+            pn, pl_, last = [None] * n_, [None] * n_, None
+            for i in range(N, n_ - N):
+                w = lw[i - N:i + N + 1]
+                if lw[i] <= min(w):
+                    pn[i + N] = lw[i]
+            for j in range(n_):
+                if pn[j] is not None:
+                    last = pn[j]
+                pl_[j] = last
+            piv_new[N], piv_last[N] = pn, pl_
+        raw[sym] = {dt: (o[i], c[i], roll[i], dirs[i], age[i], s20[i], s50[i], {N: piv_new[N][i] for N in PIV_N}, {N: piv_last[N][i] for N in PIV_N}) for i, dt in enumerate(df.index) if dt >= start - pd.Timedelta(days=400)}
     return raw
 
 
@@ -192,7 +206,7 @@ def run(strategy, data_dir, symbols, start, slip, seed=0, fresh_only=True, cash_
             bar = bars.get(dt)
             if bar is None:
                 continue
-            _, c, roll, d, age, s20, s50 = bar
+            _, c, roll, d, age, s20, s50, pivn, pivl = bar
             last_seen[sym] = c
             if d is None:
                 continue
@@ -210,6 +224,13 @@ def run(strategy, data_dir, symbols, start, slip, seed=0, fresh_only=True, cash_
                 elif M == "hyb20_50": xx = d == "down" or (gain >= 0.50 and ok(s20) and c < s20)
                 elif M == "hybpct_30_15": xx = d == "down" or (p["pk"] / p["avg"] - 1 >= 0.30 and c <= p["pk"] * 0.85)
                 elif M == "hybpct_30_20": xx = d == "down" or (p["pk"] / p["avg"] - 1 >= 0.30 and c <= p["pk"] * 0.80)
+                elif M.startswith("hl"):       # higher-low exit: close below the highest CONFIRMED swing low since entry (ratchets up only); hlN = pivot window N, hlN_st = also exit on Supertrend red
+                    N = int(M[2:].split("_")[0])
+                    if "hl" not in p:
+                        p["hl"] = pivl[N]
+                    elif pivn[N] is not None and (p["hl"] is None or pivn[N] > p["hl"]):
+                        p["hl"] = pivn[N]
+                    xx = (p["hl"] is not None and c < p["hl"]) or (M.endswith("_st") and d == "down")
                 else: raise ValueError(M)
                 if xx:
                     pending[sym] = {"a": "sell"}
