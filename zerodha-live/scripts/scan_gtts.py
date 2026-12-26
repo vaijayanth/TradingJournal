@@ -10,7 +10,7 @@ Checks (a GTT here is a buy-back on a short option: lower trigger = profit targe
   G5 TRIGGER     a trigger on the wrong side of the current price (it would fire at once or never), or the stop's limit below its trigger
   G6 OFF-RULE    the stop trigger is not near stop_premium_multiple x the sold average, or there is no stop at all (profit target only)
   G7 EXPIRES     the GTT lapses before the option expires, leaving the leg unprotected for the last days
-  G8 NAKED CALL  an active BUY GTT on a naked short call (user, 2026-12-23: naked calls take no GTT; alert at 2 strikes instead) -> delete it
+  G8 CALL GTT    an active BUY GTT on ANY short call, naked or spread (user, 2026-12-26: the call side takes no GTT; the alert is the page's 5% call alert) -> delete it
 Only contracts of F&O-universe stocks expiring on/after track_from are checked (the same scope as the covered call); stock GTTs are ignored.
 """
 import json
@@ -22,7 +22,7 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 IST = timezone(timedelta(hours=5, minutes=30))
 RX = re.compile(r"^(.+?)(\d\d)([A-Z]{3})(\d+(?:\.\d+)?)(CE|PE)$")
 MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-NAMES = {"G1": "STALE", "G2": "WRONG SIDE", "G3": "QUANTITY", "G4": "DUPLICATE", "G5": "TRIGGER", "G6": "OFF-RULE", "G7": "EXPIRES", "G8": "NAKED CALL"}
+NAMES = {"G1": "STALE", "G2": "WRONG SIDE", "G3": "QUANTITY", "G4": "DUPLICATE", "G5": "TRIGGER", "G6": "OFF-RULE", "G7": "EXPIRES", "G8": "CALL GTT"}
 
 
 def load(n):
@@ -75,8 +75,8 @@ def main():
                 add("G2", "HIGH", t, g, "SELL GTT on a short leg: it would add to the short, not protect it", "Delete it")
             if leg["side"] == "LONG" and "BUY" in sides:
                 add("G2", "HIGH", t, g, "BUY GTT on a long (hedge) leg: it would add to the position", "Check it; delete if unintended")
-            if leg["side"] == "SHORT" and leg["type"] == "CE" and "BUY" in sides and not _covered(leg, pos):
-                add("G8", "WARN", t, g, "Naked short call: no GTT by rule (user, 2026-12-23), the stop / target here is off-rule", "Delete it (clean-up)")
+            if leg["side"] == "SHORT" and leg["type"] == "CE" and "BUY" in sides:
+                add("G8", "WARN", t, g, "Short call: no GTT on the call side by rule (user, 2026-12-26; naked or spread), the stop / target here is off-rule", "Delete it (clean-up)")
                 continue
             if leg["side"] == "SHORT" and "BUY" in sides:
                 q = max(o["qty"] for o in g["orders"])

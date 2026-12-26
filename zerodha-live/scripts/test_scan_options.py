@@ -79,7 +79,7 @@ check("C (2026-12-23) a NAKED short call needs NO GTT", not has(run([leg("EEC", 
 check("C (2026-12-23) a naked call past 3x is not a section C finding either", not has(run([leg("EEC", 100, "CE", "SHORT", 100, 5, 20)]), "C"))
 sp_nogtt = [leg("SPA", 100, "PE", "SHORT", 100, 5, 4), leg("SPA", 90, "PE", "LONG", 100, 2, 1.5)]
 check("C (2026-12-09) a hedged short (put spread) with no GTT is flagged: it needs the 2x stop", has(run(sp_nogtt), "C"))
-check("C (2026-12-09) a hedged call spread with no GTT is flagged: it needs the 2x stop", has(run([leg("SPB", 100, "CE", "SHORT", 100, 5, 4), leg("SPB", 110, "CE", "LONG", 100, 2, 1.5)]), "C"))
+check("C (2026-12-26) a hedged call spread with no GTT is NOT flagged: no GTT on the call side", not has(run([leg("SPB", 100, "CE", "SHORT", 100, 5, 4), leg("SPB", 110, "CE", "LONG", 100, 2, 1.5)]), "C"))
 check("C (V2 phase 2) a half-hedged short still needs its GTT", has(run([leg("SPC", 100, "PE", "SHORT", 100, 5, 4), leg("SPC", 90, "PE", "LONG", 50, 2, 1.5)]), "C", "WARN"))
 check("C (2026-12-09) a long put ABOVE the short put is the v3 debit hedge: it is a spread (stop-only 2x), not an unhedged put", not has(run([leg("SPD", 840, "PE", "SHORT", 1000, 4.45, 4.15), leg("SPD", 850, "PE", "LONG", 1000, 4.7, 5.55)]), "B", "HIGH"))
 check("A (2026-12-09) a long put above its short is not an orphan", not has(run([leg("SPD", 840, "PE", "SHORT", 1000, 4.45, 4.15), leg("SPD", 850, "PE", "LONG", 1000, 4.7, 5.55)]), "A"))
@@ -169,7 +169,7 @@ with contextlib.redirect_stdout(_buf):
     except SystemExit: pass
 check("GTT ticket (rolled short): stop 3 x the open lot's 5.45 = 16.35 (not 3 x the blended 8.175 = 24.5), sold shown as 5.45", "stop    16.35" in _buf.getvalue() and "sold     5.45" in _buf.getvalue())
 
-# 2026-12-23: naked short calls take no GTT; an active GTT on one is G8 clean-up; the engine raises `Call 2 strikes`
+# 2026-12-23 / 2026-12-26: short calls take no GTT (naked since 12-23, spreads since 12-26); an active GTT on one is G8 clean-up; `Call 2 strikes` retired
 _fake2 = {"trading_halt.json": {"halt": False}, "cc_positions.json": {"fetched_at": TS, "legs": [leg("NNN", 100, "CE", "SHORT", 100, 5, 4)]}, "cc_gtts.json": {"fetched_at": TS, "active": {}},
           "cc_config.json": _json.loads((HERE.parent / "data" / "cc_config.json").read_text()), "nfo_options.json": {"symbols": {}}}
 _bg.load = lambda n: _fake2[n]; sys.argv = ["x"]; _buf2 = io.StringIO()
@@ -180,11 +180,14 @@ check("GTT ticket builder: a naked short call is NOT ticketed", "0 short option 
 _cc = _iu.module_from_spec(_iu.spec_from_file_location("cc23", HERE / "compute_covered_call.py")); _cc.__spec__.loader.exec_module(_cc)
 _CK = {"NCC": {"strikes": {"2026-12-29": {"CE": [90.0, 95.0, 100.0, 105.0, 110.0, 115.0]}}}}
 _nl = lambda k, spread=False: {"side": "SHORT", "type": "CE", "strike": float(k), "expiry": "2026-12-29", "qty": 100, "spread": spread}
-check("Call 2 strikes: price 2 listed strikes below the naked call = alert", len(_cc.naked_call_alerts("NCC", [_nl(105)], 96, _CK)) == 1)
-check("Call 2 strikes: price 3 listed strikes below = no alert", not _cc.naked_call_alerts("NCC", [_nl(110)], 96, _CK))
-check("Call 2 strikes: price at / past the strike = Beyond strike takes over, no alert", not _cc.naked_call_alerts("NCC", [_nl(100)], 101, _CK))
-check("Call 2 strikes: a call spread short is not naked, no alert", not _cc.naked_call_alerts("NCC", [_nl(105, spread=True)], 101, _CK))
-check("Call 2 strikes: no strike list = no alert", not _cc.naked_call_alerts("NCC", [_nl(105)], 101, {}))
+check("2026-12-26: the Call 2 strikes alert is retired (the page's 5% Fix-tab alert replaces it)", not hasattr(_cc, "naked_call_alerts"))
+check("2026-12-26: every short call, naked or spread, is a call short with no GTT", _cc.is_call_short(_nl(105)) and _cc.is_call_short(_nl(105, spread=True)) and not _cc.is_call_short({"side": "SHORT", "type": "PE", "strike": 100.0}))
+_gs = _fake2["cc_positions.json"]; _gs["legs"] = [leg("SPB", 100, "CE", "SHORT", 100, 5, 4), leg("SPB", 110, "CE", "LONG", 100, 2, 1.5)]
+_buf3 = io.StringIO()
+with contextlib.redirect_stdout(_buf3):
+    try: _bg.main()
+    except SystemExit: pass
+check("GTT ticket builder: a call SPREAD short is not ticketed either", "0 short option legs" in _buf3.getvalue())
 _ps = _iu.module_from_spec(_iu.spec_from_file_location("sg23", HERE / "scan_gtts.py")); _ps.__spec__.loader.exec_module(_ps)
 _mk = lambda k, sd: {"symbol": "X", "expiry": "2026-12-29", "type": "CE", "strike": float(k), "side": sd, "qty": 10}
 check("scan_gtts: a naked call is not 'covered', a call with a long above it is", not _ps._covered(_mk(100, "SHORT"), {"a": _mk(100, "SHORT")}) and _ps._covered(_mk(100, "SHORT"), {"a": _mk(100, "SHORT"), "b": _mk(110, "LONG")}))

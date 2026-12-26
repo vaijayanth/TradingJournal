@@ -110,7 +110,7 @@ def main():
                     miss = s["qty"] - cover
                     add("B", "WARN" if cover else "HIGH", sym, s["tradingsymbol"], f"Short {s['strike']:g}PE: {miss} of {s['qty']} qty has no long put against it (expiry {exp})", "Buy the hedge put or close the short")
             else:
-                add("B", "INFO", sym, s["tradingsymbol"], f"Short {s['strike']:g}CE ({s['qty']} qty) is a naked call (by design; covered only by shares you hold)", "No GTT by rule (2026-12-23): act on the Call 2 strikes alert")
+                add("B", "INFO", sym, s["tradingsymbol"], f"Short {s['strike']:g}CE ({s['qty']} qty) is a naked call (by design; covered only by shares you hold)", "No GTT by rule (2026-12-26): act on the Fix-tab Call near strike alert (CMP within 5%)")
 
     # C: shorts without an active buy-back GTT
     active = gtt_d.get("active", {})
@@ -119,8 +119,8 @@ def main():
             if hedge_is_near(l, legs, load("nfo_options.json", {}).get("symbols", {})):
                 continue   # user, 2026-12-14: hedge within 2 listed strikes = no GTT required
             sp = is_spread_short(l, legs)   # user, 2026-12-09: spread shorts take a stop-only GTT at 3x
-            if l["type"] == "CE" and not sp:
-                continue   # user, 2026-12-23: a naked short call takes no GTT (alert at 2 strikes instead)
+            if l["type"] == "CE":
+                continue   # user, 2026-12-26: NO short call takes a GTT, naked or spread (alert: Fix tab 'Call near strike')
             hit = l["ltp"] >= (cfg["rules"].get("spread_stop_multiple", 3) if sp else mult) * (l.get("open_avg") or l["avg"])
             add("C", "HIGH" if hit else "WARN", l["symbol"], l["tradingsymbol"], f"No active buy-back GTT (premium {l['ltp']:g}, sold {(l.get('open_avg') or l['avg']):g}" + (f", already {l['ltp'] / (l.get('open_avg') or l['avg']):.1f}x: a GTT would fire at once)" if hit else ")"),
                 "Close it now (a GTT would fire at once)" if hit else "Place the protective GTT (zerodha-gtt-order)" + (" (spread: stop-only at 3x)" if sp else ""))
@@ -180,7 +180,7 @@ def main():
             by_contract.setdefault(g["tradingsymbol"], []).append(g)
     for t, gs in by_contract.items():
         s = open_short.get(t)
-        if s and not is_spread_short(s, legs) and all(len(g.get("triggers") or []) < 2 for g in gs) and gs:  # spread shorts are stop-only by rule (2026-12-09)
+        if s and s["type"] != "CE" and not is_spread_short(s, legs) and all(len(g.get("triggers") or []) < 2 for g in gs) and gs:  # spread shorts are stop-only by rule (2026-12-09)
             want = round((s.get("open_avg") or s["avg"]) * (1 - decay / 100), 2)
             kinds = ", ".join(sorted({str(g.get("type")) for g in gs}))
             add("G", "WARN", s["symbol"], t, f"Active GTT {gs[0]['id']} ({kinds}) has a stop but no profit target; sold {s['avg']:g}, premium {s['ltp']:g}",
