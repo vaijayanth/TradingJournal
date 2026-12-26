@@ -335,15 +335,7 @@ Sections, top to bottom:
 EMA analysis REMOVED (col F is live formula, not entry-time — never use for analysis).
 
 ## Authentication
-**⚠ Currently DISABLED in the live code (confirmed 2026-11-07).** `AUTH_HASH`, `checkPassword()`, `sha256()`, and the `#auth-overlay` markup are all still intact and look fully wired — but `initAuth()` (called once on `DOMContentLoaded`) has been stubbed down to just set the Config page's password-status label text; it never checks `sessionStorage`/`AUTH_SESSION_EXPIRY` or shows the overlay. The overlay's `display:none` is never flipped to visible, so **anyone with the URL currently gets straight in, no password prompt at all.** If password protection is wanted again, `initAuth()` needs its real logic restored (check session/expiry, show `#auth-overlay` if not authed) — this was not touched/fixed as part of the 2026-11-07 UI session below, just discovered and left as-is pending a decision on whether it's intentional.
-
-- Password gate is hardcoded in source — works on ALL devices without setup
-- Password: (removed from this file 2026-11-25; auth is disabled in code)
-- Hash: (see AUTH_HASH in index.html)
-- Stored in `AUTH_HASH` constant in index.html
-- To change password globally: update `AUTH_HASH` in source with new SHA-256 hash and push
-- localStorage override still works — setting password via Config tab overrides for that browser only
-- Reset URL: append `?reset=1` to clear localStorage auth
+**REMOVED 2026-12-26 (user, security review).** The client-side password gate (`AUTH_HASH`, `checkPassword()`, `sha256()`, `#auth-overlay`, the Config 'Security' card and `initAuth()`) was deleted from `index.html`; it had been disabled since 2026-11-07 and protected nothing, because the data files are fetched without it. History still holds the old hash and an old plaintext password: change that password anywhere it is reused. `?reset=1` still clears the saved sheet-config keys.
 
 ## Apps Script — Key Rules
 - Flag col B: `YES` = open trade, `NO` = closed trade or watchlist

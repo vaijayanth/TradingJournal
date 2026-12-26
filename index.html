@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<script>try{if(location.search.includes('reset=1')){localStorage.removeItem('tj_auth_hash');localStorage.removeItem('tj_config_v1');localStorage.removeItem('tj_config_v2');localStorage.removeItem('tj_config_v3');localStorage.removeItem('tj_config_v4');sessionStorage.removeItem('tj_authed');history.replaceState(null,'',location.pathname);}var t=localStorage.getItem('tj_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<script>try{if(location.search.includes('reset=1')){localStorage.removeItem('tj_config_v1');localStorage.removeItem('tj_config_v2');localStorage.removeItem('tj_config_v3');localStorage.removeItem('tj_config_v4');history.replaceState(null,'',location.pathname);}var t=localStorage.getItem('tj_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VJ TradeIQ</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%230C0F16'/%3E%3Cpolyline points='2,10 11,13 18.5,3' fill='none' stroke='%234C86FF' stroke-width='2.2' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Cline x1='11.5' y1='8' x2='18' y2='8' stroke='%234C86FF' stroke-width='1.6'/%3E%3C/svg%3E">
@@ -666,7 +666,6 @@ tbody tr:hover { filter: brightness(0.97); }
   .stat-value { font-size: 20px; }
   .card { padding: 14px; }
   .card-sm { padding: 12px; }
-  #auth-overlay > div { width: calc(100vw - 40px) !important; padding: 28px 20px !important; }
   .section-title { font-size: 11px; }
   .chart-title { font-size: 12px; }
   /* KPI row: reduce font sizes on mobile so cards don't become huge */
@@ -1226,17 +1225,6 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
 
 <div id="js-error-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#ff3b30;color:#fff;padding:12px 16px;font-size:13px;font-family:monospace;word-break:break-all;pointer-events:none"></div>
 
-<!-- ════ PASSWORD GATE ════ -->
-<div id="auth-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:var(--bg);align-items:center;justify-content:center">
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px;width:340px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,0.15)">
-    <div style="font-size:32px;margin-bottom:8px">🔒</div>
-    <div style="font-size:20px;font-weight:700;margin-bottom:4px;color:var(--text-primary)">VJ TradeIQ</div>
-    <div style="font-size:13px;color:var(--text-secondary);margin-bottom:24px">Enter your password to continue</div>
-    <input type="password" id="auth-password" class="config-input" placeholder="Password" style="text-align:center;font-size:16px;letter-spacing:2px" onkeydown="if(event.key==='Enter')checkPassword()">
-    <button class="btn-primary" style="width:100%;margin-top:12px;padding:10px" onclick="checkPassword()">Unlock</button>
-    <div id="auth-error" style="color:var(--red);font-size:12px;margin-top:10px;display:none">Incorrect password</div>
-  </div>
-</div>
 
 <!-- ════ APP HEADER (2.0): brand · broker workspaces · status, then page nav ════ -->
 <div class="app-header">
@@ -3937,26 +3925,6 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
 
   <div style="font-size:15px; font-weight:700; margin-bottom:4px">Configuration</div>
   <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:24px">All settings are saved locally in your browser. No data is sent anywhere.</div>
-
-  <!-- Security -->
-  <div class="card config-section" style="margin-bottom:16px">
-    <div class="config-section-title">Security</div>
-    <div class="config-field">
-      <label class="config-label">Journal Password</label>
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Set a password to protect this journal. Leave blank to remove password protection.</div>
-      <div class="flex-row" style="gap:8px">
-        <input type="password" id="cfg-new-password" class="config-input" placeholder="New password (leave blank to remove)">
-        <button class="btn-primary" style="white-space:nowrap" onclick="setJournalPassword()">Set Password</button>
-      </div>
-      <div id="cfg-password-status" style="font-size:12px;margin-top:6px;color:var(--text-muted)">
-        Status: <span id="cfg-password-state">—</span>
-      </div>
-      <div style="font-size:11.5px;color:var(--text-muted);margin-top:10px;padding:8px;background:var(--bg);border-radius:6px;line-height:1.6">
-        💡 <strong>Forgot password?</strong> Open the URL with <code style="font-size:11px;background:var(--border);padding:1px 4px;border-radius:3px">?reset=1</code> appended to clear it.<br>
-        e.g. <code style="font-size:11px;background:var(--border);padding:1px 4px;border-radius:3px">https://vaijayanth.github.io/TradingJournal?reset=1</code>
-      </div>
-    </div>
-  </div>
 
   <!-- Export / Import Config -->
   <div class="card config-section" style="margin-bottom:16px">
@@ -16669,57 +16637,6 @@ function renderProjections(open, closed) {
 }
 
 // ── INIT ─────────────────────────────────────────────
-// ── AUTH ─────────────────────────────────────────────
-const AUTH_KEY = 'tj_auth_hash';
-const AUTH_SESSION = 'tj_authed';
-const AUTH_HASH = '937e8d5fbb48bd4949536cd65b8d35c426b80d2f830c5c308e2cdec422ae2244'; // hardcoded — change password via Config tab to override
-
-async function sha256(str) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
-}
-
-async function checkPassword() {
-  const pw = document.getElementById('auth-password').value;
-  const stored = localStorage.getItem(AUTH_KEY) || AUTH_HASH;
-  const hash = await sha256(pw);
-  if (hash === stored) {
-    sessionStorage.setItem(AUTH_SESSION, '1');
-    sessionStorage.setItem(AUTH_SESSION_EXPIRY, Date.now().toString());
-    document.getElementById('auth-overlay').style.display = 'none';
-  } else {
-    document.getElementById('auth-error').style.display = 'block';
-    document.getElementById('auth-password').value = '';
-    document.getElementById('auth-password').focus();
-  }
-}
-
-async function setJournalPassword() {
-  const pw = document.getElementById('cfg-new-password').value.trim();
-  const stateEl = document.getElementById('cfg-password-state');
-  if (!pw) {
-    localStorage.removeItem(AUTH_KEY);
-    if (stateEl) stateEl.textContent = 'No password set — journal is unprotected';
-    showToast('Password removed', 'amber');
-  } else {
-    const hash = await sha256(pw);
-    localStorage.setItem(AUTH_KEY, hash);
-    sessionStorage.setItem(AUTH_SESSION, '1');
-    if (stateEl) stateEl.textContent = 'Password is set ✓';
-    showToast('Password saved', 'green');
-  }
-  document.getElementById('cfg-new-password').value = '';
-}
-
-const AUTH_SESSION_EXPIRY = 'tj_authed_at';
-const SESSION_TIMEOUT_MS = 8 * 60 * 60 * 1000; // 8 hours
-
-function initAuth() {
-  // AUTH TEMPORARILY DISABLED
-  const stateEl = document.getElementById('cfg-password-state');
-  if (stateEl) stateEl.textContent = 'Password is set ✓';
-}
-
 // ── STRATEGY PAGE ─────────────────────────────────────────────────────────
 
 const STRAT_RULES_KEY = 'tj_strategy_rules_v1';
@@ -16945,7 +16862,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = document.querySelector('[onclick="toggleTheme()"]');
     if (btn) btn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
   }
-  initAuth();
 
   // ── Keyboard accessibility: make onclick divs navigable via Tab + Enter/Space ──
   document.querySelectorAll('.card [onclick]:not(button):not(a):not(input):not(select):not(textarea)').forEach(el => {
