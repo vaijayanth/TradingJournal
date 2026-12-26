@@ -3951,6 +3951,11 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
         <button class="btn-primary" style="white-space:nowrap" onclick="saveAllConfig();refreshData()">Save &amp; Refresh</button>
       </div>
     </div>
+    <div class="config-field" style="margin-top:12px">
+      <label class="config-label">Sheet access key</label>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Must match <code>SHEET_KEY</code> in the Apps Script's Script Properties. Saved only in this browser and left out of Copy Config.</div>
+      <input type="password" id="cfg-key" class="config-input" autocomplete="off" placeholder="Sheet access key">
+    </div>
     <div class="config-grid-2" style="margin-top:12px">
       <div class="config-field">
         <label class="config-label">Trade Sheet Tab Name</label>
@@ -4346,6 +4351,7 @@ b.stk, #cc-root td b.stk, #page-dashboard-di b.stk, #page-diuniverse b.stk { fon
 const CONFIG_KEY = 'tj_config_v4'; // v4: flagCol back to B (col A is not YES/NO)
 const DEFAULT_CONFIG = {
   url: 'https://script.google.com/macros/s/AKfycbwh85dD1AlNlMFRk4M4A8yCA5YAs5gvnCIMgq6ixQUhdxmes-CqU3OYOdxtzDRLRgLq/exec',
+  key: '',  // Sheet access key (2026-12-26): must equal SHEET_KEY in the Apps Script's Script Properties; kept only in this browser, never exported
   sheet: 'TRADES', headerRows: '1',
   // Column mapping — matches actual TRADES sheet layout (confirmed from sheet screenshot)
   flagCol: 'B',        // col B: Open Position flag (YES=open, NO=closed)
@@ -5362,7 +5368,7 @@ async function fetchData() {
   const cfg = loadConfig();
   if (!cfg.url) { showToast('No Apps Script URL configured. Go to Config tab.', 'amber'); return null; }
   const params = new URLSearchParams({
-    sheet: cfg.sheet, headerRows: cfg.headerRows,
+    key: cfg.key || '', sheet: cfg.sheet, headerRows: cfg.headerRows,
     flagCol: cfg.flagCol, stockCol: cfg.stockCol,
     openDateCol: cfg.openDateCol, closeDateCol: cfg.closeDateCol,
     ema200Col: cfg.ema200Col, ema50Col: cfg.ema50Col,
@@ -5385,10 +5391,11 @@ async function fetchData() {
       params.set('_t', Date.now());
       const res = await fetch(cfg.url + '?' + params.toString(), { redirect: 'follow', cache: 'no-store' });
       const data = await res.json();
-      if (!data.success) throw new Error(data.error || 'Unknown error');
+      if (!data.success) { if (data.error === 'Unauthorized') { const ue = new Error('Unauthorized'); ue.auth = true; throw ue; } throw new Error(data.error || 'Unknown error'); }
       saveDataCache(data); // cache on success
       return data;
     } catch(e) {
+      if (e.auth) { showToast('Sheet access key missing or wrong: set it in Config > Sheet access key', 'red'); return null; }   // no retries on a rejected key
       if (attempt < MAX_RETRIES) {
         const delay = Math.pow(2, attempt) * 1000; // 2s, 4s
         showToast(`Fetch attempt ${attempt} failed — retrying in ${delay/1000}s…`, 'amber');
@@ -13607,6 +13614,7 @@ function populateConfigPage() {
   const cfg = loadConfig();
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   setVal('cfg-url', cfg.url);
+  setVal('cfg-key', cfg.key || '');
   setVal('cfg-sheet', cfg.sheet);
   setVal('cfg-header-rows', cfg.headerRows);
   setVal('cfg-portfolio-cell', cfg.portfolioCell);
@@ -13639,7 +13647,7 @@ function updateConnStatus(state) {
 
 function exportConfig() {
   const cfg = loadConfig();
-  const exportable = { ...cfg };
+  const exportable = { ...cfg }; delete exportable.key;   // the access key never leaves this browser
   const json = JSON.stringify(exportable, null, 2);
   const box = document.getElementById('cfg-export-box');
   const txt = document.getElementById('cfg-export-text');
@@ -13654,7 +13662,7 @@ function importConfig() {
   if (!json) return;
   try {
     const parsed = JSON.parse(json);
-    const merged = { ...DEFAULT_CONFIG, ...parsed };
+    const merged = { ...DEFAULT_CONFIG, ...parsed, key: loadConfig().key || '' };
     saveConfig(merged);
     populateConfigPage();
     renderColMappings();
@@ -13669,6 +13677,7 @@ function saveAllConfig() {
   const cfg = loadConfig();
   const getVal = (id, fb) => { const el = document.getElementById(id); return el ? el.value.trim() : fb; };
   cfg.url = getVal('cfg-url', cfg.url);
+  cfg.key = getVal('cfg-key', cfg.key || '');
   cfg.sheet = getVal('cfg-sheet', cfg.sheet) || 'TRADES';
   cfg.headerRows = getVal('cfg-header-rows', cfg.headerRows) || '1';
   cfg.portfolioCell = getVal('cfg-portfolio-cell', cfg.portfolioCell).toUpperCase() || cfg.portfolioCell;
@@ -13704,6 +13713,7 @@ async function testConnection() {
   if (!urlEl || !urlEl.value.trim()) { showToast('Enter a URL first', 'amber'); return; }
   const cfg = loadConfig();
   cfg.url = urlEl.value.trim();
+  const keyEl = document.getElementById('cfg-key'); if (keyEl) cfg.key = keyEl.value.trim();
   saveConfig(cfg);
   showToast('Testing connection…', 'blue');
   const data = await fetchData();
@@ -16964,7 +16974,7 @@ function fnoAction(s) {
 async function fetchFnoData() {
   const cfg = loadConfig();
   if (!cfg.url) return null;
-  const params = new URLSearchParams({ mode: 'fno', sheet: 'NSEFO' });
+  const params = new URLSearchParams({ mode: 'fno', sheet: 'NSEFO', key: cfg.key || '' });
   params.append('_t', Date.now());
   try {
     const res = await fetch(cfg.url + '?' + params.toString(), { redirect: 'follow', cache: 'no-store' });

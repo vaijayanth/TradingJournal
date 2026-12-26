@@ -8,6 +8,14 @@ function colToIndex(col) {
 function doGet(e) {
   try {
     const p = e.parameter;
+    // Access key (2026-12-26): the web app is deployed to "Anyone", so every request must carry ?key=<SHEET_KEY>.
+    // Set SHEET_KEY yourself in Project Settings > Script Properties (never in this file or in the repo). No key set = every request is refused.
+    const want = PropertiesService.getScriptProperties().getProperty('SHEET_KEY');
+    if (!want || String(p.key || '') !== want) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ success: false, error: 'Unauthorized' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
     // ── F&O MODE ──────────────────────────────────────────────
